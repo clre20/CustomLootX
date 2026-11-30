@@ -29,6 +29,7 @@ public final class CustomLootX extends JavaPlugin {
     private ResetManager resetManager;
     private ChatInputManager chatInputManager;
     private GuiManager guiManager;
+    private clre20.customLootX.update.UpdateChecker updateChecker;
     private PlayerInteractListener playerInteractListener;
 
     public static CustomLootX getInstance() {
@@ -106,8 +107,18 @@ public final class CustomLootX extends JavaPlugin {
             spawnerTemplateManager.startTicker();
         }
 
-        if (getServer().getPluginManager().isPluginEnabled("HttpHub") && clre20.httpHub.api.HttpHubAPI.isAvailable()) {
-            clre20.httpHub.api.HttpHubAPI.registerUpdateCheck(this, "clre20/CustomLootX", getPluginMeta().getVersion(), "customlootx.admin", null);
+        // 檢查更新：有 HttpHub 時由它統一檢查與提醒，否則自己在背景查一次
+        updateChecker = new clre20.customLootX.update.UpdateChecker(this);
+        getServer().getPluginManager().registerEvents(new clre20.customLootX.listener.UpdateJoinListener(this), this);
+        if (httpHubEnabled()) {
+            if (getConfig().getBoolean("update-checker.check-on-startup", true)) {
+                clre20.httpHub.api.HttpHubAPI.registerUpdateCheck(this, clre20.customLootX.update.UpdateChecker.REPO,
+                        getPluginMeta().getVersion(), "customlootx.version", null);
+            }
+        } else if (getConfig().getBoolean("update-checker.check-on-startup", true)) {
+            updateChecker.check(r -> {
+                if (!r.success() || r.newer()) updateChecker.report(getServer().getConsoleSender(), r);
+            });
         }
 
         logConsole(Lang.t("text.custom-loot-x.on-enable.m2"));
@@ -185,6 +196,15 @@ public final class CustomLootX extends JavaPlugin {
             org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(raw));
         } catch (Throwable ignored) {
         }
+    }
+
+    public clre20.customLootX.update.UpdateChecker getUpdateChecker() {
+        return updateChecker;
+    }
+
+    /** HttpHub 是否已啟用（先確認插件存在，沒裝時不會載入它的類別）。 */
+    public boolean httpHubEnabled() {
+        return getServer().getPluginManager().isPluginEnabled("HttpHub") && clre20.httpHub.api.HttpHubAPI.isAvailable();
     }
 
     public ConfigManager getConfigManager() {

@@ -11,9 +11,12 @@ commands:
   clx:
     description: CustomLootX 主指令
     aliases: [customlootx]
-    usage: /<command> [help|create|give|edit|list|delete|reload]
+    usage: /<command> [help|create|give|key|edit|list|delete|reload|checklimit|resetlimit|version]
 
 permissions:
   customlootx.admin:
     description: 允許使用 CustomLootX 所有管理與編輯指令 (或 OP 等級 2 以上)
     default: false
+  customlootx.version:
+    description: 查看版本與檢查更新，有新版本時登入收到提醒
+    default: op

@@ -44,7 +44,13 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        // 所有指令只能由 OP 等級 2 以上（含）或具備 customlootx.admin 權限的管理者執行
+        // 版本與檢查更新：獨立的權限節點
+        if (args.length > 0 && args[0].equalsIgnoreCase("version")) {
+            handleVersion(sender);
+            return true;
+        }
+
+        // 其餘指令只能由 OP 等級 2 以上（含）或具備 customlootx.admin 權限的管理者執行
         if (!PermissionUtil.hasAdminPermission(sender)) {
             plugin.getConfigManager().send(sender, "no-permission");
             return true;
@@ -818,16 +824,35 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-all-players-limits.m5")));
     }
 
+    private void handleVersion(CommandSender sender) {
+        if (!sender.hasPermission("customlootx.version")) {
+            plugin.getConfigManager().send(sender, "no-permission");
+            return;
+        }
+        var checker = plugin.getUpdateChecker();
+        sender.sendMessage(TextUtil.parse(Lang.t("text.version.current", "version", checker.currentVersion())));
+        if (!plugin.getConfig().getBoolean("update-checker.check-on-startup", true)) {
+            sender.sendMessage(TextUtil.parse(Lang.t("text.version.disabled")));
+            return;
+        }
+        sender.sendMessage(TextUtil.parse(Lang.t("text.version.checking")));
+        checker.check(r -> checker.report(sender, r));
+    }
+
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, @NotNull String[] args) {
         if (!PermissionUtil.hasAdminPermission(sender)) {
+            if (args.length == 1 && sender.hasPermission("customlootx.version")) {
+                return filter(List.of("version"), args[0]);
+            }
             return Collections.emptyList();
         }
         String last = args.length == 0 ? "" : args[args.length - 1];
         if (last.length() > 64) return Collections.emptyList();
 
         if (args.length == 1) {
-            List<String> subs = Arrays.asList("help", "create", "give", "key", "edit", "list", "delete", "reload", "checklimit", "resetlimit");
+            List<String> subs = new ArrayList<>(Arrays.asList("help", "create", "give", "key", "edit", "list", "delete", "reload", "checklimit", "resetlimit"));
+            if (sender.hasPermission("customlootx.version")) subs.add("version");
             return filter(subs, args[0]);
         }
 

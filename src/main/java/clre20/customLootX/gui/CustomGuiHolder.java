@@ -20,5 +20,8 @@ public abstract class CustomGuiHolder implements InventoryHolder {
 
     public void handleClose(InventoryCloseEvent event) {}
 
-    public void handleDrag(InventoryDragEvent event) {}
+    /** 預設取消拖曳（避免物品被拖進按鈕格）；需要放物品的介面再覆寫。 */
+    public void handleDrag(InventoryDragEvent event) {
+        event.setCancelled(true);
+    }
 }

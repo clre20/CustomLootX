@@ -215,26 +215,6 @@ public class VaultKeySetupGui extends CustomGuiHolder {
 
         // 玩家點擊自己背包
         if (rawSlot >= 27) {
-            if (event.isShiftClick()) {
-                // Shift 點擊背包物品 -> 放入 Slot 13
-                event.setCancelled(true);
-                ItemStack current = event.getCurrentItem();
-                if (current != null && !current.getType().isAir()) {
-                    // 若先前有玩家放入的實體物品，退回玩家背包
-                    if (isPlayerPlacedItem && currentKeyItem != null) {
-                        player.getInventory().addItem(currentKeyItem.clone());
-                    }
-                    ItemStack placed = current.clone();
-                    placed.setAmount(1);
-                    current.setAmount(current.getAmount() - 1);
-
-                    adoptItemAsKey(placed);
-                    isPlayerPlacedItem = true;
-                    context.getPlugin().getConfigManager().playSound(player, "click");
-                    render();
-                }
-                return;
-            }
             // 一般點擊背包：允許自然操作游標
             return;
         }

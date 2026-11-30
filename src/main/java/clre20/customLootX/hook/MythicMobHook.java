@@ -137,7 +137,7 @@ public class MythicMobHook {
         try {
             return MythicBukkit.inst().getAPIHelper().spawnMythicMob(mobId.trim(), location, Math.max(1, level));
         } catch (Throwable t) {
-            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t(Lang.t("text.mythic-mob-hook.extra.misc1.m1"), "mob-id", mobId, "message", t.getMessage())));
+            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t("text.mythic-mob-hook.misc1.m1", "mob-id", mobId, "message", t.getMessage())));
         }
         return null;
     }

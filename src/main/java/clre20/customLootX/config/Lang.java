@@ -39,6 +39,7 @@ public final class Lang {
     }
 
     private static String apply(String s, Object... pairs) {
+        if (s.contains("%prefix%")) s = s.replace("%prefix%", messages.getString("prefix", ""));
         for (int i = 0; i + 1 < pairs.length; i += 2) {
             s = s.replace("{" + pairs[i] + "}", String.valueOf(pairs[i + 1]));
         }

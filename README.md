@@ -53,7 +53,12 @@
 * 設定儲存後，線上所有玩家手持與背包內同配置的樣板方塊，Lore 說明均自動更新為最新數據。
 * 世界上已放置的生怪磚與寶庫採用動態讀取架構，**後台或 GUI 修改設定後，地圖上無需手動拆除重建即可即時套用最新參數**！
 
-### 7. 資料夾分類（大量配置）
+### 7. 文字與介面
+* 所有聊天訊息、介面標題、物品名稱與說明、日誌格式、物品與生物的中文名稱都在 `messages.yml`，可自行修改。從舊版升級時，`config.yml` 裡的文字會在第一次啟動時自動搬過去。
+* 所有設定介面只用左鍵操作：出貨上限輸入 `0` 代表無限制；要移除掉落物時，左鍵點擊物品進入機率介面再按「移除」。
+* 有新版本時，具備 `customlootx.version` 權限的玩家登入 3 秒後收到提醒；`config.yml` 的 `update-checker` 可關閉。
+
+### 8. 資料夾分類（大量配置）
 * `/data/suspicious`、`/data/vault`、`/data/spawner` 內可用子資料夾分類，最多 5 層（例如 `data/spawner/dungeon1/floor2/boss.yml`）。資料夾名稱只能用英文字母、數字、底線與減號。
 * 配置名稱（檔名）在同一類型內仍是唯一識別，資料夾只負責整理：直接在後台把檔案搬進資料夾後 `/clx reload` 即可，世界上已放置的方塊與手上的物品不受影響。
 * 指令在名稱前多一個資料夾欄位，例如 `/clx give spawner dungeon1 boss`；放在根目錄的配置不用填資料夾。也接受 `dungeon1/boss` 寫法，或只打名稱。
@@ -76,7 +81,8 @@
 | `/clx delete <suspicious\|vault\|spawner> [資料夾] <名稱>` | 刪除指定的配置檔案並同步清除草稿 |
 | `/clx checklimit [玩家\|all]` | 查詢今日出貨累計次數與個人累積總出貨（終生上限），可查自己、指定玩家或全體玩家 |
 | `/clx resetlimit <玩家\|all> [daily\|total\|all] [物品關鍵字]` | 重設指定玩家或全服玩家的戰利品出貨額度上限（支援 `daily` 每日 / `total` 終生 / `all` 全部，可選填物品關鍵字過濾） |
-| `/clx reload` | 重新載入設定檔與所有模板（模板在背景平行讀取，主執行緒只做最後替換） |
+| `/clx reload` | 重新載入 `config.yml`、`messages.yml` 與所有模板（模板在背景平行讀取，主執行緒只做最後替換） |
+| `/clx version` | 查看版本並向 GitHub 檢查更新（需要 `customlootx.version`，預設 OP） |
 | `/clx help` | 顯示完整的指令清單與用法說明 |
 
 ---
@@ -170,7 +176,8 @@ The primary command prefix is `/clx` (alias: `/customlootx`). All administrative
 | `/clx delete <suspicious\|vault\|spawner> [folder] <name>` | Delete a specified configuration profile and clean up related drafts |
 | `/clx checklimit [player\|all]` | Inspect claimed daily and lifetime quotas for yourself, a specific player, or all players |
 | `/clx resetlimit <player\|all> [daily\|total\|all] [item_keyword]` | Reset loot claim quotas for a specific player or all players (supports `daily`, `total` lifetime, or `all`, with optional item keyword filter) |
-| `/clx reload` | Reload configuration and all templates (templates are read in parallel in the background; the main thread only swaps them in) |
+| `/clx reload` | Reload `config.yml`, `messages.yml` and all templates (templates are read in parallel in the background; the main thread only swaps them in) |
+| `/clx version` | Show the version and check GitHub for updates (requires `customlootx.version`, OP by default) |
 | `/clx help` | Display the full list of commands and syntax guide |
 
 ---

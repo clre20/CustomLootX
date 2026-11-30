@@ -204,17 +204,6 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
 
         // 玩家點擊自身背包物品 (rawSlot >= 54)
         if (rawSlot >= 54) {
-            if (event.isShiftClick() && event.getCurrentItem() != null && event.getCurrentItem().getType() != Material.AIR) {
-                event.setCancelled(true);
-                ItemStack toAdd = event.getCurrentItem().clone();
-
-                double remaining = TextUtil.roundChance(100.00 - template.getTotalChance());
-                double initChance = (remaining > 0) ? Math.min(remaining, 10.00) : 0.00;
-
-                items.add(new LootItem(toAdd, initChance));
-                context.getPlugin().getConfigManager().playSound(player, "click");
-                render();
-            }
             // 非 Shift 點擊自身背包：允許自然拿起/放置物品
             return;
         }
@@ -248,14 +237,6 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
             // 鼠標為空：點擊已存在的物品
             int itemIndex = page * ITEMS_PER_PAGE + rawSlot;
             if (itemIndex >= items.size()) {
-                return;
-            }
-
-            if (event.isRightClick()) {
-                // 右鍵取出移除 (同步可疑系列：直接從清單中移除)
-                items.remove(itemIndex);
-                context.getPlugin().getConfigManager().playSound(player, "click");
-                render();
                 return;
             }
 

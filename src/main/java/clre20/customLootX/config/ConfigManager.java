@@ -414,7 +414,7 @@ public class ConfigManager {
             itemName = TextUtil.getItemName(item);
         }
         if (item.getAmount() > 1) {
-            itemName = Lang.t(Lang.t("text.config-manager.extra.misc1.m1"), "item-name", itemName, "amount", item.getAmount());
+            itemName = Lang.t("text.config-manager.misc1.m1", "item-name", itemName, "amount", item.getAmount());
         }
 
         String playerName = player != null ? player.getName() : Lang.t("text.console.unknown-player");

@@ -478,18 +478,18 @@ public class SpawnerWizardStep4SequenceGui extends CustomGuiHolder {
                     newWave.add("RANDOM");
                     waves.add(newWave);
                     context.getPlugin().getConfigManager().playSound(player, "click");
-                    player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m1"), "waves", waves.size())));
+                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m1", "waves", waves.size())));
                     render();
                     return;
                 } else if (waveIndex < totalWaves) {
-                    if (deleteMode || (event.isRightClick() && totalWaves > 1)) {
+                    if (deleteMode) {
                         if (totalWaves > 1) {
                             waves.remove(waveIndex);
                             context.getPlugin().getConfigManager().playSound(player, "click");
-                            player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m2"), "wave-index", (waveIndex + 1))));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m2", "wave-index", (waveIndex + 1))));
                             render();
                         } else {
-                            player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m3"))));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m3")));
                             context.getPlugin().getConfigManager().playSound(player, "error");
                         }
                         return;
@@ -513,13 +513,13 @@ public class SpawnerWizardStep4SequenceGui extends CustomGuiHolder {
                             if (wave.isEmpty()) {
                                 if (waves.size() > 1) {
                                     waves.remove(waveIndex);
-                                    player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m4"), "wave-index", (waveIndex + 1))));
+                                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m4", "wave-index", (waveIndex + 1))));
                                 } else {
                                     wave.add("RANDOM");
-                                    player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m5"))));
+                                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m5")));
                                 }
                             } else {
-                                player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m6"), "wave-index", (waveIndex + 1), "mob-pos-in-wave", (mobPosInWave + 1))));
+                                player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m6", "wave-index", (waveIndex + 1), "mob-pos-in-wave", (mobPosInWave + 1))));
                             }
                             context.getPlugin().getConfigManager().playSound(player, "click");
                             render();
@@ -588,7 +588,7 @@ public class SpawnerWizardStep4SequenceGui extends CustomGuiHolder {
             waves.add(newWave);
             scrollRow = Math.max(0, waves.size() + 1 - VISIBLE_ROWS);
             context.getPlugin().getConfigManager().playSound(player, "click");
-            player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m7"), "waves", waves.size())));
+            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m7", "waves", waves.size())));
             render();
         } else if (slot == 49) {
             // 一鍵全部設為隨機
@@ -600,7 +600,7 @@ public class SpawnerWizardStep4SequenceGui extends CustomGuiHolder {
                 }
             }
             context.getPlugin().getConfigManager().playSound(player, "save");
-            player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m8"))));
+            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m8")));
             render();
         } else if (slot == 51) {
             // 快速刪除模式按鈕
@@ -612,7 +612,7 @@ public class SpawnerWizardStep4SequenceGui extends CustomGuiHolder {
             // 完成下一步 (若有未指定格子則阻止)
             if (template.hasUnsetInWaves()) {
                 context.getPlugin().getConfigManager().playSound(player, "error");
-                player.sendMessage(TextUtil.parse(Lang.t(Lang.t("text.spawner-wizard-step4-sequence-gui.extra.misc1.m9"))));
+                player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step4-sequence-gui.misc1.m9")));
                 return;
             }
 

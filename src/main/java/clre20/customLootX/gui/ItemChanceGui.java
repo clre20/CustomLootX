@@ -364,14 +364,6 @@ public class ItemChanceGui extends CustomGuiHolder {
     }
 
     private void handleLimitClick(InventoryClickEvent event, int currentVal, java.util.function.Consumer<Integer> setter, String label) {
-        if (event.isRightClick() || event.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND) {
-            setter.accept(0);
-            plugin.getConfigManager().playSound(player, "click");
-            player.sendMessage(TextUtil.parse(Lang.t("text.item-chance-gui.handle-limit-click.m1", "prefix", plugin.getConfigManager().getPrefix(), "label", label)));
-            render();
-            return;
-        }
-
         plugin.getConfigManager().playSound(player, "click");
         plugin.getChatInputManager().requestInput(
                 player,

@@ -177,18 +177,6 @@ public class WizardStep3Gui extends CustomGuiHolder {
 
         // 玩家點擊自身背包物品
         if (rawSlot >= 54) {
-            if (event.isShiftClick() && event.getCurrentItem() != null && event.getCurrentItem().getType() != Material.AIR) {
-                event.setCancelled(true);
-                ItemStack toAdd = event.getCurrentItem().clone();
-                toAdd.setAmount(1);
-
-                double remaining = TextUtil.roundChance(100.00 - template.getTotalChance());
-                double initChance = (remaining > 0) ? Math.min(remaining, 10.00) : 0.00;
-
-                template.addItem(new LootItem(toAdd, initChance));
-                context.getPlugin().getConfigManager().playSound(player, "click");
-                render();
-            }
             // 非 Shift 點擊自身背包：允許自然拿起/放置物品
             return;
         }
@@ -223,14 +211,6 @@ public class WizardStep3Gui extends CustomGuiHolder {
             // 鼠標為空：點擊已存在的物品
             int itemIndex = page * ITEMS_PER_PAGE + rawSlot;
             if (itemIndex >= template.getItems().size()) {
-                return;
-            }
-
-            if (event.isRightClick()) {
-                // 右鍵取出移除
-                template.getItems().remove(itemIndex);
-                context.getPlugin().getConfigManager().playSound(player, "click");
-                render();
                 return;
             }
 

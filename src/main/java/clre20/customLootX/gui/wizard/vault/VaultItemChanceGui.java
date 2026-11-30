@@ -312,14 +312,6 @@ public class VaultItemChanceGui extends CustomGuiHolder {
     }
 
     private void handleLimitClick(InventoryClickEvent event, int currentVal, java.util.function.Consumer<Integer> setter, String label, Player player) {
-        if (event.isRightClick() || event.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND) {
-            setter.accept(0);
-            context.getPlugin().getConfigManager().playSound(player, "click");
-            player.sendMessage(TextUtil.parse(Lang.t("text.vault-item-chance-gui.handle-limit-click.m1", "prefix", context.getPlugin().getConfigManager().getPrefix(), "label", label)));
-            render();
-            return;
-        }
-
         context.getPlugin().getConfigManager().playSound(player, "click");
         context.setTransitioning(true);
         context.getPlugin().getChatInputManager().requestInput(

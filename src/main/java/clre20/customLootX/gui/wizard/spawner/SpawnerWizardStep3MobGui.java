@@ -288,38 +288,9 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
                         context.getPlugin().getConfigManager().playSound(player, "error");
                     }
                 } else {
-                    // 非刪除模式：右鍵仍支援移除 (快捷鍵)
-                    if (event.isRightClick()) {
-                        if (mobs.size() > 1) {
-                            SpawnerMobEntry removed = mobs.remove(index);
-                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m3", "display-name", removed.getDisplayName())));
-                            context.getPlugin().getConfigManager().playSound(player, "click");
-
-                            SpawnerTemplate template = context.getTemplate();
-                            if (!template.isDisplayCycle() && removed.getMobId().equalsIgnoreCase(template.getDisplayMobId())) {
-                                template.setDisplayMobId(mobs.get(0).getMobId());
-                                template.setSpawnedType(mobs.get(0).getPreviewEntityType());
-                            }
-
-                            for (List<String> wave : template.getWaves()) {
-                                if (wave != null) {
-                                    for (int s = 0; s < wave.size(); s++) {
-                                        if (wave.get(s).equalsIgnoreCase(removed.getMobId()) || wave.get(s).equalsIgnoreCase("mm:" + removed.getMobId())) {
-                                            wave.set(s, "RANDOM");
-                                        }
-                                    }
-                                }
-                            }
-
-                            render();
-                        } else {
-                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m4")));
-                            context.getPlugin().getConfigManager().playSound(player, "error");
-                        }
-                    } else {
-                        context.getPlugin().getConfigManager().playSound(player, "click");
-                        player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m5")));
-                    }
+                    // 非刪除模式：提示先開啟刪除模式（只用左鍵操作）
+                    context.getPlugin().getConfigManager().playSound(player, "click");
+                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m5")));
                 }
             }
             return;
