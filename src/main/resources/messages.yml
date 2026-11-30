@@ -2848,13 +2848,13 @@ text:
       m9: "&8================================"
   loot-limit-manager:
     is-limit-reached:
-      m1: "&6[出貨上限·攔截]&7 物品 &f{item-name} &7已達全服每日上限 &c({current-server-daily}/{limit-server-daily})&7，已自抽獎池移除！"
-      m2: "&6[出貨上限·攔截]&7 物品 &f{item-name} &7已達全服每月上限 &c({current-server-monthly}/{limit-server-monthly})&7，已自抽獎池移除！"
-      m3: "&6[出貨上限·攔截]&7 玩家 &f{p-name} &7於 &e[{template-type}:{template-name}]&7 的物品 &f{item-name} &7已達個人每日上限 &c({current-player-daily}/{limit-player-daily})&7，已自抽獎池移除！"
-      m4: "&6[出貨上限·攔截]&7 玩家 &f{p-name} &7於 &e[{template-type}:{template-name}]&7 的物品 &f{item-name} &7已達個人上限 &c({current-player-total}/{limit-player-total})&7，已自抽獎池移除！"
+      m1: "&6[出貨上限·攔截]&7 物品 &f{item-name} &7已達全服每日上限 &c({current-server-daily}/{limit-server-daily})&7，已從獎池移除！"
+      m2: "&6[出貨上限·攔截]&7 物品 &f{item-name} &7已達全服每月上限 &c({current-server-monthly}/{limit-server-monthly})&7，已從獎池移除！"
+      m3: "&6[出貨上限·攔截]&7 玩家 &f{p-name} &7於 &e[{template-type}:{template-name}]&7 的物品 &f{item-name} &7已達個人每日上限 &c({current-player-daily}/{limit-player-daily})&7，已從獎池移除！"
+      m4: "&6[出貨上限·攔截]&7 玩家 &f{p-name} &7於 &e[{template-type}:{template-name}]&7 的物品 &f{item-name} &7已達個人上限 &c({current-player-total}/{limit-player-total})&7，已從獎池移除！"
     record-drop:
       m1: "&a[出貨上限·計數]&7 玩家 &f{p-name} &7於 &e[{template-type}:{template-name}]&7 獲得物品 &f{item-name}&7，今日個人累計: &e{new-count}/{limit-player-daily}"
-      m2: "&a[出貨上限·計數]&7 玩家 &f{p-name} &7於 &e[{template-type}:{template-name}]&7 獲得物品 &f{item-name}&7，個人總計累計: &e{new-total}/{limit-player-total}"
+      m2: "&a[出貨上限·計數]&7 玩家 &f{p-name} &7於 &e[{template-type}:{template-name}]&7 獲得物品 &f{item-name}&7，個人累計: &e{new-total}/{limit-player-total}"
     log-blocked:
       m1: "未知玩家"
       m2: "未知"
