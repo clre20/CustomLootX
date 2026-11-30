@@ -1,5 +1,7 @@
 package clre20.customLootX;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.command.ClxCommand;
 import clre20.customLootX.config.ConfigManager;
 import clre20.customLootX.gui.GuiManager;
@@ -67,7 +69,7 @@ public final class CustomLootX extends JavaPlugin {
         clre20.customLootX.util.AsyncIO.submit(() -> {
             int cleaned = this.draftManager.cleanExpiredDrafts();
             if (cleaned > 0) {
-                logConsole("&7[草稿·清理]&7 啟動巡檢已自動清除 &c" + cleaned + " &7個逾期草稿檔案。");
+                logConsole(Lang.t("text.custom-loot-x.on-enable.m1", "cleaned", cleaned));
             }
         });
 
@@ -108,7 +110,7 @@ public final class CustomLootX extends JavaPlugin {
             clre20.httpHub.api.HttpHubAPI.registerUpdateCheck(this, "clre20/CustomLootX", getPluginMeta().getVersion(), "customlootx.admin", null);
         }
 
-        logConsole("&a✔ 核心系統已成功啟動！");
+        logConsole(Lang.t("text.custom-loot-x.on-enable.m2"));
     }
 
     @Override
@@ -132,7 +134,7 @@ public final class CustomLootX extends JavaPlugin {
         }
         // 等候背景佇列中所有存檔寫入完成
         clre20.customLootX.util.AsyncIO.shutdown(15000L);
-        logConsole("&c✘ CustomLootX 插件已關閉");
+        logConsole(Lang.t("text.custom-loot-x.on-disable.m1"));
         java.util.concurrent.ExecutorService ex = this.logExecutor;
         this.logExecutor = null;
         if (ex != null) {
@@ -149,15 +151,15 @@ public final class CustomLootX extends JavaPlugin {
      * 輸出帶色彩與統一前綴的控制台訊息 (支援 MiniMessage 與 Legacy & 彩色碼)
      */
     public void logConsole(String message) {
-        emitConsole("&8[&6CustomLootX&8] " + message);
+        emitConsole(Lang.t("text.custom-loot-x.log-console.m1", "message", message));
     }
 
     public void logWarn(String message) {
-        emitConsole("&8[&6CustomLootX&8] &e[系統警告]&c " + message);
+        emitConsole(Lang.t("text.custom-loot-x.log-warn.m1", "message", message));
     }
 
     public void logError(String message) {
-        emitConsole("&8[&6CustomLootX&8] &4[嚴重錯誤]&c " + message);
+        emitConsole(Lang.t("text.custom-loot-x.log-error.m1", "message", message));
     }
 
     /**

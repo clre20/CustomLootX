@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.vault;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.VaultTemplate;
 import clre20.customLootX.util.TextUtil;
@@ -31,7 +33,7 @@ public class VaultKeySetupGui extends CustomGuiHolder {
 
     public VaultKeySetupGui(VaultWizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.vault.step2.title", "&8[步驟 2/5] 專屬鑰匙製作與設定"));
+        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.vault.step2.title", null));
 
         // 初始化目前設定的鑰匙
         ItemStack existing = context.getTemplate().getKeyItem();
@@ -69,7 +71,7 @@ public class VaultKeySetupGui extends CustomGuiHolder {
     }
 
     public void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             if (i != 13) {
@@ -80,41 +82,29 @@ public class VaultKeySetupGui extends CustomGuiHolder {
         VaultTemplate template = context.getTemplate();
 
         // Slot 4: 步驟導覽
-        String guideTitle = "&e【步驟 2/5 鑰匙製作導覽】";
+        String guideTitle = Lang.t("text.vault-key-setup-gui.render.m1");
         List<String> guideLore = List.of(
-                "&7在此步驟設定此寶庫的專屬解鎖鑰匙：",
-                "&71. 在第 14 格放上任意基底物品 (可從背包放入或點選取出)",
-                "&72. 點擊【設定名稱】或【設定說明】自訂外觀 (可選)",
-                "&73. 點擊【🔨 製作防偽鑰匙】可直接領取 1 把正式鑰匙！",
-                "&74. 確認無誤後點擊右下角【下一步】繼續設定冷卻與出貨數量"
+                Lang.t("text.vault-key-setup-gui.render.m2"),
+                Lang.t("text.vault-key-setup-gui.render.m3"),
+                Lang.t("text.vault-key-setup-gui.render.m4"),
+                Lang.t("text.vault-key-setup-gui.render.m5"),
+                Lang.t("text.vault-key-setup-gui.render.m6")
         );
         inventory.setItem(4, createButton(Material.BOOK, guideTitle, guideLore));
 
         // Slot 11: 設定鑰匙名稱
-        String nameBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.name-btn-name", "&e設定鑰匙名稱");
-        String nameDisplay = (customKeyName != null && !customKeyName.trim().isEmpty()) ? customKeyName : "&7(預設)";
+        String nameBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.name-btn-name", null);
+        String nameDisplay = (customKeyName != null && !customKeyName.trim().isEmpty()) ? customKeyName : Lang.t("text.vault-key-setup-gui.render.m7");
         List<String> nameBtnLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.key-setup.name-btn-lore",
-                List.of(
-                        "&7目前設定: &f%name%",
-                        "&7",
-                        "&e點擊此處 &f在聊天室自訂名稱",
-                        "&8(支援彩色代碼如 &6古代鑰匙)"
-                ),
+                "gui.vault.key-setup.name-btn-lore", null,
                 "%name%", nameDisplay
         );
         inventory.setItem(11, createButton(Material.NAME_TAG, nameBtnTitle, nameBtnLore));
 
         // Slot 12: 設定鑰匙說明 (Lore)
-        String loreBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.lore-btn-name", "&e設定鑰匙說明");
+        String loreBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.lore-btn-name", null);
         List<String> loreBtnLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.key-setup.lore-btn-lore",
-                List.of(
-                        "&7目前額外行數: &a%lines% &7行",
-                        "&7",
-                        "&e點擊此處 &f開啟說明管理介面",
-                        "&8(可逐行檢視、修改第X行、刪除或新增)"
-                ),
+                "gui.vault.key-setup.lore-btn-lore", null,
                 "%lines%", String.valueOf(customKeyLore.size())
         );
         inventory.setItem(12, createButton(Material.WRITABLE_BOOK, loreBtnTitle, loreBtnLore));
@@ -142,50 +132,30 @@ public class VaultKeySetupGui extends CustomGuiHolder {
         }
 
         // Slot 14: 重置為原版預設鑰匙
-        String defaultName = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.default-name", "&b重置為原版試煉鑰匙");
-        String defaultTypeDesc = template.isOminous() ? "不祥試煉鑰匙" : "普通試煉鑰匙";
+        String defaultName = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.default-name", null);
+        String defaultTypeDesc = template.isOminous() ? Lang.t("text.vault-key-setup-gui.render.m8") : Lang.t("text.vault-key-setup-gui.render.m9");
         List<String> defaultLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.key-setup.default-lore",
-                List.of(
-                        "&7還原為最單純的原版鑰匙",
-                        "&f%type%"
-                ),
+                "gui.vault.key-setup.default-lore", null,
                 "%type%", defaultTypeDesc
         );
         inventory.setItem(14, createButton(template.isOminous() ? Material.OMINOUS_TRIAL_KEY : Material.TRIAL_KEY, defaultName, defaultLore));
 
         // Slot 15: 🔨 製作防偽鑰匙並領取
-        String craftBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.craft-btn-name", "&a🔨 製作防偽鑰匙並領取");
+        String craftBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.craft-btn-name", null);
         List<String> craftBtnLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.key-setup.craft-btn-lore",
-                List.of(
-                        "&7將中間的物品製作為正式防偽鑰匙：",
-                        "&a✔ 植入專屬防偽 PDC 標記",
-                        "&a✔ 綁定為此寶庫的唯一解鎖鑰匙",
-                        "&a✔ 製作完成後發送 1 把至背包",
-                        "&7",
-                        "&e點擊立即製作！"
-                )
-        );
+                "gui.vault.key-setup.craft-btn-lore", null);
         inventory.setItem(15, createButton(Material.ANVIL, craftBtnTitle, craftBtnLore));
 
         // Slot 18: 返回上一步 (返回步驟一：種類與名稱)
-        String backName = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.back-name", "&e⬅ 上一步 &f(種類與名稱)");
+        String backName = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.back-name", null);
         List<String> backLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.key-setup.back-lore",
-                List.of("&7返回 [步驟 1/5] 修改寶庫類型或名稱")
-        );
+                "gui.vault.key-setup.back-lore", null);
         inventory.setItem(18, createButton(Material.ARROW, backName, backLore));
 
         // Slot 26: 下一步 (前往步驟三：冷卻與出貨設定)
-        String nextName = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.next-name", "&a下一步 ➜ &f(冷卻與出貨設定)");
+        String nextName = context.getPlugin().getConfigManager().getText("gui.vault.key-setup.next-name", null);
         List<String> nextLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.key-setup.next-lore",
-                List.of(
-                        "&7保存鑰匙設定並前往 [步驟 3/5]",
-                        "&a點擊前往下一步"
-                )
-        );
+                "gui.vault.key-setup.next-lore", null);
         inventory.setItem(26, createButton(Material.LIME_CONCRETE, nextName, nextLore));
     }
 

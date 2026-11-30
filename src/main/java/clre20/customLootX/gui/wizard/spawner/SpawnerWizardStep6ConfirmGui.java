@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.model.SpawnerTemplate;
@@ -27,7 +29,7 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
 
     public SpawnerWizardStep6ConfirmGui(SpawnerWizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 36, context.getPlugin().getConfigManager().getComponent("gui.spawner.step6.title", "&8[步驟 6/6] 設定確認與儲存"));
+        this.inventory = Bukkit.createInventory(this, 36, context.getPlugin().getConfigManager().getComponent("gui.spawner.step6.title", null));
         render();
     }
 
@@ -36,7 +38,7 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 36; i++) {
             inventory.setItem(i, filler);
@@ -45,21 +47,21 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
         SpawnerTemplate template = context.getTemplate();
 
         // 第一排 (步驟一): 種類與名稱
-        String typeDesc = template.isOminous() ? "&5不祥試煉生怪磚" : "&6普通試煉生怪磚";
-        String step1TypeName = "&e【步驟一】種類: &f" + typeDesc;
+        String typeDesc = template.isOminous() ? Lang.t("text.spawner-wizard-step6-confirm-gui.render.m1") : Lang.t("text.spawner-wizard-step6-confirm-gui.render.m2");
+        String step1TypeName = Lang.t("text.spawner-wizard-step6-confirm-gui.render.m3", "type-desc", typeDesc);
         List<String> step1TypeLore = List.of(
-                "&7目前選擇的生怪磚類型: &f" + typeDesc,
-                "&7",
-                "&e點擊可返回步驟一修改"
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m4", "type-desc", typeDesc),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m5"),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m6")
         );
         inventory.setItem(3, createButton(Material.TRIAL_SPAWNER, step1TypeName, step1TypeLore));
 
-        String step1NameName = "&e【步驟一】配置名稱: &a" + template.getName();
+        String step1NameName = Lang.t("text.spawner-wizard-step6-confirm-gui.render.m7", "template", template.getName());
         List<String> step1NameLore = List.of(
-                "&7配置檔案路徑: &f/data/spawner/" + clre20.customLootX.util.TemplateFolders.join(template.getFolder(), template.getName()) + ".yml",
-                "&7遊戲內標題已自動同步為: &f" + template.getDisplayName(),
-                "&7",
-                "&e點擊可返回步驟一修改"
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m8", "template", clre20.customLootX.util.TemplateFolders.join(template.getFolder(), template.getName())),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m9", "display-name", template.getDisplayName()),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m10"),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m11")
         );
         inventory.setItem(5, createButton(Material.NAME_TAG, step1NameName, step1NameLore));
 
@@ -68,20 +70,20 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
         int total = template.getTotalMobs();
         List<List<String>> waves = template.getWaves();
         boolean hasRandom = template.hasRandomInSequence();
-        String step4MobName = "&e【步驟四】怪物波次與排程 &7(共 " + waves.size() + " 輪 / " + total + " 隻)";
+        String step4MobName = Lang.t("text.spawner-wizard-step6-confirm-gui.render.m12", "waves", waves.size(), "total", total);
         List<String> step4MobLore = new ArrayList<>();
 
-        step4MobLore.add("&7波次排程預覽:");
+        step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m13"));
         int previewWaves = Math.min(waves.size(), 3);
         for (int w = 0; w < previewWaves; w++) {
             List<String> wave = waves.get(w);
             int waveSize = (wave != null) ? wave.size() : 0;
-            step4MobLore.add(" &6第 " + (w + 1) + " 輪 &7(" + waveSize + " 隻):");
+            step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m14", "w", (w + 1), "wave-size", waveSize));
             int mobPreview = Math.min(waveSize, 3);
             for (int m = 0; m < mobPreview; m++) {
                 String k = wave.get(m);
                 if (k == null || "RANDOM".equalsIgnoreCase(k.trim())) {
-                    step4MobLore.add("   &7▪ 第 " + (m + 1) + " 隻: &d🎲 隨機抽取");
+                    step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m15", "m", (m + 1)));
                 } else {
                     String dName = k;
                     for (clre20.customLootX.model.SpawnerMobEntry e : mobs) {
@@ -90,61 +92,61 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
                             break;
                         }
                     }
-                    step4MobLore.add("   &7▪ 第 " + (m + 1) + " 隻: &f" + dName);
+                    step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m16", "m", (m + 1), "d-name", dName));
                 }
             }
             if (waveSize > 3) {
-                step4MobLore.add("   &7▪ ...以及其他 &f" + (waveSize - 3) + " &7隻");
+                step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m17", "wave-size", (waveSize - 3)));
             }
         }
         if (waves.size() > 3) {
-            step4MobLore.add(" &7▪ ...以及其餘 &e" + (waves.size() - 3) + " &7輪");
+            step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m18", "waves", (waves.size() - 3)));
         }
         if (!hasRandom) {
-            step4MobLore.add("&a✔ 全為固定怪物 (免設機率)");
+            step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m19"));
         } else {
-            step4MobLore.add("&e含隨機格，隨機池總機率: &a100.00%");
+            step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m20"));
         }
-        step4MobLore.add("&7");
-        step4MobLore.add("&e點擊可返回步驟四看板修改順序");
+        step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m21"));
+        step4MobLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m22"));
         inventory.setItem(11, createButton(Material.SPAWNER, step4MobName, step4MobLore));
 
-        String step2WaveName = "&6【步驟二】戰鬥環境設定";
+        String step2WaveName = Lang.t("text.spawner-wizard-step6-confirm-gui.render.m23");
         List<String> step2WaveLore = List.of(
-                "&7生成冷卻間隔: &a" + template.getSpawnDelaySeconds() + " &7秒",
-                "&7等待波次肅清: " + (template.isWaitWaveCleared() ? "&a✔ 是 (全滅才下一輪)" : "&c✖ 否 (時間到直接出怪)"),
-                "&7玩家感應距離: &a" + template.getPlayerRange() + " &7格",
-                "&7進度提示小字: " + (template.isShowActionBar() ? "&a✔ 開啟 (Action Bar)" : "&c✖ 關閉"),
-                "&7挑戰完成音效: " + (template.isVictorySoundEnabled() ? ("&a✔ 開啟 (" + template.getVictorySound() + ")") : "&c✖ 關閉"),
-                "&7",
-                "&e點擊可返回步驟二修改"
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m24", "spawn-delay-seconds", template.getSpawnDelaySeconds()),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m25", "wait-wave-cleared", (template.isWaitWaveCleared() ? Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m1") : Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m2"))),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m26", "player-range", template.getPlayerRange()),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m27", "show-action-bar", (template.isShowActionBar() ? Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m3") : Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m4"))),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m28", "victory-sound", (template.isVictorySoundEnabled() ? (Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m5", "victory-sound", template.getVictorySound())) : Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m6"))),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m29"),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m30")
         );
         inventory.setItem(13, createButton(Material.CLOCK, step2WaveName, step2WaveLore));
 
         String modeDesc = template.getCooldownMode().getDisplay();
         String timeDesc = (template.getCooldownMode() == VaultCooldownMode.ONCE_PER_PLAYER)
-                ? "&7(終生一次)"
-                : ("&a" + TextUtil.formatTimeSeconds(template.getCooldownSeconds()));
-        String step4CooldownName = "&6【步驟四-2】冷卻與出貨";
+                ? Lang.t("text.spawner-wizard-step6-confirm-gui.render.m31")
+                : (Lang.t("text.spawner-wizard-step6-confirm-gui.render.m32", "cooldown-seconds", TextUtil.formatTimeSeconds(template.getCooldownSeconds())));
+        String step4CooldownName = Lang.t("text.spawner-wizard-step6-confirm-gui.render.m33");
         List<String> step4CooldownLore = List.of(
-                "&7冷卻模式: &e" + modeDesc,
-                "&7冷卻時間: " + timeDesc,
-                "&7獲勝出貨數量: &a" + template.getRollCount() + " &7件",
-                "&7",
-                "&e點擊可返回步驟四-2修改"
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m34", "mode-desc", modeDesc),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m35", "time-desc", timeDesc),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m36", "roll-count", template.getRollCount()),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m37"),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m38")
         );
         inventory.setItem(15, createButton(Material.GOLD_INGOT, step4CooldownName, step4CooldownLore));
 
         // 第三排 (步驟五): 掉落物展示 (Slot 19 ~ 25)
         List<LootItem> items = template.getRewards();
         if (items.isEmpty()) {
-            inventory.setItem(22, createButton(Material.BARRIER, "&c【步驟五】尚未設定任何獲勝獎勵", List.of("&e點擊此處返回步驟五添加物品")));
+            inventory.setItem(22, createButton(Material.BARRIER, Lang.t("text.spawner-wizard-step6-confirm-gui.render.m39"), List.of(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m40"))));
         } else {
             int displayCount = Math.min(items.size(), 7);
             boolean hasMore = items.size() > 7;
             int limit = hasMore ? 6 : displayCount;
 
-            String airName = context.getPlugin().getConfigManager().getText("gui.step4.step3-air-name", "&c[無掉落]");
+            String airName = context.getPlugin().getConfigManager().getText("gui.step4.step3-air-name", null);
 
             for (int i = 0; i < limit; i++) {
                 LootItem li = items.get(i);
@@ -153,9 +155,9 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
 
                 if (li.isAir() || li.getItem() == null) {
                     List<String> airLore = List.of(
-                            "&8------------------------",
-                            "&e機率: &a" + chanceStr,
-                            "&7點擊可返回步驟五調整"
+                            Lang.t("text.spawner-wizard-step6-confirm-gui.render.m41"),
+                            Lang.t("text.spawner-wizard-step6-confirm-gui.render.m42", "chance-str", chanceStr),
+                            Lang.t("text.spawner-wizard-step6-confirm-gui.render.m43")
                     );
                     it = createButton(Material.BARRIER, airName, airLore);
                 } else {
@@ -163,9 +165,9 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
                     ItemMeta meta = it.getItemMeta();
                     if (meta != null) {
                         List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-                        lore.add(TextUtil.parse("&8------------------------"));
-                        lore.add(TextUtil.parse("&e機率: &a" + chanceStr));
-                        lore.add(TextUtil.parse("&7點擊可返回步驟五調整"));
+                        lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m44")));
+                        lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m45", "chance-str", chanceStr)));
+                        lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m46")));
                         meta.lore(lore);
                         it.setItemMeta(meta);
                     }
@@ -176,25 +178,25 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
             if (hasMore) {
                 int moreCount = items.size() - 6;
                 List<String> moreLore = List.of(
-                        "&7包含落空在內共 &f" + items.size() + " &7項設定",
-                        "&7總機率恰好等於 &a100.00%",
-                        "&e點擊可返回步驟五查看完整清單"
+                        Lang.t("text.spawner-wizard-step6-confirm-gui.render.m47", "items", items.size()),
+                        Lang.t("text.spawner-wizard-step6-confirm-gui.render.m48"),
+                        Lang.t("text.spawner-wizard-step6-confirm-gui.render.m49")
                 );
-                inventory.setItem(25, createButton(Material.CHEST, "&e...以及其他 &a" + moreCount + " &e項獎勵", moreLore));
+                inventory.setItem(25, createButton(Material.CHEST, Lang.t("text.spawner-wizard-step6-confirm-gui.render.m50", "more-count", moreCount), moreLore));
             }
         }
 
         // 第四排: 返回 (Slot 27)、放棄草稿 (Slot 31) 與 確認送出 (Slot 35)
-        String backName = context.getPlugin().getConfigManager().getText("gui.common.back-to-step-name", "&e⬅ 上一步 &f(獲勝獎勵掉落池)");
-        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.common.back-to-step-lore", List.of("&7返回前一步驟修改機率或物品"));
+        String backName = context.getPlugin().getConfigManager().getText("gui.common.back-to-step-name", null);
+        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.common.back-to-step-lore", null);
         inventory.setItem(27, createButton(Material.ARROW, backName, backLore));
 
         // Slot 31 (中間底部): 放棄變更/清除草稿
-        String abandonName = "&c✖ 放棄變更並關閉";
+        String abandonName = Lang.t("text.spawner-wizard-step6-confirm-gui.render.m51");
         List<String> abandonLore = List.of(
-                "&7若有暫存草稿，將自動清除",
-                "&7手持物品將還原為原始狀態",
-                "&c點擊放棄本次所有編輯"
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m52"),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m53"),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m54")
         );
         inventory.setItem(31, createButton(Material.BARRIER, abandonName, abandonLore));
 
@@ -203,26 +205,20 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
         boolean isValid = isRewardsValid && isMobsValid;
 
         if (isValid) {
-            String confirmName = context.getPlugin().getConfigManager().getText("gui.spawner.step6.confirm-name", "&a✔ 確認儲存並取得生怪磚");
+            String confirmName = context.getPlugin().getConfigManager().getText("gui.spawner.step6.confirm-name", null);
             List<String> confirmLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.spawner.step6.confirm-lore",
-                    List.of(
-                            "&7儲存所有設定至配置檔案",
-                            "&7手持物品將自動轉化為成品生怪磚方塊",
-                            "&a點擊立即儲存！"
-                    )
-            );
+                    "gui.spawner.step6.confirm-lore", null);
             inventory.setItem(35, createButton(Material.EMERALD_BLOCK, confirmName, confirmLore));
         } else {
-            String notReadyName = "&c✖ 無法儲存 (機率未平衡至 100%)";
+            String notReadyName = Lang.t("text.spawner-wizard-step6-confirm-gui.render.m55");
             List<String> notReadyLore = new ArrayList<>();
             if (!isMobsValid) {
-                notReadyLore.add("&c【步驟四】隨機池總機率: &e" + String.format("%.2f%%", template.getTotalMobChance()) + " &7(必須為 100.00%)");
+                notReadyLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m56", "total-mob-chance", String.format("%.2f%%", template.getTotalMobChance())));
             }
             if (!isRewardsValid) {
-                notReadyLore.add("&c【步驟五】獎勵池總機率: &e" + String.format("%.2f%%", template.getTotalChance()) + " &7(必須為 100.00%)");
+                notReadyLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m57", "total-chance", String.format("%.2f%%", template.getTotalChance())));
             }
-            notReadyLore.add("&7請點擊對應步驟使用【自動均分】或調整");
+            notReadyLore.add(Lang.t("text.spawner-wizard-step6-confirm-gui.render.m58"));
             inventory.setItem(35, createButton(Material.REDSTONE_BLOCK, notReadyName, notReadyLore));
         }
     }

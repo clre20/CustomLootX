@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.hook.MythicMobHook;
 import clre20.customLootX.model.SpawnerMobEntry;
@@ -34,7 +36,7 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
         this.inventory = Bukkit.createInventory(
                 this,
                 54,
-                context.getPlugin().getConfigManager().getComponent("gui.spawner.step3.mob-title", "&8[步驟 3/6] 怪物名單挑選")
+                context.getPlugin().getConfigManager().getComponent("gui.spawner.step3.mob-title", null)
         );
         render();
     }
@@ -59,28 +61,28 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
             ItemStack displayItem = new ItemStack(mob.getIconMaterial());
             ItemMeta meta = displayItem.getItemMeta();
             if (meta != null) {
-                String title = (mob.isMythic() ? "&d[Mythic] &f" : "&a[原版] &f") + mob.getDisplayName();
+                String title = (mob.isMythic() ? Lang.t("text.spawner-wizard-step3-mob-gui.render.m1") : Lang.t("text.spawner-wizard-step3-mob-gui.render.m2")) + mob.getDisplayName();
                 if (deleteMode) {
-                    title = "&c[點擊刪除] " + title;
+                    title = Lang.t("text.spawner-wizard-step3-mob-gui.render.m3", "title", title);
                 }
                 meta.displayName(TextUtil.parse(title));
 
                 List<Component> lore = new ArrayList<>();
-                lore.add(TextUtil.parse("&8------------------------"));
-                lore.add(TextUtil.parse("&7內部代號: &f" + mob.getMobId()));
-                lore.add(TextUtil.parse("&7怪物類型: " + (mob.isMythic() ? "&dMythicMob 自訂怪物" : "&a原版生物")));
-                lore.add(TextUtil.parse("&7"));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m4")));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m5", "mob-id", mob.getMobId())));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m6", "mythic", (mob.isMythic() ? Lang.t("text.spawner-wizard-step3-mob-gui.extra.render.m1") : Lang.t("text.spawner-wizard-step3-mob-gui.extra.render.m2")))));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m7")));
                 if (deleteMode) {
-                    lore.add(TextUtil.parse("&c&l【刪除模式啟用中】"));
-                    lore.add(TextUtil.parse("&e[左鍵點擊] &c立即從名單中移除此怪物！"));
+                    lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m8")));
+                    lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m9")));
                 } else {
-                    lore.add(TextUtil.parse("&7可在下一步將此生物排入生成順序中"));
-                    lore.add(TextUtil.parse("&8(可點擊下方「開啟刪除模式」來移除此怪物)"));
+                    lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m10")));
+                    lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m11")));
                 }
                 if (mobs.size() == 1) {
-                    lore.add(TextUtil.parse("&8(清單中至少需保留 1 種生物)"));
+                    lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m12")));
                 }
-                lore.add(TextUtil.parse("&8------------------------"));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.render.m13")));
                 meta.lore(lore);
                 displayItem.setItemMeta(meta);
             }
@@ -88,7 +90,7 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
         }
 
         // 底部工具列背景 (45 ~ 53)
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 45; i < 54; i++) {
             inventory.setItem(i, filler);
@@ -97,18 +99,18 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
         // Slot 45: 返回步驟二 (波次與數量設定)
         inventory.setItem(45, createButton(
                 Material.ARROW,
-                "&e⬅ 上一步 &f(波次與數量設定)",
-                List.of("&7返回 [步驟 2/6] 修改波次規模與間隔")
+                Lang.t("text.spawner-wizard-step3-mob-gui.render.m14"),
+                List.of(Lang.t("text.spawner-wizard-step3-mob-gui.render.m15"))
         ));
 
         // Slot 46: 新增原版生物
         inventory.setItem(46, createButton(
                 Material.ZOMBIE_SPAWN_EGG,
-                "&a➕ 新增原版生物",
+                Lang.t("text.spawner-wizard-step3-mob-gui.render.m16"),
                 List.of(
-                        "&7從 83 種預設原版生物中挑選加入候選名單",
-                        "&7分類: 敵對(43)、中立(16)、被動友好(24)",
-                        "&e點擊挑選加入"
+                        Lang.t("text.spawner-wizard-step3-mob-gui.render.m17"),
+                        Lang.t("text.spawner-wizard-step3-mob-gui.render.m18"),
+                        Lang.t("text.spawner-wizard-step3-mob-gui.render.m19")
                 )
         ));
 
@@ -117,20 +119,20 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
         if (mmEnabled) {
             inventory.setItem(47, createButton(
                     Material.NETHER_STAR,
-                    "&d➕ 新增 MythicMob 自訂怪物",
+                    Lang.t("text.spawner-wizard-step3-mob-gui.render.m20"),
                     List.of(
-                            "&7加入由 MythicMobs 插件定義的自訂怪物",
-                            "&7支援瀏覽伺服器已註冊怪物或手動輸入 ID",
-                            "&e點擊添加"
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m21"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m22"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m23")
                     )
             ));
         } else {
             inventory.setItem(47, createButton(
                     Material.BARRIER,
-                    "&8➕ 新增 MythicMob (未啟用)",
+                    Lang.t("text.spawner-wizard-step3-mob-gui.render.m24"),
                     List.of(
-                            "&c伺服器未安裝或未啟用 MythicMobs 插件",
-                            "&7無法加入 MythicMob 自訂怪物"
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m25"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m26")
                     )
             ));
         }
@@ -139,26 +141,26 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
         if (!deleteMode) {
             inventory.setItem(48, createButton(
                     Material.HOPPER,
-                    "&c🗑 開啟刪除模式",
+                    Lang.t("text.spawner-wizard-step3-mob-gui.render.m27"),
                     List.of(
-                            "&7點擊開啟刪除模式",
-                            "&7開啟後，可透過 &e左鍵點擊 &7上方生物直接從名單中移除",
-                            "&7(全流程均可純靠左鍵完成)",
-                            "&7",
-                            "&7當前狀態: &8【已關閉】",
-                            "&e[左鍵點擊] &c開啟刪除模式"
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m28"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m29"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m30"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m31"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m32"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m33")
                     )
             ));
         } else {
             inventory.setItem(48, createButton(
                     Material.REDSTONE_BLOCK,
-                    "&a✔ 關閉刪除模式",
+                    Lang.t("text.spawner-wizard-step3-mob-gui.render.m34"),
                     List.of(
-                            "&e當前已開啟刪除模式！",
-                            "&c左鍵點擊上方任意怪物即可立即將其移除",
-                            "&7",
-                            "&7當前狀態: &c&l【開啟中 (點怪即刪)】",
-                            "&e[左鍵點擊] &a關閉刪除模式 (恢復正常)"
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m35"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m36"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m37"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m38"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m39")
                     )
             ));
         }
@@ -169,12 +171,12 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
         if (template.isDisplayCycle()) {
             previewButton = createButton(
                     Material.CLOCK,
-                    "&6籠內預覽模型: &b🔄 循環輪替",
+                    Lang.t("text.spawner-wizard-step3-mob-gui.render.m40"),
                     List.of(
-                            "&7生怪磚方塊內部將定時依序輪替展示怪物名單所有生物",
-                            "&7當前狀態: &a【循環輪播】",
-                            "&7",
-                            "&e[點擊] &f切換為固定特定怪物"
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m41"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m42"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m43"),
+                            Lang.t("text.spawner-wizard-step3-mob-gui.render.m44")
                     )
             );
         } else {
@@ -197,21 +199,21 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
                 Material icon = currentEntry.getIconMaterial();
 
                 List<String> lore = new ArrayList<>();
-                lore.add("&7生怪磚方塊內部將固定旋轉展示此模型");
+                lore.add(Lang.t("text.spawner-wizard-step3-mob-gui.render.m45"));
                 if (currentEntry.isMythic()) {
-                    lore.add("&7自訂怪物: &d" + currentEntry.getMobId());
-                    lore.add("&7內部顯示基底生物: &f" + TextUtil.getMobDisplayName(baseType));
+                    lore.add(Lang.t("text.spawner-wizard-step3-mob-gui.render.m46", "mob-id", currentEntry.getMobId()));
+                    lore.add(Lang.t("text.spawner-wizard-step3-mob-gui.render.m47", "base-type", TextUtil.getMobDisplayName(baseType)));
                 } else {
-                    lore.add("&7實體類型: &f" + baseType.name());
+                    lore.add(Lang.t("text.spawner-wizard-step3-mob-gui.render.m48", "name", baseType.name()));
                 }
-                lore.add("&7當前狀態: &e【固定顯示】");
-                lore.add("&7");
-                lore.add("&e[點擊] &f切換名單中的下一隻怪物或【循環輪替】");
+                lore.add(Lang.t("text.spawner-wizard-step3-mob-gui.render.m49"));
+                lore.add(Lang.t("text.spawner-wizard-step3-mob-gui.render.m50"));
+                lore.add(Lang.t("text.spawner-wizard-step3-mob-gui.render.m51"));
 
-                String title = "&6籠內預覽模型: &a" + mobName;
+                String title = Lang.t("text.spawner-wizard-step3-mob-gui.render.m52", "mob-name", mobName);
                 previewButton = createButton(icon != null ? icon : Material.SPAWNER, title, lore);
             } else {
-                previewButton = createButton(Material.SPAWNER, "&6籠內預覽模型: &a" + TextUtil.getMobDisplayName(template.getSpawnedType()), List.of("&e[點擊] &f切換"));
+                previewButton = createButton(Material.SPAWNER, Lang.t("text.spawner-wizard-step3-mob-gui.render.m53", "spawned-type", TextUtil.getMobDisplayName(template.getSpawnedType())), List.of(Lang.t("text.spawner-wizard-step3-mob-gui.render.m54")));
             }
         }
         inventory.setItem(50, previewButton);
@@ -219,10 +221,10 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
         // Slot 53: 下一步 (前往步驟四：怪物生成順序編排)
         inventory.setItem(53, createButton(
                 Material.LIME_CONCRETE,
-                "&a下一步 ➜ &f(怪物生成順序編排)",
+                Lang.t("text.spawner-wizard-step3-mob-gui.render.m55"),
                 List.of(
-                        "&7名單已就緒，前往 [步驟 4/6] 編排各波次怪物生成順序",
-                        "&a點擊前往下一步"
+                        Lang.t("text.spawner-wizard-step3-mob-gui.render.m56"),
+                        Lang.t("text.spawner-wizard-step3-mob-gui.render.m57")
                 )
         ));
     }
@@ -259,7 +261,7 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
                     // 刪除模式下：左鍵 (或任意點擊) 直接移除！
                     if (mobs.size() > 1) {
                         SpawnerMobEntry removed = mobs.remove(index);
-                        player.sendMessage(TextUtil.parse("&c[CustomLootX] &7已從候選名單移除怪物: &f" + removed.getDisplayName()));
+                        player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m1", "display-name", removed.getDisplayName())));
                         context.getPlugin().getConfigManager().playSound(player, "click");
 
                         // 若當前顯示模型是被刪除的生物，自動更新
@@ -282,7 +284,7 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
 
                         render();
                     } else {
-                        player.sendMessage(TextUtil.parse("&c[CustomLootX] 怪物名單中至少需保留 1 種生物！"));
+                        player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m2")));
                         context.getPlugin().getConfigManager().playSound(player, "error");
                     }
                 } else {
@@ -290,7 +292,7 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
                     if (event.isRightClick()) {
                         if (mobs.size() > 1) {
                             SpawnerMobEntry removed = mobs.remove(index);
-                            player.sendMessage(TextUtil.parse("&c[CustomLootX] &7已從候選名單移除怪物: &f" + removed.getDisplayName()));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m3", "display-name", removed.getDisplayName())));
                             context.getPlugin().getConfigManager().playSound(player, "click");
 
                             SpawnerTemplate template = context.getTemplate();
@@ -311,12 +313,12 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
 
                             render();
                         } else {
-                            player.sendMessage(TextUtil.parse("&c[CustomLootX] 怪物名單中至少需保留 1 種生物！"));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m4")));
                             context.getPlugin().getConfigManager().playSound(player, "error");
                         }
                     } else {
                         context.getPlugin().getConfigManager().playSound(player, "click");
-                        player.sendMessage(TextUtil.parse("&7[CustomLootX] 提示: 若要移除此怪物，可點擊下方 &c[🗑 開啟刪除模式]&7！"));
+                        player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m5")));
                     }
                 }
             }
@@ -347,7 +349,7 @@ public class SpawnerWizardStep3MobGui extends CustomGuiHolder {
                     new SpawnerMythicMobSelectGui(context, 1).open();
                     context.setTransitioning(false);
                 } else {
-                    player.sendMessage(TextUtil.parse("&c[CustomLootX] 伺服器未啟用 MythicMobs 插件！"));
+                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-wizard-step3-mob-gui.handle-click.m6")));
                     context.getPlugin().getConfigManager().playSound(player, "error");
                 }
             }

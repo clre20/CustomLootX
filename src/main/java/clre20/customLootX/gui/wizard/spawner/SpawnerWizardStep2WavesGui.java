@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.SpawnerTemplate;
 import clre20.customLootX.util.TextUtil;
@@ -26,7 +28,7 @@ public class SpawnerWizardStep2WavesGui extends CustomGuiHolder {
         this.inventory = Bukkit.createInventory(
                 this,
                 27,
-                context.getPlugin().getConfigManager().getComponent("gui.spawner.step2.waves-title", "&8[步驟 2/6] 戰鬥與波次設定")
+                context.getPlugin().getConfigManager().getComponent("gui.spawner.step2.waves-title", null)
         );
         render();
     }
@@ -36,7 +38,7 @@ public class SpawnerWizardStep2WavesGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -46,84 +48,84 @@ public class SpawnerWizardStep2WavesGui extends CustomGuiHolder {
 
         // Slot 10: 生成間隔
         int delay = template.getSpawnDelaySeconds();
-        String delayName = "&6【生成間隔】: &a" + delay + " &f秒";
+        String delayName = Lang.t("text.spawner-wizard-step2-waves-gui.render.m1", "delay", delay);
         List<String> delayLore = List.of(
-                "&7每波怪物生成之間的等待間隔時間",
-                "&7目前設定: &a" + delay + " &7秒",
-                "&7",
-                "&e點擊此處 &f開啟數值調整畫面",
-                "&8(可設定範圍: 1 ~ 60 秒)"
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m2"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m3", "delay", delay),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m4"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m5"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m6")
         );
         inventory.setItem(10, createButton(Material.CLOCK, delayName, delayLore));
 
         // Slot 12: 等待波次肅清 (不同輪是否等所有怪物死亡後才下一輪)
         boolean waitCleared = template.isWaitWaveCleared();
-        String waitTitle = waitCleared ? "&a✔ 等待全滅才下一輪: 開啟" : "&c✖ 等待全滅才下一輪: 關閉";
+        String waitTitle = waitCleared ? Lang.t("text.spawner-wizard-step2-waves-gui.render.m7") : Lang.t("text.spawner-wizard-step2-waves-gui.render.m8");
         List<String> waitLore = List.of(
-                "&7不同輪次之間是否需等待場上怪物全部死亡才進入下一輪",
-                "&7目前狀態: " + (waitCleared ? "&a開啟 (全滅才下一輪)" : "&c關閉 (時間到直接出怪)"),
-                "&7",
-                "&f▪ &a開啟 (推薦)&7: 當前輪次怪物全數被消滅後，",
-                "&7  才倒數生成間隔秒數進入下一輪。",
-                "&f▪ &c關閉 (極限壓迫)&7: 不論場上怪物是否存活，",
-                "&7  只要生成間隔秒數一到立即出下一輪！",
-                "&7",
-                "&e點擊切換 開啟 / 關閉"
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m9"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m10", "wait-cleared", (waitCleared ? Lang.t("text.spawner-wizard-step2-waves-gui.extra.render.m1") : Lang.t("text.spawner-wizard-step2-waves-gui.extra.render.m2"))),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m11"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m12"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m13"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m14"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m15"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m16"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m17")
         );
         inventory.setItem(12, createButton(waitCleared ? Material.SHIELD : Material.IRON_SWORD, waitTitle, waitLore));
 
         // Slot 14: 感應範圍
         int range = template.getPlayerRange();
-        String rangeName = "&6【感應範圍】: &a" + range + " &f格";
+        String rangeName = Lang.t("text.spawner-wizard-step2-waves-gui.render.m18", "range", range);
         List<String> rangeLore = List.of(
-                "&7玩家進入此距離內將自動觸發試煉戰鬥",
-                "&7目前設定: &a" + range + " &7格",
-                "&7",
-                "&e點擊此處 &f開啟數值調整畫面",
-                "&8(可設定範圍: 4 ~ 48 格)"
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m19"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m20", "range", range),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m21"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m22"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m23")
         );
         inventory.setItem(14, createButton(Material.COMPASS, rangeName, rangeLore));
 
         // Slot 16: 試煉完成提示音效設定 (獨立配置介面)
         boolean soundOn = template.isVictorySoundEnabled();
-        String soundTitle = soundOn ? "&a✔ 完成提示音效: 開啟" : "&c✖ 完成提示音效: 關閉";
+        String soundTitle = soundOn ? Lang.t("text.spawner-wizard-step2-waves-gui.render.m24") : Lang.t("text.spawner-wizard-step2-waves-gui.render.m25");
         List<String> soundLore = List.of(
-                "&7挑戰成功獲勝時播放提示音效",
-                "&7此生怪磚設定: " + (soundOn ? "&a開啟" : "&c關閉"),
-                "&7目前音效: &e" + template.getVictorySound(),
-                "&7音量: &a" + String.format("%.1f", template.getVictorySoundVolume()) + " &7| 音調: &a" + String.format("%.1f", template.getVictorySoundPitch()),
-                "&7",
-                "&e點擊此處 &f開啟完成音效專屬設定介面"
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m26"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m27", "sound-on", (soundOn ? Lang.t("text.spawner-wizard-step2-waves-gui.extra.render.m3") : Lang.t("text.spawner-wizard-step2-waves-gui.extra.render.m4"))),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m28", "victory-sound", template.getVictorySound()),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m29", "victory-sound-volume", String.format("%.1f", template.getVictorySoundVolume()), "victory-sound-pitch", String.format("%.1f", template.getVictorySoundPitch())),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m30"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m31")
         );
         inventory.setItem(16, createButton(soundOn ? Material.JUKEBOX : Material.NOTE_BLOCK, soundTitle, soundLore));
 
         // Slot 18: 上一步 (步驟一：種類與名稱)
         inventory.setItem(18, createButton(
                 Material.ARROW,
-                "&e⬅ 上一步 &f(種類與名稱)",
-                List.of("&7返回 [步驟 1/6] 修改生怪磚種類或名稱")
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m32"),
+                List.of(Lang.t("text.spawner-wizard-step2-waves-gui.render.m33"))
         ));
 
         // Slot 22: 對戰中進度提示 (Action Bar) 開關
         boolean abOn = template.isShowActionBar();
-        String abTitle = abOn ? "&a✔ 對戰進度提示: 開啟" : "&c✖ 對戰進度提示: 關閉";
+        String abTitle = abOn ? Lang.t("text.spawner-wizard-step2-waves-gui.render.m34") : Lang.t("text.spawner-wizard-step2-waves-gui.render.m35");
         List<String> abLore = List.of(
-                "&7試煉戰鬥中向參戰玩家推播底部小字",
-                "&7顯示即時討伐進度與場上怪物數 (Action Bar)",
-                "&7",
-                "&7此生怪磚設定: " + (abOn ? "&a開啟" : "&c關閉"),
-                "&7",
-                "&e點擊切換 開啟 / 關閉"
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m36"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m37"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m38"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m39", "ab-on", (abOn ? Lang.t("text.spawner-wizard-step2-waves-gui.extra.render.m5") : Lang.t("text.spawner-wizard-step2-waves-gui.extra.render.m6"))),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m40"),
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m41")
         );
         inventory.setItem(22, createButton(abOn ? Material.LIME_DYE : Material.RED_DYE, abTitle, abLore));
 
         // Slot 26: 下一步 (前往步驟三：怪物名單挑選)
         inventory.setItem(26, createButton(
                 Material.LIME_CONCRETE,
-                "&a下一步 ➜ &f(怪物名單挑選)",
+                Lang.t("text.spawner-wizard-step2-waves-gui.render.m42"),
                 List.of(
-                        "&7前往 [步驟 3/6] 挑選試煉生成的怪物清單",
-                        "&a點擊前往下一步"
+                        Lang.t("text.spawner-wizard-step2-waves-gui.render.m43"),
+                        Lang.t("text.spawner-wizard-step2-waves-gui.render.m44")
                 )
         ));
     }

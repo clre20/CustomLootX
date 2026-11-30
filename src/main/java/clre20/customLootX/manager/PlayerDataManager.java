@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.PlayerData;
 import clre20.customLootX.util.AsyncIO;
@@ -78,7 +80,7 @@ public class PlayerDataManager implements Listener {
      * 取得玩家名稱 (線上玩家 -> 快取資料 -> UUID)，不觸發 OfflinePlayer 查詢或磁碟 I/O
      */
     public String getPlayerName(UUID uuid) {
-        if (uuid == null) return "未知玩家";
+        if (uuid == null) return Lang.t("text.player-data-manager.get-player-name.m1");
         Player p = Bukkit.getPlayer(uuid);
         if (p != null) return p.getName();
         PlayerData data = dataCache.get(uuid);
@@ -183,7 +185,7 @@ public class PlayerDataManager implements Listener {
 
             data.setDirty(false);
         } catch (Throwable t) {
-            plugin.logWarn("&c載入玩家資料檔案失敗 (" + uuid + "): " + t.getMessage());
+            plugin.logWarn(Lang.t("text.player-data-manager.load-from-file.m1", "uuid", uuid, "message", t.getMessage()));
         }
 
         return data;
@@ -273,7 +275,7 @@ public class PlayerDataManager implements Listener {
         try {
             AsyncIO.writeYamlAtomic(yaml, file);
         } catch (IOException e) {
-            plugin.logWarn("&c儲存玩家個人資料失敗 (" + s.uuid() + "): " + e.getMessage());
+            plugin.logWarn(Lang.t("text.player-data-manager.write-snapshot.m1", "uuid", s.uuid(), "message", e.getMessage()));
         }
     }
 
@@ -502,7 +504,7 @@ public class PlayerDataManager implements Listener {
                         AsyncIO.writeYamlAtomic(yaml, file);
                     }
                 } catch (Exception e) {
-                    plugin.logWarn("&c非同步清理離線玩家出貨上限資料失敗 (" + fileName + "): " + e.getMessage());
+                    plugin.logWarn(Lang.t("text.player-data-manager.reset-all-players-limits.m1", "file-name", fileName, "message", e.getMessage()));
                 }
             }
         });

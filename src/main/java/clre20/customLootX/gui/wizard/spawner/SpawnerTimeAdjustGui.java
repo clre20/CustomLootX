@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.util.TextUtil;
 import net.kyori.adventure.text.Component;
@@ -22,7 +24,7 @@ public class SpawnerTimeAdjustGui extends CustomGuiHolder {
 
     public SpawnerTimeAdjustGui(SpawnerWizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.spawner.time-adjust.title", "&8試煉生怪磚冷卻時間設定"));
+        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.spawner.time-adjust.title", null));
         render();
     }
 
@@ -31,7 +33,7 @@ public class SpawnerTimeAdjustGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -40,35 +42,35 @@ public class SpawnerTimeAdjustGui extends CustomGuiHolder {
         int seconds = context.getTemplate().getCooldownSeconds();
 
         // Slot 13: 目前時間時鐘
-        String clockName = "&e目前冷卻時間: &a" + TextUtil.formatTimeSeconds(seconds);
+        String clockName = Lang.t("text.spawner-time-adjust-gui.render.m1", "seconds", TextUtil.formatTimeSeconds(seconds));
         List<String> clockLore = List.of(
-                "&7試煉獲勝後將進入冷卻",
-                "&7經過此時間將自動復原並允許再次挑戰",
-                "&7",
-                "&7目前設定: &a" + TextUtil.formatTimeSeconds(seconds),
-                "&7",
-                "&e請點擊兩側按鈕直接增減時間",
-                "&7(最低設定為 1 秒)"
+                Lang.t("text.spawner-time-adjust-gui.render.m2"),
+                Lang.t("text.spawner-time-adjust-gui.render.m3"),
+                Lang.t("text.spawner-time-adjust-gui.render.m4"),
+                Lang.t("text.spawner-time-adjust-gui.render.m5", "seconds", TextUtil.formatTimeSeconds(seconds)),
+                Lang.t("text.spawner-time-adjust-gui.render.m6"),
+                Lang.t("text.spawner-time-adjust-gui.render.m7"),
+                Lang.t("text.spawner-time-adjust-gui.render.m8")
         );
         inventory.setItem(13, createButton(Material.CLOCK, clockName, clockLore));
 
         // 減少時間按鈕
-        inventory.setItem(10, createButton(Material.RED_CONCRETE, "&c-60s", List.of("&7點擊減少 60 秒")));
-        inventory.setItem(11, createButton(Material.RED_TERRACOTTA, "&c-10s", List.of("&7點擊減少 10 秒")));
-        inventory.setItem(12, createButton(Material.RED_STAINED_GLASS_PANE, "&c-1s", List.of("&7點擊減少 1 秒")));
+        inventory.setItem(10, createButton(Material.RED_CONCRETE, Lang.t("text.spawner-time-adjust-gui.render.m9"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m10"))));
+        inventory.setItem(11, createButton(Material.RED_TERRACOTTA, Lang.t("text.spawner-time-adjust-gui.render.m11"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m12"))));
+        inventory.setItem(12, createButton(Material.RED_STAINED_GLASS_PANE, Lang.t("text.spawner-time-adjust-gui.render.m13"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m14"))));
 
         // 增加時間按鈕
-        inventory.setItem(14, createButton(Material.LIME_STAINED_GLASS_PANE, "&a+1s", List.of("&7點擊增加 1 秒")));
-        inventory.setItem(15, createButton(Material.LIME_TERRACOTTA, "&a+10s", List.of("&7點擊增加 10 秒")));
-        inventory.setItem(16, createButton(Material.LIME_CONCRETE, "&a+60s", List.of("&7點擊增加 60 秒")));
+        inventory.setItem(14, createButton(Material.LIME_STAINED_GLASS_PANE, Lang.t("text.spawner-time-adjust-gui.render.m15"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m16"))));
+        inventory.setItem(15, createButton(Material.LIME_TERRACOTTA, Lang.t("text.spawner-time-adjust-gui.render.m17"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m18"))));
+        inventory.setItem(16, createButton(Material.LIME_CONCRETE, Lang.t("text.spawner-time-adjust-gui.render.m19"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m20"))));
 
         // Slot 22: 聊天室手動輸入
-        inventory.setItem(22, createButton(Material.OAK_SIGN, "&b聊天室直接輸入秒數",
-                List.of("&7點擊後在聊天室直接輸入數字 (秒)", "&7完成後自動轉換為 &e分與秒")));
+        inventory.setItem(22, createButton(Material.OAK_SIGN, Lang.t("text.spawner-time-adjust-gui.render.m21"),
+                List.of(Lang.t("text.spawner-time-adjust-gui.render.m22"), Lang.t("text.spawner-time-adjust-gui.render.m23"))));
 
         // Slot 18 & 26: 完成並返回
-        inventory.setItem(18, createButton(Material.ARROW, "&e⬅ 完成並返回", List.of("&7返回 [步驟 4/6]")));
-        inventory.setItem(26, createButton(Material.EMERALD, "&a✔ 完成並返回", List.of("&7返回 [步驟 4/6]")));
+        inventory.setItem(18, createButton(Material.ARROW, Lang.t("text.spawner-time-adjust-gui.render.m24"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m25"))));
+        inventory.setItem(26, createButton(Material.EMERALD, Lang.t("text.spawner-time-adjust-gui.render.m26"), List.of(Lang.t("text.spawner-time-adjust-gui.render.m27"))));
     }
 
     private ItemStack createButton(Material mat, String name, List<String> loreLines) {
@@ -107,21 +109,21 @@ public class SpawnerTimeAdjustGui extends CustomGuiHolder {
                 context.setTransitioning(true);
                 context.getPlugin().getChatInputManager().requestInput(
                         player,
-                        "&e請在聊天室輸入冷卻秒數 (例如 30、60、180，輸入 cancel 取消)：",
+                        Lang.t("text.spawner-time-adjust-gui.handle-click.m1"),
                         input -> {
                             try {
                                 int val = Integer.parseInt(input.trim());
                                 if (val < 1) {
                                     context.getPlugin().getConfigManager().playSound(player, "error");
-                                    player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&c冷卻時間最低必須為 1 秒！"));
+                                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-time-adjust-gui.handle-click.m2", "prefix", context.getPlugin().getConfigManager().getPrefix())));
                                 } else {
                                     context.getTemplate().setCooldownSeconds(val);
                                     context.getPlugin().getConfigManager().playSound(player, "success");
-                                    player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&a已將冷卻時間設定為: &e" + TextUtil.formatTimeSeconds(val)));
+                                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-time-adjust-gui.handle-click.m3", "prefix", context.getPlugin().getConfigManager().getPrefix(), "val", TextUtil.formatTimeSeconds(val))));
                                 }
                             } catch (NumberFormatException e) {
                                 context.getPlugin().getConfigManager().playSound(player, "error");
-                                player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&c請輸入有效的整數秒數！"));
+                                player.sendMessage(TextUtil.parse(Lang.t("text.spawner-time-adjust-gui.handle-click.m4", "prefix", context.getPlugin().getConfigManager().getPrefix())));
                             }
                             render();
                             open();

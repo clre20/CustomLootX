@@ -1,5 +1,7 @@
 package clre20.customLootX.command;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.gui.wizard.WizardContext;
 import clre20.customLootX.gui.wizard.vault.VaultWizardContext;
@@ -71,17 +73,17 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendHelp(CommandSender sender, String label) {
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.header", "&8============ &6CustomLootX 指令清單 &8============"));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.create", "&e/%label% create <suspicious|vault|spawner> [ominous|normal] &7- 創建全新空白可疑方塊、試煉寶庫或生怪磚", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.give", "&e/%label% give <suspicious|vault|spawner> [資料夾] <名稱> [給誰] [數量] &7- 取得或給予已設定的方塊物品", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.key", "&e/%label% key [資料夾] <寶庫名稱> [給誰] [數量] &7- 發放指定寶庫的專屬防偽鑰匙", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.edit", "&e/%label% edit <suspicious|vault|spawner> [資料夾] <名稱> &7- 直接開啟指定配置的步驟引導介面", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.list", "&e/%label% list [suspicious|vault|spawner] [資料夾] &7- 依資料夾列出已儲存的配置", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.delete", "&e/%label% delete <suspicious|vault|spawner> [資料夾] <名稱> &7- 刪除指定的配置檔案", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.reload", "&e/%label% reload &7- 重新讀取所有設定與資料檔", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.checklimit", "&e/%label% checklimit [玩家|all] &7- 查詢今日物品已出貨累計次數", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.resetlimit", "&e/%label% resetlimit <玩家|all> [daily|total|all] [物品] &7- 重設每日或終生出貨上限紀錄", "%label%", label));
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.footer", "&8=============================================="));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.header", null));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.create", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.give", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.key", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.edit", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.list", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.delete", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.reload", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.checklimit", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.resetlimit", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.footer", null));
     }
 
     /**
@@ -103,7 +105,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             boolean ominous = (args.length >= 3 && args[2].equalsIgnoreCase("ominous"));
             ItemStack item = plugin.getItemManager().createBlankSpawnerItem(ominous);
             player.getInventory().addItem(item);
-            String typeName = "試煉生怪磚";
+            String typeName = Lang.t("text.clx-command.handle-create.m1");
             plugin.getConfigManager().send(player, "spawner-template-created",
                     "%type%", typeName,
                     "%類型%", typeName,
@@ -114,7 +116,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             boolean ominous = (args.length >= 3 && args[2].equalsIgnoreCase("ominous"));
             ItemStack item = plugin.getItemManager().createBlankVaultItem(ominous);
             player.getInventory().addItem(item);
-            String typeName = "試煉寶庫";
+            String typeName = Lang.t("text.clx-command.handle-create.m2");
             plugin.getConfigManager().send(player, "vault-template-created",
                     "%type%", typeName,
                     "%類型%", typeName,
@@ -125,7 +127,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             Material mat = category.equals("gravel") ? Material.SUSPICIOUS_GRAVEL : Material.SUSPICIOUS_SAND;
             ItemStack item = plugin.getItemManager().createBlankItem(mat);
             player.getInventory().addItem(item);
-            String typeName = category.equals("gravel") ? "可疑砂礫" : (category.equals("sand") ? "可疑沙" : "可疑");
+            String typeName = category.equals("gravel") ? Lang.t("text.clx-command.handle-create.m3") : (category.equals("sand") ? Lang.t("text.clx-command.handle-create.m4") : Lang.t("text.clx-command.handle-create.m5"));
             plugin.getConfigManager().send(player, "template-created",
                     "%type%", typeName,
                     "%類型%", typeName,
@@ -469,24 +471,22 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         TemplateIndex idx = indexFor(filter);
         if (idx == null && !filter.equals("all")) {
             sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix()
-                    + plugin.getConfigManager().getText("commands.list.usage", "&c用法: /%label% list [suspicious|vault|spawner] [資料夾]", "%label%", label)));
+                    + plugin.getConfigManager().getText("commands.list.usage", null, "%label%", label)));
             return;
         }
 
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.list.header", "&8========== &6CustomLootX 已儲存配置清單 &8=========="));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.list.header", null));
 
         if (idx == null) {
             for (String c : new String[]{"suspicious", "vault", "spawner"}) {
                 TemplateIndex ti = indexFor(c);
-                sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.type-summary",
-                        "%type% &7共 &f%count% &7個配置、&f%folders% &7個資料夾 &8(/%label% list %key% [資料夾])",
+                sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.type-summary", null,
                         "%type%", typeTitle(c), "%count%", ti.size(), "%folders%", ti.folders().size(), "%label%", label, "%key%", c)));
                 for (String f : ti.childFolders("")) {
-                    sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.folder-line",
-                            " &6📁 %folder%/ &7(%count% 個)", "%folder%", f, "%count%", ti.countUnder(f))));
+                    sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.folder-line", null, "%folder%", f, "%count%", ti.countUnder(f))));
                 }
             }
-            sender.sendMessage(plugin.getConfigManager().getComponent("commands.list.footer", "&8=================================================="));
+            sender.sendMessage(plugin.getConfigManager().getComponent("commands.list.footer", null));
             return;
         }
 
@@ -495,39 +495,37 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             folder = idx.canonicalFolder(args[2]);
             if (folder == null || (!folder.isEmpty() && !idx.isFolder(folder))) {
                 sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix()
-                        + plugin.getConfigManager().getText("commands.list.folder-not-found", "&c找不到資料夾: &e%folder%", "%folder%", args[2])));
+                        + plugin.getConfigManager().getText("commands.list.folder-not-found", null, "%folder%", args[2])));
                 return;
             }
         }
 
         String location = folder.isEmpty()
-                ? plugin.getConfigManager().getText("commands.list.root", "根目錄")
+                ? plugin.getConfigManager().getText("commands.list.root", null)
                 : folder + "/";
-        sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.type-header",
-                "%type% &7- &f%location%", "%type%", typeTitle(filter), "%location%", location)));
+        sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.type-header", null, "%type%", typeTitle(filter), "%location%", location)));
 
         List<String> subFolders = idx.childFolders(folder);
         List<String> names = idx.namesIn(folder);
         if (subFolders.isEmpty() && names.isEmpty()) {
-            sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.empty-folder", "&7(此處沒有任何配置)")));
+            sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.empty-folder", null)));
         }
         for (String f : subFolders) {
-            sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.folder-line",
-                    " &6📁 %folder%/ &7(%count% 個)", "%folder%", f, "%count%", idx.countUnder(f))));
+            sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.folder-line", null, "%folder%", f, "%count%", idx.countUnder(f))));
         }
         for (String n : names) {
             String line = describeTemplate(filter, n);
             if (line != null) sender.sendMessage(TextUtil.parse(line));
         }
 
-        sender.sendMessage(plugin.getConfigManager().getComponent("commands.list.footer", "&8=================================================="));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.list.footer", null));
     }
 
     private String typeTitle(String category) {
         return switch (category) {
-            case "suspicious" -> plugin.getConfigManager().getText("commands.list.title-suspicious", "&e【可疑方塊配置】");
-            case "vault" -> plugin.getConfigManager().getText("commands.list.title-vault", "&6【試煉寶庫配置】");
-            default -> plugin.getConfigManager().getText("commands.list.title-spawner", "&5【試煉生怪磚配置】");
+            case "suspicious" -> plugin.getConfigManager().getText("commands.list.title-suspicious", null);
+            case "vault" -> plugin.getConfigManager().getText("commands.list.title-vault", null);
+            default -> plugin.getConfigManager().getText("commands.list.title-spawner", null);
         };
     }
 
@@ -536,34 +534,34 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             case "suspicious" -> {
                 LootTemplate t = plugin.getTemplateManager().getTemplate(name);
                 if (t == null) return null;
-                String typeStr = (t.getType() == Material.SUSPICIOUS_SAND) ? "&e沙" : "&7礫";
-                String resetStr = t.isResetEnabled() ? ("&b[重置: " + TextUtil.formatTimeSeconds(t.getResetSeconds()) + "]") : "&8[無重置]";
-                return String.format("&f- &e%s &7(%s&7) &a[100.00%%] %s &7- 包含 &f%d &7件物品",
+                String typeStr = (t.getType() == Material.SUSPICIOUS_SAND) ? Lang.t("text.clx-command.describe-template.m1") : Lang.t("text.clx-command.describe-template.m2");
+                String resetStr = t.isResetEnabled() ? (Lang.t("text.clx-command.describe-template.m3", "reset-seconds", TextUtil.formatTimeSeconds(t.getResetSeconds()))) : Lang.t("text.clx-command.describe-template.m4");
+                return String.format(Lang.t("text.clx-command.describe-template.m5"),
                         t.getName(), typeStr, resetStr, t.getItems().size());
             }
             case "vault" -> {
                 VaultTemplate vt = plugin.getVaultTemplateManager().getTemplate(name);
                 if (vt == null) return null;
-                String typeStr = vt.isOminous() ? "&5不祥寶庫" : "&6普通寶庫";
+                String typeStr = vt.isOminous() ? Lang.t("text.clx-command.describe-template.m6") : Lang.t("text.clx-command.describe-template.m7");
                 String timeStr = (vt.getCooldownMode() == clre20.customLootX.model.VaultCooldownMode.ONCE_PER_PLAYER)
                         ? ""
                         : (": " + TextUtil.formatTimeSeconds(vt.getCooldownSeconds()));
-                String modeStr = "&d[" + vt.getCooldownMode().getDisplay() + timeStr + "]";
-                return String.format("&f- &e%s &7(%s&7) &a[100.00%%] %s &7- 出貨 &a%d &7件 - 包含 &f%d &7項掉落",
+                String modeStr = Lang.t("text.clx-command.describe-template.m8", "display", vt.getCooldownMode().getDisplay(), "time-str", timeStr);
+                return String.format(Lang.t("text.clx-command.describe-template.m9"),
                         vt.getName(), typeStr, modeStr, vt.getRollCount(), vt.getItems().size());
             }
             default -> {
                 SpawnerTemplate st = plugin.getSpawnerTemplateManager().getTemplate(name);
                 if (st == null) return null;
-                String typeStr = st.isOminous() ? "&5不祥生怪磚" : "&6普通生怪磚";
+                String typeStr = st.isOminous() ? Lang.t("text.clx-command.describe-template.m10") : Lang.t("text.clx-command.describe-template.m11");
                 String mobStr = (st.getMobPool().size() > 1)
-                        ? ("&c" + st.getMobPool().size() + " 種怪物 (機率)")
-                        : ("&c" + (st.getMobPool().isEmpty() ? TextUtil.getMobDisplayName(st.getSpawnedType()) : st.getMobPool().get(0).getDisplayName()));
+                        ? (Lang.t("text.clx-command.describe-template.m12", "mob-pool", st.getMobPool().size()))
+                        : (Lang.t("text.clx-command.describe-template.m13", "display-name", (st.getMobPool().isEmpty() ? TextUtil.getMobDisplayName(st.getSpawnedType()) : st.getMobPool().get(0).getDisplayName())));
                 String timeStr = (st.getCooldownMode() == clre20.customLootX.model.VaultCooldownMode.ONCE_PER_PLAYER)
                         ? ""
                         : (": " + TextUtil.formatTimeSeconds(st.getCooldownSeconds()));
-                String modeStr = "&d[" + st.getCooldownMode().getDisplay() + timeStr + "]";
-                return String.format("&f- &e%s &7(%s&7) 生物: %s &a[100.00%%] %s &7- 目標: &f%d &7隻 - 出貨 &a%d &7件 - 掉落池 &f%d &7項",
+                String modeStr = Lang.t("text.clx-command.describe-template.m14", "display", st.getCooldownMode().getDisplay(), "time-str", timeStr);
+                return String.format(Lang.t("text.clx-command.describe-template.m15"),
                         st.getName(), typeStr, mobStr, modeStr, st.getTotalMobs(), st.getRollCount(), st.getRewards().size());
             }
         }
@@ -657,7 +655,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
                 Bukkit.getScheduler().runTask(plugin, () -> {
                     try {
                         if (fError != null) {
-                            plugin.logError("&c[重載]&c 讀取配置檔失敗: " + fError);
+                            plugin.logError(Lang.t("text.clx-command.handle-reload.m1", "f-error", fError));
                             plugin.getConfigManager().send(sender, "save-failed");
                             return;
                         }
@@ -688,10 +686,10 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
 
     private void handleResetLimit(CommandSender sender, String label, String[] args) {
         if (args.length < 2) {
-            sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&c用法: /" + label + " resetlimit <玩家|all> [daily|total|all] [物品關鍵字 (選填)]"));
-            sender.sendMessage(TextUtil.parse("&7  &edaily&7: 重設每日出貨上限"));
-            sender.sendMessage(TextUtil.parse("&7  &etotal&7: 重設終生/個人總出貨上限"));
-            sender.sendMessage(TextUtil.parse("&7  &eall&7:   重設全部 (每日+終生) 上限 (預設)"));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-reset-limit.m1", "prefix", plugin.getConfigManager().getPrefix(), "label", label)));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-reset-limit.m2")));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-reset-limit.m3")));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-reset-limit.m4")));
             return;
         }
 
@@ -717,16 +715,16 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         }
 
         String modeDisplay = switch (mode) {
-            case "total" -> "【終生】";
-            case "daily" -> "【每日】";
-            default -> "【全部 (每日+終生)】";
+            case "total" -> Lang.t("text.clx-command.limit-mode.total");
+            case "daily" -> Lang.t("text.clx-command.limit-mode.daily");
+            default -> Lang.t("text.clx-command.limit-mode.all");
         };
 
-        String itemDisplay = (itemKeyword != null) ? ("包含關鍵字 [&e" + itemKeyword + "&a] 的") : "";
+        String itemDisplay = (itemKeyword != null) ? (Lang.t("text.clx-command.handle-reset-limit.m5", "item-keyword", itemKeyword)) : "";
 
         if (targetArg.equalsIgnoreCase("all")) {
             plugin.getLootLimitManager().resetAllLimits(mode, itemKeyword);
-            sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&a已成功重設全伺服器所有玩家" + itemDisplay + modeDisplay + "出貨上限紀錄！"));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-reset-limit.m6", "prefix", plugin.getConfigManager().getPrefix(), "item-display", itemDisplay, "mode-display", modeDisplay)));
             plugin.getConfigManager().log("cmd-resetlimit-all", "%sender%", sender.getName(), "%mode%", mode, "%item%", (itemKeyword != null ? itemKeyword : "ALL"));
         } else {
             org.bukkit.OfflinePlayer target = findPlayerNoLookup(targetArg);
@@ -736,7 +734,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             }
             String targetName = target.getName() != null ? target.getName() : targetArg;
             plugin.getLootLimitManager().resetPlayerLimits(target.getUniqueId(), mode, itemKeyword);
-            sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&a已成功重設玩家 &e" + targetName + "&a " + itemDisplay + modeDisplay + "出貨上限紀錄！"));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-reset-limit.m7", "prefix", plugin.getConfigManager().getPrefix(), "target-name", targetName, "item-display", itemDisplay, "mode-display", modeDisplay)));
             plugin.getConfigManager().log("cmd-resetlimit-player", "%sender%", sender.getName(), "%target%", targetName, "%mode%", mode, "%item%", (itemKeyword != null ? itemKeyword : "ALL"));
         }
     }
@@ -767,9 +765,9 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             // 管理員未輸入參數：若為玩家顯示自己並提示管理員進階指令，若為控制台則提示用法
             if (sender instanceof Player player) {
                 showPlayerLimit(sender, player.getName(), player.getUniqueId(), false);
-                sender.sendMessage(TextUtil.parse("&7(管理員提示: 可使用 &e/" + label + " checklimit <玩家|all>&7 查詢指定玩家或全體玩家)"));
+                sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-check-limit.m1", "label", label)));
             } else {
-                sender.sendMessage(TextUtil.parse("&c後台控制台請指定參數: /" + label + " checklimit <玩家|all>"));
+                sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.handle-check-limit.m2", "label", label)));
             }
         }
     }
@@ -780,30 +778,30 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
                 ? plugin.getPlayerDataManager().getPlayerData(targetUuid).getLootTotalCounts()
                 : Collections.emptyMap();
 
-        String headerTitle = showAdminPrefix ? ("&6玩家 &e" + targetName + " &6出貨統計") : "&6【我的出貨額度統計】";
-        sender.sendMessage(TextUtil.parse("&8============ " + headerTitle + " &8============"));
-        sender.sendMessage(TextUtil.parse("&e[今日出貨統計]"));
+        String headerTitle = showAdminPrefix ? (Lang.t("text.clx-command.show-player-limit.m1", "target-name", targetName)) : Lang.t("text.clx-command.show-player-limit.m2");
+        sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-player-limit.m3", "header-title", headerTitle)));
+        sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-player-limit.m4")));
         if (counts.isEmpty()) {
-            sender.sendMessage(TextUtil.parse(" &7今日尚無任何受限制物品的出貨紀錄。"));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-player-limit.m5")));
         } else {
             for (Map.Entry<String, Integer> entry : counts.entrySet()) {
-                sender.sendMessage(TextUtil.parse(" &7- &f" + entry.getKey() + ": 今日已出貨 &e" + entry.getValue() + " &7次"));
+                sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-player-limit.m6", "key", entry.getKey(), "value", entry.getValue())));
             }
         }
         if (!totalCounts.isEmpty()) {
-            sender.sendMessage(TextUtil.parse("&e[個人累積總出貨 (終身上限)]"));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-player-limit.m7")));
             for (Map.Entry<String, Integer> entry : totalCounts.entrySet()) {
-                sender.sendMessage(TextUtil.parse(" &7- &f" + entry.getKey() + ": 累計已出貨 &e" + entry.getValue() + " &7次"));
+                sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-player-limit.m8", "key", entry.getKey(), "value", entry.getValue())));
             }
         }
-        sender.sendMessage(TextUtil.parse("&8=========================================================="));
+        sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-player-limit.m9")));
     }
 
     private void showAllPlayersLimits(CommandSender sender) {
         Map<UUID, Map<String, Integer>> allData = plugin.getLootLimitManager().getAllPlayersTodayCounts();
-        sender.sendMessage(TextUtil.parse("&8============ &6全伺服器今日所有玩家出貨統計 &8============"));
+        sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-all-players-limits.m1")));
         if (allData.isEmpty()) {
-            sender.sendMessage(TextUtil.parse("&7今日全伺服器尚無任何玩家出貨紀錄。"));
+            sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-all-players-limits.m2")));
         } else {
             for (Map.Entry<UUID, Map<String, Integer>> entry : allData.entrySet()) {
                 UUID u = entry.getKey();
@@ -811,13 +809,13 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
                 String pName = plugin.getPlayerDataManager() != null
                         ? plugin.getPlayerDataManager().getPlayerName(u)
                         : u.toString();
-                sender.sendMessage(TextUtil.parse("&e▶ 玩家 " + pName + ":"));
+                sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-all-players-limits.m3", "p-name", pName)));
                 for (Map.Entry<String, Integer> itemEntry : entry.getValue().entrySet()) {
-                    sender.sendMessage(TextUtil.parse("   &7- &f" + itemEntry.getKey() + ": &a" + itemEntry.getValue() + " &7次"));
+                    sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-all-players-limits.m4", "key", itemEntry.getKey(), "value", itemEntry.getValue())));
                 }
             }
         }
-        sender.sendMessage(TextUtil.parse("&8=========================================================="));
+        sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-all-players-limits.m5")));
     }
 
     @Override

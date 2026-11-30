@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.LootTemplate;
 import clre20.customLootX.util.TextUtil;
@@ -20,7 +22,7 @@ public class WizardStep2Gui extends CustomGuiHolder {
 
     public WizardStep2Gui(WizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.step2.title", "&8[步驟2/4] 重置模式"));
+        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.step2.title", null));
         render();
     }
 
@@ -29,7 +31,7 @@ public class WizardStep2Gui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -40,25 +42,17 @@ public class WizardStep2Gui extends CustomGuiHolder {
         int seconds = template.getResetSeconds();
 
         // Slot 12: Reset toggle
-        String toggleName = context.getPlugin().getConfigManager().getText("gui.step2.toggle-button-name", "&6自動重置功能");
+        String toggleName = context.getPlugin().getConfigManager().getText("gui.step2.toggle-button-name", null);
         String statusStr = enabled
-                ? context.getPlugin().getConfigManager().getText("gui.step2.status-on", "&a✔ 開啟")
-                : context.getPlugin().getConfigManager().getText("gui.step2.status-off", "&c✖ 關閉");
+                ? context.getPlugin().getConfigManager().getText("gui.step2.status-on", null)
+                : context.getPlugin().getConfigManager().getText("gui.step2.status-off", null);
 
         List<String> toggleLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step2.toggle-button-lore",
-                List.of(
-                        "&7方塊被刷完變為普通沙/礫石後",
-                        "&7在指定時間後自動復原並重抽掉落物",
-                        "&7",
-                        "&7當前狀態: %status%",
-                        "&7",
-                        "&e點擊切換 開啟 / 關閉"
-                ),
+                "gui.step2.toggle-button-lore", null,
                 "%status%", statusStr
         );
-        String iconOnStr = context.getPlugin().getConfigManager().getText("gui.step2.icon-on", "LIME_DYE");
-        String iconOffStr = context.getPlugin().getConfigManager().getText("gui.step2.icon-off", "RED_DYE");
+        String iconOnStr = context.getPlugin().getConfigManager().getText("gui.step2.icon-on", null);
+        String iconOffStr = context.getPlugin().getConfigManager().getText("gui.step2.icon-off", null);
         Material matOn = Material.matchMaterial(iconOnStr);
         if (matOn == null) matOn = Material.LIME_DYE;
         Material matOff = Material.matchMaterial(iconOffStr);
@@ -67,13 +61,13 @@ public class WizardStep2Gui extends CustomGuiHolder {
         inventory.setItem(12, createButton(enabled ? matOn : matOff, toggleName, toggleLore));
 
         // Slot 14: Time adjustment
-        String timeBtnName = context.getPlugin().getConfigManager().getText("gui.step2.time-button-name", "&e重置間隔時間");
+        String timeBtnName = context.getPlugin().getConfigManager().getText("gui.step2.time-button-name", null);
         List<String> timeLore = context.getPlugin().getConfigManager().getStringList(
                 "gui.step2.time-button-lore",
                 List.of(
-                        "&7目前設定: &a" + TextUtil.formatTimeSeconds(seconds),
-                        "&7",
-                        "&e點擊此處 &f開啟時間調整畫面 (支援秒數增減)"
+                        Lang.t("text.wizard-step2-gui.render.m1", "seconds", TextUtil.formatTimeSeconds(seconds)),
+                        Lang.t("text.wizard-step2-gui.render.m2"),
+                        Lang.t("text.wizard-step2-gui.render.m3")
                 ),
                 "%time%", TextUtil.formatTimeSeconds(seconds),
                 "%minutes%", template.getResetMinutes()
@@ -81,22 +75,15 @@ public class WizardStep2Gui extends CustomGuiHolder {
         inventory.setItem(14, createButton(Material.CLOCK, timeBtnName, timeLore));
 
         // Slot 18: Back to Step 1
-        String backName = context.getPlugin().getConfigManager().getText("gui.common.back-to-step1-name", "&e⬅ 上一步 &f(基本設定)");
+        String backName = context.getPlugin().getConfigManager().getText("gui.common.back-to-step1-name", null);
         List<String> backLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.common.back-to-step1-lore",
-                List.of("&7返回 [步驟 1/4] 修改名稱或材質")
-        );
+                "gui.common.back-to-step1-lore", null);
         inventory.setItem(18, createButton(Material.ARROW, backName, backLore));
 
         // Slot 26: Next to Step 3
-        String nextName = context.getPlugin().getConfigManager().getText("gui.step2.next-button-name", "&a下一步 ➜ &f(掉落池設定)");
+        String nextName = context.getPlugin().getConfigManager().getText("gui.step2.next-button-name", null);
         List<String> nextLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step2.next-button-lore",
-                List.of(
-                        "&7前往 [步驟 3/4] 設定掉落物與機率",
-                        "&a點擊前往下一步"
-                )
-        );
+                "gui.step2.next-button-lore", null);
         inventory.setItem(26, createButton(Material.LIME_CONCRETE, nextName, nextLore));
     }
 

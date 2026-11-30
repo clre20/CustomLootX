@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.SpawnerMobEntry;
 import clre20.customLootX.util.TextUtil;
@@ -29,7 +31,7 @@ public class SpawnerMobChanceGui extends CustomGuiHolder {
         this.inventory = Bukkit.createInventory(
                 this,
                 27,
-                context.getPlugin().getConfigManager().getComponent("gui.spawner.mob-chance.title", "&8[%mob%&8] 機率設定", "%mob%", mobName)
+                context.getPlugin().getConfigManager().getComponent("gui.spawner.mob-chance.title", null, "%mob%", mobName)
         );
         render();
     }
@@ -39,7 +41,7 @@ public class SpawnerMobChanceGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -49,16 +51,16 @@ public class SpawnerMobChanceGui extends CustomGuiHolder {
         ItemStack displayItem = new ItemStack(targetMob.getIconMaterial());
         ItemMeta meta = displayItem.getItemMeta();
         if (meta != null) {
-            String title = (targetMob.isMythic() ? "&d[Mythic] &f" : "&e[原版] &f") + targetMob.getDisplayName();
+            String title = (targetMob.isMythic() ? Lang.t("text.spawner-mob-chance-gui.render.m1") : Lang.t("text.spawner-mob-chance-gui.render.m2")) + targetMob.getDisplayName();
             meta.displayName(TextUtil.parse(title));
             List<Component> currentLore = new ArrayList<>();
             List<String> chanceLore = List.of(
-                    "&8------------------------",
-                    "&7內部代號: &f" + targetMob.getMobId(),
-                    "&7類型: " + (targetMob.isMythic() ? "&dMythicMob 自訂怪物" : "&a原版生物"),
-                    "&e目前設定機率: &a" + TextUtil.formatPercent(targetMob.getChance()),
-                    "&7怪物池總機率: &f" + TextUtil.formatPercent(context.getTemplate().getTotalMobChance()),
-                    "&8------------------------"
+                    Lang.t("text.spawner-mob-chance-gui.render.m3"),
+                    Lang.t("text.spawner-mob-chance-gui.render.m4", "mob-id", targetMob.getMobId()),
+                    Lang.t("text.spawner-mob-chance-gui.render.m5", "mythic", (targetMob.isMythic() ? Lang.t("text.spawner-mob-chance-gui.extra.render.m1") : Lang.t("text.spawner-mob-chance-gui.extra.render.m2"))),
+                    Lang.t("text.spawner-mob-chance-gui.render.m6", "chance", TextUtil.formatPercent(targetMob.getChance())),
+                    Lang.t("text.spawner-mob-chance-gui.render.m7", "total-mob-chance", TextUtil.formatPercent(context.getTemplate().getTotalMobChance())),
+                    Lang.t("text.spawner-mob-chance-gui.render.m8")
             );
             for (String line : chanceLore) {
                 currentLore.add(TextUtil.parse(line));
@@ -69,22 +71,22 @@ public class SpawnerMobChanceGui extends CustomGuiHolder {
         inventory.setItem(13, displayItem);
 
         // 減少機率按鈕 (左側紅色)
-        inventory.setItem(9, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-10-name", "&c-10.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-10-lore", List.of("&7點擊減少 10.00% 機率"))));
-        inventory.setItem(10, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-1-name", "&c-1.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-1-lore", List.of("&7點擊減少 1.00% 機率"))));
-        inventory.setItem(11, createButton(Material.RED_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-010-name", "&c-0.10%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-010-lore", List.of("&7點擊減少 0.10% 機率"))));
-        inventory.setItem(12, createButton(Material.RED_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-001-name", "&c-0.01%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-001-lore", List.of("&7點擊減少 0.01% 機率"))));
+        inventory.setItem(9, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-10-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-10-lore", null)));
+        inventory.setItem(10, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-1-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-1-lore", null)));
+        inventory.setItem(11, createButton(Material.RED_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-010-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-010-lore", null)));
+        inventory.setItem(12, createButton(Material.RED_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-001-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-001-lore", null)));
 
         // 增加機率按鈕 (右側綠色)
-        inventory.setItem(14, createButton(Material.LIME_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-001-name", "&a+0.01%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-001-lore", List.of("&7點擊增加 0.01% 機率"))));
-        inventory.setItem(15, createButton(Material.LIME_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-010-name", "&a+0.10%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-010-lore", List.of("&7點擊增加 0.10% 機率"))));
-        inventory.setItem(16, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-1-name", "&a+1.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-1-lore", List.of("&7點擊增加 1.00% 機率"))));
-        inventory.setItem(17, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-10-name", "&a+10.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-10-lore", List.of("&7點擊增加 10.00% 機率"))));
+        inventory.setItem(14, createButton(Material.LIME_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-001-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-001-lore", null)));
+        inventory.setItem(15, createButton(Material.LIME_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-010-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-010-lore", null)));
+        inventory.setItem(16, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-1-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-1-lore", null)));
+        inventory.setItem(17, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-10-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-10-lore", null)));
 
         // Slot 18: 返回怪物池
-        inventory.setItem(18, createButton(Material.ARROW, "&e⬅ 返回怪物池", List.of("&7完成並回到怪物池清單")));
+        inventory.setItem(18, createButton(Material.ARROW, Lang.t("text.spawner-mob-chance-gui.render.m9"), List.of(Lang.t("text.spawner-mob-chance-gui.render.m10"))));
 
         // Slot 21: 聊天室輸入
-        inventory.setItem(21, createButton(Material.PAPER, context.getPlugin().getConfigManager().getText("gui.chance.chat-input-name", "&b聊天室直接輸入數值"), context.getPlugin().getConfigManager().getStringList("gui.chance.chat-input-lore", List.of("&7點擊後直接在聊天室鍵入機率數字"))));
+        inventory.setItem(21, createButton(Material.PAPER, context.getPlugin().getConfigManager().getText("gui.chance.chat-input-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.chat-input-lore", null)));
 
         // Slot 22: 自動補足至 100%
         double currentTotal = context.getTemplate().getTotalMobChance();
@@ -92,16 +94,16 @@ public class SpawnerMobChanceGui extends CustomGuiHolder {
         double otherChances = currentTotal - currentMobChance;
         double needed = 100.0 - otherChances;
         if (needed > 0.00001 && needed <= 100.0) {
-            inventory.setItem(22, createButton(Material.GOLD_BLOCK, "&6自動補足至 100%", List.of("&7將此怪物機率直接調整為 &e" + TextUtil.formatPercent(needed), "&7使整體怪物池總和恰好等於 100.00%")));
+            inventory.setItem(22, createButton(Material.GOLD_BLOCK, Lang.t("text.spawner-mob-chance-gui.render.m11"), List.of(Lang.t("text.spawner-mob-chance-gui.render.m12", "needed", TextUtil.formatPercent(needed)), Lang.t("text.spawner-mob-chance-gui.render.m13"))));
         } else {
-            inventory.setItem(22, createButton(Material.GRAY_DYE, "&8自動補足至 100% (無法補足)", List.of("&7其他怪物機率總和已滿或超出 100%")));
+            inventory.setItem(22, createButton(Material.GRAY_DYE, Lang.t("text.spawner-mob-chance-gui.render.m14"), List.of(Lang.t("text.spawner-mob-chance-gui.render.m15"))));
         }
 
         // Slot 26: 移除此怪物
         if (context.getTemplate().getMobPool().size() > 1) {
-            inventory.setItem(26, createButton(Material.LAVA_BUCKET, "&c🗑 從生怪磚池移除此怪物", List.of("&7將此項目從怪物生成池中刪除")));
+            inventory.setItem(26, createButton(Material.LAVA_BUCKET, Lang.t("text.spawner-mob-chance-gui.render.m16"), List.of(Lang.t("text.spawner-mob-chance-gui.render.m17"))));
         } else {
-            inventory.setItem(26, createButton(Material.BARRIER, "&8無法移除唯一怪物", List.of("&7怪物池中必須至少保留一隻怪物")));
+            inventory.setItem(26, createButton(Material.BARRIER, Lang.t("text.spawner-mob-chance-gui.render.m18"), List.of(Lang.t("text.spawner-mob-chance-gui.render.m19"))));
         }
     }
 

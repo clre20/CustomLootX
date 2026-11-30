@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.util.TemplateFolders;
 import org.bukkit.entity.Player;
@@ -23,7 +25,7 @@ public final class NameInputHelper {
      */
     public static void sendFolderHint(CustomLootX plugin, Player player, String currentFolder) {
         String folder = (currentFolder == null || currentFolder.isEmpty())
-                ? plugin.getConfigManager().getText("commands.list.root", "根目錄")
+                ? plugin.getConfigManager().getText("commands.list.root", null)
                 : currentFolder + "/";
         plugin.getConfigManager().send(player, "name-folder-hint", "%folder%", folder);
     }
@@ -56,6 +58,6 @@ public final class NameInputHelper {
      */
     public static String displayPath(String folder, String name) {
         if (folder == null || folder.isEmpty()) return name;
-        return "&7" + folder + "/&a" + name;
+        return Lang.t("text.name-input-helper.display-path.m1", "folder", folder, "name", name);
     }
 }

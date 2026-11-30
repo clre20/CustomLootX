@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.model.LootTemplate;
@@ -85,20 +87,12 @@ public class ItemManager {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             String title = (mat == Material.SUSPICIOUS_GRAVEL)
-                    ? plugin.getConfigManager().getText("items.blank.name-gravel", "&f[全新創建] &7自訂可疑礫石")
-                    : plugin.getConfigManager().getText("items.blank.name-sand", "&f[全新創建] &e自訂可疑沙");
+                    ? plugin.getConfigManager().getText("items.blank.name-gravel", null)
+                    : plugin.getConfigManager().getText("items.blank.name-sand", null);
             meta.displayName(TextUtil.parse(title));
 
             List<Component> lore = plugin.getConfigManager().getComponentList(
-                    "items.blank.lore",
-                    List.of(
-                            "&8================================",
-                            "&7這是一個新創建的自訂可疑方塊。",
-                            "&e手持點擊空氣右鍵 &f即可啟動步驟式編輯精靈！",
-                            "&c提示：未完成所有步驟設定前無法放置於地上。",
-                            "&8================================"
-                    )
-            );
+                    "items.blank.lore", null);
             meta.lore(lore);
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -121,24 +115,17 @@ public class ItemManager {
             meta.displayName(TextUtil.parse(template.getDisplayName()));
 
             String typeDesc = (template.getType() == Material.SUSPICIOUS_SAND)
-                    ? plugin.getConfigManager().getText("items.configured.type-sand", "可疑沙")
-                    : plugin.getConfigManager().getText("items.configured.type-gravel", "可疑礫石");
+                    ? plugin.getConfigManager().getText("items.configured.type-sand", null)
+                    : plugin.getConfigManager().getText("items.configured.type-gravel", null);
 
             String resetDesc = template.isResetEnabled()
-                    ? plugin.getConfigManager().getText("items.configured.reset-enabled", "&a開啟 (&f%time%&a)",
+                    ? plugin.getConfigManager().getText("items.configured.reset-enabled", null,
                             "%time%", TextUtil.formatTimeSeconds(template.getResetSeconds()),
                             "%minutes%", template.getResetMinutes())
-                    : plugin.getConfigManager().getText("items.configured.reset-disabled", "&c關閉");
+                    : plugin.getConfigManager().getText("items.configured.reset-disabled", null);
 
             List<Component> lore = new ArrayList<>(plugin.getConfigManager().getComponentList(
-                    "items.configured.lore-header",
-                    List.of(
-                            "&8================================",
-                            "&e配置名稱: &f%name%",
-                            "&e方塊種類: &f%type%",
-                            "&e重置模式: %reset%",
-                            "&e掉落項目: &f%count% 種 (總計 100.00%)"
-                    ),
+                    "items.configured.lore-header", null,
                     "%name%", template.getName(),
                     "%type%", typeDesc,
                     "%reset%", resetDesc,
@@ -147,8 +134,8 @@ public class ItemManager {
 
             List<LootItem> items = template.getItems();
             int maxDisplay = 5;
-            String itemFormat = plugin.getConfigManager().getText("items.configured.lore-item-format", " &7▪ &f%item%: &a%chance%");
-            String airItemName = plugin.getConfigManager().getText("items.configured.air-item-name", "&c[無掉落]");
+            String itemFormat = plugin.getConfigManager().getText("items.configured.lore-item-format", null);
+            String airItemName = plugin.getConfigManager().getText("items.configured.air-item-name", null);
 
             for (int i = 0; i < Math.min(items.size(), maxDisplay); i++) {
                 LootItem li = items.get(i);
@@ -169,19 +156,12 @@ public class ItemManager {
 
             if (items.size() > maxDisplay) {
                 int moreCount = items.size() - maxDisplay;
-                String moreLine = plugin.getConfigManager().getText("items.configured.lore-item-more", " &7▪ ...以及其他 %more% 項物品", "%more%", moreCount);
+                String moreLine = plugin.getConfigManager().getText("items.configured.lore-item-more", null, "%more%", moreCount);
                 lore.add(TextUtil.parse(moreLine));
             }
 
             lore.addAll(plugin.getConfigManager().getComponentList(
-                    "items.configured.lore-footer",
-                    List.of(
-                            "&8================================",
-                            "&e手持點擊空氣右鍵 &7可重新進入步驟編輯此配置",
-                            "&a對地面右鍵 &7可直接放置於世界上",
-                            "&8================================"
-                    )
-            ));
+                    "items.configured.lore-footer", null));
 
             meta.lore(lore);
 
@@ -269,20 +249,12 @@ public class ItemManager {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             String title = ominous
-                    ? plugin.getConfigManager().getText("items.vault.blank-name-ominous", "&f[全新創建] &5自訂不祥試煉寶庫")
-                    : plugin.getConfigManager().getText("items.vault.blank-name-normal", "&f[全新創建] &6自訂試煉寶庫");
+                    ? plugin.getConfigManager().getText("items.vault.blank-name-ominous", null)
+                    : plugin.getConfigManager().getText("items.vault.blank-name-normal", null);
             meta.displayName(TextUtil.parse(title));
 
             List<Component> lore = plugin.getConfigManager().getComponentList(
-                    "items.vault.blank-lore",
-                    List.of(
-                            "&8================================",
-                            "&7這是一個新創建的自訂試煉寶庫。",
-                            "&e手持點擊空氣右鍵 &f即可啟動步驟式編輯精靈！",
-                            "&c提示：未完成所有步驟設定前無法放置於地上。",
-                            "&8================================"
-                    )
-            );
+                    "items.vault.blank-lore", null);
             meta.lore(lore);
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -307,31 +279,22 @@ public class ItemManager {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             String titleFormat = template.isOminous()
-                    ? plugin.getConfigManager().getText("items.vault.template-name-ominous", "&5[不祥寶庫] &d%name%", "%name%", template.getDisplayName())
-                    : plugin.getConfigManager().getText("items.vault.template-name-normal", "&6[試煉寶庫] &e%name%", "%name%", template.getDisplayName());
+                    ? plugin.getConfigManager().getText("items.vault.template-name-ominous", null, "%name%", template.getDisplayName())
+                    : plugin.getConfigManager().getText("items.vault.template-name-normal", null, "%name%", template.getDisplayName());
             meta.displayName(TextUtil.parse(titleFormat));
 
-            String typeDesc = template.isOminous() ? "&5不祥試煉寶庫" : "&6普通試煉寶庫";
+            String typeDesc = template.isOminous() ? Lang.t("text.item-manager.create-template-vault-item.m1") : Lang.t("text.item-manager.create-template-vault-item.m2");
             String keyDesc = (template.getKeyItem() != null && template.getKeyItem().getItemMeta() != null && template.getKeyItem().getItemMeta().hasDisplayName())
                     ? TextUtil.toLegacyText(template.getKeyItem().getItemMeta().displayName())
-                    : (template.isOminous() ? "不祥試煉鑰匙" : "試煉鑰匙");
+                    : (template.isOminous() ? Lang.t("text.item-manager.create-template-vault-item.m3") : Lang.t("text.item-manager.create-template-vault-item.m4"));
             String modeDesc = template.getCooldownMode().getDisplay();
             String timeDesc = (template.getCooldownMode() == VaultCooldownMode.ONCE_PER_PLAYER)
-                    ? "&7(永久一次)"
-                    : ("&a" + TextUtil.formatTimeSeconds(template.getCooldownSeconds()));
+                    ? Lang.t("text.item-manager.create-template-vault-item.m5")
+                    : (Lang.t("text.item-manager.create-template-vault-item.m6", "cooldown-seconds", TextUtil.formatTimeSeconds(template.getCooldownSeconds())));
 
             List<Component> lore = new ArrayList<>();
             List<String> header = plugin.getConfigManager().getStringList(
-                    "items.vault.lore-header",
-                    List.of(
-                            "&8================================",
-                            "&e配置名稱: &f%name%",
-                            "&e寶庫類型: &f%type%",
-                            "&e解鎖鑰匙: &f%key%",
-                            "&e重置模式: &f%mode% %time%",
-                            "&e每次出貨: &a%rolls% 件物品",
-                            "&e掉落項目: &f%count% 種 (總計 100.00%)"
-                    ),
+                    "items.vault.lore-header", null,
                     "%name%", template.getName(),
                     "%type%", typeDesc,
                     "%key%", keyDesc,
@@ -349,10 +312,9 @@ public class ItemManager {
             int showCount = Math.min(items.size(), 5);
             for (int i = 0; i < showCount; i++) {
                 LootItem li = items.get(i);
-                String itemName = li.isAir() ? "&c[落空]" : TextUtil.getItemName(li.getItem());
+                String itemName = li.isAir() ? Lang.t("text.item-manager.create-template-vault-item.m7") : TextUtil.getItemName(li.getItem());
                 String itemLine = plugin.getConfigManager().getText(
-                        "items.lore-item-format",
-                        " &7▪ &f%item%: &a%chance%",
+                        "items.lore-item-format", null,
                         "%item%", itemName,
                         "%chance%", String.format("%.2f%%", li.getChance())
                 );
@@ -360,22 +322,14 @@ public class ItemManager {
             }
             if (items.size() > 5) {
                 String more = plugin.getConfigManager().getText(
-                        "items.lore-item-more",
-                        " &7▪ ...以及其他 %more% 項物品",
+                        "items.lore-item-more", null,
                         "%more%", String.valueOf(items.size() - 5)
                 );
                 lore.add(TextUtil.parse(more));
             }
 
             List<String> footer = plugin.getConfigManager().getStringList(
-                    "items.vault.lore-footer",
-                    List.of(
-                            "&8================================",
-                            "&e手持點擊空氣右鍵 &7可重新進入步驟編輯此配置",
-                            "&a對地面右鍵 &7可直接放置於世界上",
-                            "&8================================"
-                    )
-            );
+                    "items.vault.lore-footer", null);
             for (String line : footer) {
                 lore.add(TextUtil.parse(line));
             }
@@ -492,7 +446,7 @@ public class ItemManager {
             if (customName != null && !customName.trim().isEmpty()) {
                 meta.displayName(TextUtil.parse(customName));
             } else if (!meta.hasDisplayName()) {
-                String defaultName = template.isOminous() ? "&5不祥試煉之鑰" : "&6試煉之鑰";
+                String defaultName = template.isOminous() ? Lang.t("text.item-manager.craft-vault-key.m1") : Lang.t("text.item-manager.craft-vault-key.m2");
                 meta.displayName(TextUtil.parse(defaultName));
             }
 
@@ -560,20 +514,12 @@ public class ItemManager {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             String title = ominous
-                    ? plugin.getConfigManager().getText("items.spawner.blank-name-ominous", "&f[全新創建] &5自訂不祥試煉生怪磚")
-                    : plugin.getConfigManager().getText("items.spawner.blank-name-normal", "&f[全新創建] &6自訂試煉生怪磚");
+                    ? plugin.getConfigManager().getText("items.spawner.blank-name-ominous", null)
+                    : plugin.getConfigManager().getText("items.spawner.blank-name-normal", null);
             meta.displayName(TextUtil.parse(title));
 
             List<Component> lore = plugin.getConfigManager().getComponentList(
-                    "items.spawner.blank-lore",
-                    List.of(
-                            "&8================================",
-                            "&7這是一個新創建的自訂試煉生怪磚。",
-                            "&e手持點擊空氣右鍵 &f即可啟動步驟式編輯精靈！",
-                            "&c提示：未完成所有步驟設定前無法放置於地上。",
-                            "&8================================"
-                    )
-            );
+                    "items.spawner.blank-lore", null);
             meta.lore(lore);
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -598,14 +544,14 @@ public class ItemManager {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             String titleFormat = template.isOminous()
-                    ? plugin.getConfigManager().getText("items.spawner.template-name-ominous", "&5[不祥生怪磚] &d%name%", "%name%", template.getDisplayName())
-                    : plugin.getConfigManager().getText("items.spawner.template-name-normal", "&6[試煉生怪磚] &e%name%", "%name%", template.getDisplayName());
+                    ? plugin.getConfigManager().getText("items.spawner.template-name-ominous", null, "%name%", template.getDisplayName())
+                    : plugin.getConfigManager().getText("items.spawner.template-name-normal", null, "%name%", template.getDisplayName());
             meta.displayName(TextUtil.parse(titleFormat));
 
-            String typeDesc = template.isOminous() ? "&5不祥試煉生怪磚" : "&6普通試煉生怪磚";
+            String typeDesc = template.isOminous() ? Lang.t("text.item-manager.create-template-spawner-item.m1") : Lang.t("text.item-manager.create-template-spawner-item.m2");
             String mobDesc;
             if (template.getMobPool().size() > 1) {
-                mobDesc = template.getMobPool().size() + " 種怪物 (機率分配)";
+                mobDesc = Lang.t("text.item-manager.create-template-spawner-item.m3", "mob-pool", template.getMobPool().size());
             } else if (!template.getMobPool().isEmpty()) {
                 mobDesc = template.getMobPool().get(0).getDisplayName();
             } else {
@@ -613,22 +559,12 @@ public class ItemManager {
             }
             String modeDesc = template.getCooldownMode().getDisplay();
             String timeDesc = (template.getCooldownMode() == VaultCooldownMode.ONCE_PER_PLAYER)
-                    ? "&7(永久一次)"
-                    : ("&a" + TextUtil.formatTimeSeconds(template.getCooldownSeconds()));
+                    ? Lang.t("text.item-manager.create-template-spawner-item.m4")
+                    : (Lang.t("text.item-manager.create-template-spawner-item.m5", "cooldown-seconds", TextUtil.formatTimeSeconds(template.getCooldownSeconds())));
 
             List<Component> lore = new ArrayList<>();
             List<String> header = plugin.getConfigManager().getStringList(
-                    "items.spawner.lore-header",
-                    List.of(
-                            "&8================================",
-                            "&e配置名稱: &f%name%",
-                            "&e生怪磚類型: &f%type%",
-                            "&e生成怪物: &c%mob%",
-                            "&e波次配置: &f總共 %total% 隻 (同時上限 %sim% 隻)",
-                            "&e生成間隔: &f%delay% 秒 &7| &e感應範圍: &f%range% 格",
-                            "&e重置模式: &f%mode% %time%",
-                            "&e獲勝獎勵: &a%rolls% 件物品 (掉落池 %count% 種)"
-                    ),
+                    "items.spawner.lore-header", null,
                     "%name%", template.getName(),
                     "%type%", typeDesc,
                     "%mob%", mobDesc,
@@ -650,10 +586,9 @@ public class ItemManager {
             int showCount = Math.min(items.size(), 5);
             for (int i = 0; i < showCount; i++) {
                 LootItem li = items.get(i);
-                String itemName = li.isAir() ? "&c[落空]" : TextUtil.getItemName(li.getItem());
+                String itemName = li.isAir() ? Lang.t("text.item-manager.create-template-spawner-item.m6") : TextUtil.getItemName(li.getItem());
                 String itemLine = plugin.getConfigManager().getText(
-                        "items.lore-item-format",
-                        " &7▪ &f%item%: &a%chance%",
+                        "items.lore-item-format", null,
                         "%item%", itemName,
                         "%chance%", String.format("%.2f%%", li.getChance())
                 );
@@ -661,22 +596,14 @@ public class ItemManager {
             }
             if (items.size() > 5) {
                 String more = plugin.getConfigManager().getText(
-                        "items.lore-item-more",
-                        " &7▪ ...以及其他 %more% 項物品",
+                        "items.lore-item-more", null,
                         "%more%", String.valueOf(items.size() - 5)
                 );
                 lore.add(TextUtil.parse(more));
             }
 
             List<String> footer = plugin.getConfigManager().getStringList(
-                    "items.spawner.lore-footer",
-                    List.of(
-                            "&8================================",
-                            "&e手持點擊空氣右鍵 &7可重新進入步驟編輯此配置",
-                            "&a對地面右鍵 &7可直接放置於世界上",
-                            "&8================================"
-                    )
-            );
+                    "items.spawner.lore-footer", null);
             for (String line : footer) {
                 lore.add(TextUtil.parse(line));
             }
@@ -812,22 +739,22 @@ public class ItemManager {
             pdc.remove(KEY_DRAFT_ORIGINAL_NAME);
         }
 
-        String displayName = (draftDisplayName != null && !draftDisplayName.trim().isEmpty()) ? draftDisplayName : "未命名方塊";
-        meta.displayName(TextUtil.parse("&e[未儲存草稿] &f" + displayName));
+        String displayName = (draftDisplayName != null && !draftDisplayName.trim().isEmpty()) ? draftDisplayName : Lang.t("text.item-manager.apply-draft.m1");
+        meta.displayName(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m2", "display-name", displayName)));
 
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm");
         String expireDateStr = sdf.format(new java.util.Date(expireTime));
         int expireDays = plugin.getDraftManager().getExpireDays();
 
         List<Component> lore = new ArrayList<>();
-        lore.add(TextUtil.parse("&8================================"));
-        lore.add(TextUtil.parse("&c⚠ 此方塊有尚未儲存的編輯進度！"));
-        lore.add(TextUtil.parse("&7草稿編號: &f#" + draftId));
-        lore.add(TextUtil.parse("&7有效期限至: &e" + expireDateStr + " &8(" + expireDays + "天內有效)"));
-        lore.add(TextUtil.parse("&8================================"));
-        lore.add(TextUtil.parse("&e手持點擊空氣右鍵 &a可繼續上次編輯並儲存。"));
-        lore.add(TextUtil.parse("&c提示：草稿狀態下禁止放置於地面。"));
-        lore.add(TextUtil.parse("&8================================"));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m3")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m4")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m5", "draft-id", draftId)));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m6", "expire-date-str", expireDateStr, "expire-days", expireDays)));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m7")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m8")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m9")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.apply-draft.m10")));
 
         meta.lore(lore);
         item.setItemMeta(meta);
@@ -844,18 +771,18 @@ public class ItemManager {
         meta.getPersistentDataContainer().set(KEY_DRAFT_IS_EXPIRED, PersistentDataType.BYTE, (byte) 1);
 
         String draftId = getDraftId(item);
-        if (draftId == null) draftId = "未知";
+        if (draftId == null) draftId = Lang.t("text.item-manager.mark-draft-expired.m1");
 
-        meta.displayName(TextUtil.parse("&c[草稿已過期] &7自訂方塊"));
+        meta.displayName(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m2")));
 
         List<Component> lore = new ArrayList<>();
-        lore.add(TextUtil.parse("&8================================"));
-        lore.add(TextUtil.parse("&c⚠ 此草稿已超過有效期限（已過期）！"));
-        lore.add(TextUtil.parse("&7草稿編號: &8#" + draftId));
-        lore.add(TextUtil.parse("&8================================"));
-        lore.add(TextUtil.parse("&e手持點擊空氣右鍵即可編輯此方塊正式版。"));
-        lore.add(TextUtil.parse("&c提示：草稿已失效，無法放置於地面。"));
-        lore.add(TextUtil.parse("&8================================"));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m3")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m4")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m5", "draft-id", draftId)));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m6")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m7")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m8")));
+        lore.add(TextUtil.parse(Lang.t("text.item-manager.mark-draft-expired.m9")));
 
         meta.lore(lore);
         item.setItemMeta(meta);

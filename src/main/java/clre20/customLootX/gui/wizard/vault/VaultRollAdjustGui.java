@@ -22,7 +22,7 @@ public class VaultRollAdjustGui extends CustomGuiHolder {
 
     public VaultRollAdjustGui(VaultWizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.vault.rolls-adjust.title", "&8寶庫每次彈出數量設定"));
+        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.vault.rolls-adjust.title", null));
         render();
     }
 
@@ -31,7 +31,7 @@ public class VaultRollAdjustGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -40,47 +40,40 @@ public class VaultRollAdjustGui extends CustomGuiHolder {
         int rolls = context.getTemplate().getRollCount();
 
         // Slot 13: 目前彈出數量圖示
-        String rollsName = context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.current-name", "&6目前每次彈出: &a%rolls% &f件", "%rolls%", String.valueOf(rolls));
+        String rollsName = context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.current-name", null, "%rolls%", String.valueOf(rolls));
         List<String> rollsLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.rolls-adjust.current-lore",
-                List.of(
-                        "&7開鎖成功時，寶庫將連續彈出幾件物品",
-                        "&7目前設定: &a%rolls% &7件",
-                        "&7",
-                        "&e請點擊兩側按鈕直接增減數量",
-                        "&7(範圍限制: 1 ~ 64 件)"
-                ),
+                "gui.vault.rolls-adjust.current-lore", null,
                 "%rolls%", String.valueOf(rolls)
         );
         inventory.setItem(13, createButton(Material.GOLD_INGOT, rollsName, rollsLore));
 
         // 減少數量按鈕
-        inventory.setItem(10, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-minus-10-name", "&c-10 件"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-minus-10-lore", List.of("&7點擊減少 10 件"))));
-        inventory.setItem(11, createButton(Material.RED_TERRACOTTA, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-minus-5-name", "&c-5 件"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-minus-5-lore", List.of("&7點擊減少 5 件"))));
-        inventory.setItem(12, createButton(Material.RED_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-minus-1-name", "&c-1 件"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-minus-1-lore", List.of("&7點擊減少 1 件"))));
+        inventory.setItem(10, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-minus-10-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-minus-10-lore", null)));
+        inventory.setItem(11, createButton(Material.RED_TERRACOTTA, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-minus-5-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-minus-5-lore", null)));
+        inventory.setItem(12, createButton(Material.RED_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-minus-1-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-minus-1-lore", null)));
 
         // 增加數量按鈕
-        inventory.setItem(14, createButton(Material.LIME_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-plus-1-name", "&a+1 件"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-plus-1-lore", List.of("&7點擊增加 1 件"))));
-        inventory.setItem(15, createButton(Material.LIME_TERRACOTTA, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-plus-5-name", "&a+5 件"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-plus-5-lore", List.of("&7點擊增加 5 件"))));
-        inventory.setItem(16, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-plus-10-name", "&a+10 件"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-plus-10-lore", List.of("&7點擊增加 10 件"))));
+        inventory.setItem(14, createButton(Material.LIME_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-plus-1-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-plus-1-lore", null)));
+        inventory.setItem(15, createButton(Material.LIME_TERRACOTTA, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-plus-5-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-plus-5-lore", null)));
+        inventory.setItem(16, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.btn-plus-10-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.btn-plus-10-lore", null)));
 
         // Slot 22: 聊天室手動輸入
-        inventory.setItem(22, createButton(Material.OAK_SIGN, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.chat-input-name", "&b聊天室直接輸入"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.chat-input-lore", List.of("&7點擊後在聊天室直接輸入整數 (1 ~ 64)"))));
+        inventory.setItem(22, createButton(Material.OAK_SIGN, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.chat-input-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.chat-input-lore", null)));
 
         // Slot 18: 返回步驟二
-        inventory.setItem(18, createButton(Material.ARROW, context.getPlugin().getConfigManager().getText("gui.common.back-to-step2-name", "&e⬅ 返回 [步驟 2/4]"),
-                context.getPlugin().getConfigManager().getStringList("gui.common.back-to-step2-lore", List.of("&7完成並返回"))));
+        inventory.setItem(18, createButton(Material.ARROW, context.getPlugin().getConfigManager().getText("gui.common.back-to-step2-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.common.back-to-step2-lore", null)));
 
         // Slot 26: 完成並返回
-        inventory.setItem(26, createButton(Material.EMERALD, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.confirm-button-name", "&a✔ 完成並返回"),
-                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.confirm-button-lore", List.of("&7返回 [步驟 2/4]"))));
+        inventory.setItem(26, createButton(Material.EMERALD, context.getPlugin().getConfigManager().getText("gui.vault.rolls-adjust.confirm-button-name", null),
+                context.getPlugin().getConfigManager().getStringList("gui.vault.rolls-adjust.confirm-button-lore", null)));
     }
 
     private ItemStack createButton(Material mat, String name, List<String> loreLines) {

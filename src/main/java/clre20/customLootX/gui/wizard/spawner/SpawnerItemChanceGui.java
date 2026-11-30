@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.util.TextUtil;
@@ -25,8 +27,8 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
     public SpawnerItemChanceGui(SpawnerWizardContext context, LootItem targetItem) {
         this.context = context;
         this.targetItem = targetItem;
-        String itemName = targetItem.isAir() ? "&c落空" : TextUtil.getItemName(targetItem.getItem());
-        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.chance.title", "&8[%item%] 機率設定", "%item%", itemName));
+        String itemName = targetItem.isAir() ? Lang.t("text.spawner-item-chance-gui.spawner-item-chance-gui.m1") : TextUtil.getItemName(targetItem.getItem());
+        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.chance.title", null, "%item%", itemName));
         render();
     }
 
@@ -35,7 +37,7 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -47,7 +49,7 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
             displayItem = new ItemStack(Material.STRUCTURE_VOID);
             ItemMeta meta = displayItem.getItemMeta();
             if (meta != null) {
-                meta.displayName(TextUtil.parse(context.getPlugin().getConfigManager().getText("gui.step3.air-item-name", "&c[落空 / 無掉落]")));
+                meta.displayName(TextUtil.parse(context.getPlugin().getConfigManager().getText("gui.step3.air-item-name", null)));
                 displayItem.setItemMeta(meta);
             }
         } else {
@@ -59,13 +61,7 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
             List<Component> currentLore = meta.lore();
             if (currentLore == null) currentLore = new ArrayList<>();
             List<String> chanceLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.chance.target-lore",
-                    List.of(
-                            "&8------------------------",
-                            "&e目前設定機率: &a%chance%",
-                            "&7生怪磚掉落總機率: %total%",
-                            "&8------------------------"
-                    ),
+                    "gui.chance.target-lore", null,
                     "%chance%", TextUtil.formatPercent(targetItem.getChance()),
                     "%total%", TextUtil.formatPercent(context.getTemplate().getTotalChance())
             );
@@ -78,22 +74,22 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
         inventory.setItem(13, displayItem);
 
         // 減少機率按鈕 (左側紅色：混泥土、混泥土、玻璃片、染料)
-        inventory.setItem(9, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-10-name", "&c-10.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-10-lore", List.of("&7點擊減少 10.00% 機率"))));
-        inventory.setItem(10, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-1-name", "&c-1.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-1-lore", List.of("&7點擊減少 1.00% 機率"))));
-        inventory.setItem(11, createButton(Material.RED_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-010-name", "&c-0.10%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-010-lore", List.of("&7點擊減少 0.10% 機率"))));
-        inventory.setItem(12, createButton(Material.RED_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-001-name", "&c-0.01%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-001-lore", List.of("&7點擊減少 0.01% 機率"))));
+        inventory.setItem(9, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-10-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-10-lore", null)));
+        inventory.setItem(10, createButton(Material.RED_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-1-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-1-lore", null)));
+        inventory.setItem(11, createButton(Material.RED_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-010-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-010-lore", null)));
+        inventory.setItem(12, createButton(Material.RED_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-minus-001-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-minus-001-lore", null)));
 
         // 增加機率按鈕 (右側綠色：染料、玻璃片、混泥土、混泥土)
-        inventory.setItem(14, createButton(Material.LIME_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-001-name", "&a+0.01%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-001-lore", List.of("&7點擊增加 0.01% 機率"))));
-        inventory.setItem(15, createButton(Material.LIME_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-010-name", "&a+0.10%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-010-lore", List.of("&7點擊增加 0.10% 機率"))));
-        inventory.setItem(16, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-1-name", "&a+1.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-1-lore", List.of("&7點擊增加 1.00% 機率"))));
-        inventory.setItem(17, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-10-name", "&a+10.00%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-10-lore", List.of("&7點擊增加 10.00% 機率"))));
+        inventory.setItem(14, createButton(Material.LIME_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-001-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-001-lore", null)));
+        inventory.setItem(15, createButton(Material.LIME_STAINED_GLASS_PANE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-010-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-010-lore", null)));
+        inventory.setItem(16, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-1-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-1-lore", null)));
+        inventory.setItem(17, createButton(Material.LIME_CONCRETE, context.getPlugin().getConfigManager().getText("gui.chance.btn-plus-10-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-plus-10-lore", null)));
 
         // Slot 18: 返回掉落池
-        inventory.setItem(18, createButton(Material.ARROW, context.getPlugin().getConfigManager().getText("gui.common.return-to-pool-name", "&e⬅ 返回掉落池"), context.getPlugin().getConfigManager().getStringList("gui.common.return-to-pool-lore", List.of("&7完成並回到掉落池清單"))));
+        inventory.setItem(18, createButton(Material.ARROW, context.getPlugin().getConfigManager().getText("gui.common.return-to-pool-name", null), context.getPlugin().getConfigManager().getStringList("gui.common.return-to-pool-lore", null)));
 
         // Slot 21: 聊天室手動輸入
-        inventory.setItem(21, createButton(Material.PAPER, context.getPlugin().getConfigManager().getText("gui.chance.chat-input-name", "&b聊天室直接輸入數值"), context.getPlugin().getConfigManager().getStringList("gui.chance.chat-input-lore", List.of("&7點擊後直接在聊天室鍵入機率數字"))));
+        inventory.setItem(21, createButton(Material.PAPER, context.getPlugin().getConfigManager().getText("gui.chance.chat-input-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.chat-input-lore", null)));
 
         // Slot 22: 自動補足至 100%
         double currentTotal = context.getTemplate().getTotalChance();
@@ -101,81 +97,81 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
         double otherChances = currentTotal - currentItemChance;
         double needed = 100.0 - otherChances;
         if (needed > 0.00001 && needed <= 100.0) {
-            inventory.setItem(22, createButton(Material.GOLD_BLOCK, context.getPlugin().getConfigManager().getText("gui.chance.btn-fill-name", "&6自動補足至 100%"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-fill-lore", List.of("&7將此物品機率直接調整為 &e%need%", "&7使整體掉落物總和恰好等於 100.00%"), "%need%", TextUtil.formatPercent(needed))));
+            inventory.setItem(22, createButton(Material.GOLD_BLOCK, context.getPlugin().getConfigManager().getText("gui.chance.btn-fill-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-fill-lore", null, "%need%", TextUtil.formatPercent(needed))));
         } else {
-            inventory.setItem(22, createButton(Material.GRAY_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-fill-disabled-name", "&8自動補足至 100% (無法補足)"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-fill-disabled-lore", List.of("&7其他物品機率總和已滿或超出 100%"))));
+            inventory.setItem(22, createButton(Material.GRAY_DYE, context.getPlugin().getConfigManager().getText("gui.chance.btn-fill-disabled-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-fill-disabled-lore", null)));
         }
 
         // Slot 26: 移除此物品
-        inventory.setItem(26, createButton(Material.LAVA_BUCKET, context.getPlugin().getConfigManager().getText("gui.chance.btn-delete-name", "&c🗑 移除此掉落物"), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-delete-lore", List.of("&7將此物品從生怪磚掉落池中移除"))));
+        inventory.setItem(26, createButton(Material.LAVA_BUCKET, context.getPlugin().getConfigManager().getText("gui.chance.btn-delete-name", null), context.getPlugin().getConfigManager().getStringList("gui.chance.btn-delete-lore", null)));
 
         // Slot 3: 全服每日上限
         int sDaily = targetItem.getLimitServerDaily();
-        String sDailyName = "&6📅 全服每日上限: " + (sDaily > 0 ? "&a" + sDaily + " 個" : "&7無限制 (0)");
+        String sDailyName = Lang.t("text.spawner-item-chance-gui.render.m1", "s-daily", (sDaily > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m1", "s-daily", sDaily) : Lang.t("text.spawner-item-chance-gui.extra.render.m2")));
         List<String> sDailyLore = List.of(
-                "&7設定此物品在「全伺服器每天」最多被開出的數量",
-                "&7達到上限後，今日再抽中將自動轉為落空",
-                "&7",
-                "&7目前設定: " + (sDaily > 0 ? "&e" + sDaily + " 個 / 天" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.spawner-item-chance-gui.render.m2"),
+                Lang.t("text.spawner-item-chance-gui.render.m3"),
+                Lang.t("text.spawner-item-chance-gui.render.m4"),
+                Lang.t("text.spawner-item-chance-gui.render.m5", "s-daily", (sDaily > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m3", "s-daily", sDaily) : Lang.t("text.spawner-item-chance-gui.extra.render.m4"))),
+                Lang.t("text.spawner-item-chance-gui.render.m6"),
+                Lang.t("text.spawner-item-chance-gui.render.m7"),
+                Lang.t("text.spawner-item-chance-gui.render.m8")
         );
         inventory.setItem(3, createButton(Material.CLOCK, sDailyName, sDailyLore));
 
         // Slot 4: 全服每月上限
         int sMonthly = targetItem.getLimitServerMonthly();
-        String sMonthlyName = "&6🗓️ 全服每月上限: " + (sMonthly > 0 ? "&a" + sMonthly + " 個" : "&7無限制 (0)");
+        String sMonthlyName = Lang.t("text.spawner-item-chance-gui.render.m9", "s-monthly", (sMonthly > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m5", "s-monthly", sMonthly) : Lang.t("text.spawner-item-chance-gui.extra.render.m6")));
         List<String> sMonthlyLore = List.of(
-                "&7設定此物品在「全伺服器每月」最多被開出的數量",
-                "&7達到上限後，當月再抽中將自動轉為落空",
-                "&7",
-                "&7目前設定: " + (sMonthly > 0 ? "&e" + sMonthly + " 個 / 月" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.spawner-item-chance-gui.render.m10"),
+                Lang.t("text.spawner-item-chance-gui.render.m11"),
+                Lang.t("text.spawner-item-chance-gui.render.m12"),
+                Lang.t("text.spawner-item-chance-gui.render.m13", "s-monthly", (sMonthly > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m7", "s-monthly", sMonthly) : Lang.t("text.spawner-item-chance-gui.extra.render.m8"))),
+                Lang.t("text.spawner-item-chance-gui.render.m14"),
+                Lang.t("text.spawner-item-chance-gui.render.m15"),
+                Lang.t("text.spawner-item-chance-gui.render.m16")
         );
         inventory.setItem(4, createButton(Material.COMPASS, sMonthlyName, sMonthlyLore));
 
         // Slot 5: 個人每日上限 (每人每天)
         int pDaily = targetItem.getLimitPlayerDaily();
-        String pDailyName = "&6👤 個人每日上限: " + (pDaily > 0 ? "&a" + pDaily + " 個" : "&7無限制 (0)");
+        String pDailyName = Lang.t("text.spawner-item-chance-gui.render.m17", "p-daily", (pDaily > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m9", "p-daily", pDaily) : Lang.t("text.spawner-item-chance-gui.extra.render.m10")));
         List<String> pDailyLore = List.of(
-                "&7設定單一玩家在「每天」最多能開出此物品的數量",
-                "&7達到上限後，該玩家今日再抽中將自動轉為落空",
-                "&7",
-                "&7目前設定: " + (pDaily > 0 ? "&e" + pDaily + " 個 / 人/天" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.spawner-item-chance-gui.render.m18"),
+                Lang.t("text.spawner-item-chance-gui.render.m19"),
+                Lang.t("text.spawner-item-chance-gui.render.m20"),
+                Lang.t("text.spawner-item-chance-gui.render.m21", "p-daily", (pDaily > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m11", "p-daily", pDaily) : Lang.t("text.spawner-item-chance-gui.extra.render.m12"))),
+                Lang.t("text.spawner-item-chance-gui.render.m22"),
+                Lang.t("text.spawner-item-chance-gui.render.m23"),
+                Lang.t("text.spawner-item-chance-gui.render.m24")
         );
         inventory.setItem(5, createButton(Material.PLAYER_HEAD, pDailyName, pDailyLore));
 
         // Slot 6: 個人上限 (玩家終身/累積總上限，存於 playerdata/[uuid].yml)
         int pTotal = targetItem.getLimitPlayerTotal();
-        String pTotalName = "&6👑 個人上限: " + (pTotal > 0 ? "&a" + pTotal + " 個" : "&7無限制 (0)");
+        String pTotalName = Lang.t("text.spawner-item-chance-gui.render.m25", "p-total", (pTotal > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m13", "p-total", pTotal) : Lang.t("text.spawner-item-chance-gui.extra.render.m14")));
         List<String> pTotalLore = List.of(
-                "&7設定單一玩家在此物品上「累積總共」最多能開出的數量",
-                "&7達到上限後，該玩家未來再抽中將自動轉為落空",
-                "&7資料將永久記錄於玩家數據檔 (playerdata/[uuid].yml)",
-                "&7",
-                "&7目前設定: " + (pTotal > 0 ? "&e" + pTotal + " 個 / 終身" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.spawner-item-chance-gui.render.m26"),
+                Lang.t("text.spawner-item-chance-gui.render.m27"),
+                Lang.t("text.spawner-item-chance-gui.render.m28"),
+                Lang.t("text.spawner-item-chance-gui.render.m29"),
+                Lang.t("text.spawner-item-chance-gui.render.m30", "p-total", (pTotal > 0 ? Lang.t("text.spawner-item-chance-gui.extra.render.m15", "p-total", pTotal) : Lang.t("text.spawner-item-chance-gui.extra.render.m16"))),
+                Lang.t("text.spawner-item-chance-gui.render.m31"),
+                Lang.t("text.spawner-item-chance-gui.render.m32"),
+                Lang.t("text.spawner-item-chance-gui.render.m33")
         );
         inventory.setItem(6, createButton(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, pTotalName, pTotalLore));
 
         // Slot 24: 全服獲獎通告開關
         boolean bc = targetItem.isBroadcast();
-        String bcName = bc ? "&6📢 抽中全服通告: &a【已開啟】" : "&6📢 抽中全服通告: &7【已關閉】";
+        String bcName = bc ? Lang.t("text.spawner-item-chance-gui.render.m34") : Lang.t("text.spawner-item-chance-gui.render.m35");
         List<String> bcLore = List.of(
-                "&7當玩家征服生怪磚獲得此物品時，",
-                "&7是否向全服聊天室發送慶祝廣播！",
-                "&7",
-                bc ? "&a✔ 目前狀態: 開啟 (抽中將全服廣播)" : "&7✘ 目前狀態: 關閉 (安靜掉落)",
-                "&7",
-                "&e[點擊切換開啟/關閉]"
+                Lang.t("text.spawner-item-chance-gui.render.m36"),
+                Lang.t("text.spawner-item-chance-gui.render.m37"),
+                Lang.t("text.spawner-item-chance-gui.render.m38"),
+                bc ? Lang.t("text.spawner-item-chance-gui.render.m39") : Lang.t("text.spawner-item-chance-gui.render.m40"),
+                Lang.t("text.spawner-item-chance-gui.render.m41"),
+                Lang.t("text.spawner-item-chance-gui.render.m42")
         );
         inventory.setItem(24, createButton(Material.BELL, bcName, bcLore));
     }
@@ -204,10 +200,10 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
         int slot = event.getRawSlot();
 
         switch (slot) {
-            case 3 -> handleLimitClick(event, targetItem.getLimitServerDaily(), targetItem::setLimitServerDaily, "全服每日上限", player);
-            case 4 -> handleLimitClick(event, targetItem.getLimitServerMonthly(), targetItem::setLimitServerMonthly, "全服每月上限", player);
-            case 5 -> handleLimitClick(event, targetItem.getLimitPlayerDaily(), targetItem::setLimitPlayerDaily, "個人每日上限", player);
-            case 6 -> handleLimitClick(event, targetItem.getLimitPlayerTotal(), targetItem::setLimitPlayerTotal, "個人上限", player);
+            case 3 -> handleLimitClick(event, targetItem.getLimitServerDaily(), targetItem::setLimitServerDaily, Lang.t("text.spawner-item-chance-gui.handle-click.m1"), player);
+            case 4 -> handleLimitClick(event, targetItem.getLimitServerMonthly(), targetItem::setLimitServerMonthly, Lang.t("text.spawner-item-chance-gui.handle-click.m2"), player);
+            case 5 -> handleLimitClick(event, targetItem.getLimitPlayerDaily(), targetItem::setLimitPlayerDaily, Lang.t("text.spawner-item-chance-gui.handle-click.m3"), player);
+            case 6 -> handleLimitClick(event, targetItem.getLimitPlayerTotal(), targetItem::setLimitPlayerTotal, Lang.t("text.spawner-item-chance-gui.handle-click.m4"), player);
 
             case 9 -> adjustChance(-10.0, player);
             case 10 -> adjustChance(-1.0, player);
@@ -316,7 +312,7 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
         if (event.isRightClick() || event.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND) {
             setter.accept(0);
             context.getPlugin().getConfigManager().playSound(player, "click");
-            player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&a已將 " + label + " 重設為: &7無限制 (0)"));
+            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-item-chance-gui.handle-limit-click.m1", "prefix", context.getPlugin().getConfigManager().getPrefix(), "label", label)));
             render();
             return;
         }
@@ -325,21 +321,21 @@ public class SpawnerItemChanceGui extends CustomGuiHolder {
         context.setTransitioning(true);
         context.getPlugin().getChatInputManager().requestInput(
                 player,
-                "&e請在聊天室輸入 " + label + " 數值 (輸入整數，0 或 cancel 為無限制)：",
+                Lang.t("text.spawner-item-chance-gui.handle-limit-click.m2", "label", label),
                 input -> {
                     try {
                         int parsed = Integer.parseInt(input.trim());
                         if (parsed < 0) {
                             context.getPlugin().getConfigManager().playSound(player, "error");
-                            player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&c數值不能為負數！"));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-item-chance-gui.handle-limit-click.m3", "prefix", context.getPlugin().getConfigManager().getPrefix())));
                         } else {
                             setter.accept(parsed);
                             context.getPlugin().getConfigManager().playSound(player, "success");
-                            player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&a已將 " + label + " 設定為: &e" + (parsed > 0 ? parsed : "無限制 (0)") + " &7(請記得點擊返回並於最後步驟點擊【確認送出】以正式生效)"));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-item-chance-gui.handle-limit-click.m4", "prefix", context.getPlugin().getConfigManager().getPrefix(), "label", label, "parsed", (parsed > 0 ? parsed : Lang.t("text.spawner-item-chance-gui.extra.handle-limit-click.m1")))));
                         }
                     } catch (NumberFormatException e) {
                         context.getPlugin().getConfigManager().playSound(player, "error");
-                        player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&c請輸入有效的整數數字！"));
+                        player.sendMessage(TextUtil.parse(Lang.t("text.spawner-item-chance-gui.handle-limit-click.m5", "prefix", context.getPlugin().getConfigManager().getPrefix())));
                     }
                     render();
                     open();

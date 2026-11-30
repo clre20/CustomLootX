@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.util.TextUtil;
 import org.bukkit.Bukkit;
@@ -46,7 +48,7 @@ public class ChatInputManager {
         BukkitTask timeoutTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
             InputSession session = waitingPlayers.remove(player.getUniqueId());
             if (session != null) {
-                player.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&c輸入逾時，已自動取消。"));
+                player.sendMessage(TextUtil.parse(Lang.t("text.chat-input-manager.request-input.m1", "prefix", plugin.getConfigManager().getPrefix())));
                 if (session.onCancel != null) {
                     session.onCancel.run();
                 }
@@ -90,7 +92,7 @@ public class ChatInputManager {
             try {
                 session.onInput.accept(input);
             } catch (Exception e) {
-                plugin.logWarn("&3[聊天輸入]&c 處理玩家輸入時發生異常: " + e.getMessage());
+                plugin.logWarn(Lang.t("text.chat-input-manager.handle-chat.m1", "message", e.getMessage()));
             }
         });
         return true;

@@ -1,5 +1,7 @@
 package clre20.customLootX.util;
 
+import clre20.customLootX.config.Lang;
+
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
@@ -58,7 +60,7 @@ public final class AsyncIO {
         ex.shutdown();
         try {
             if (!ex.awaitTermination(timeoutMillis, TimeUnit.MILLISECONDS)) {
-                errorLogger.accept("I/O 佇列在 " + timeoutMillis + "ms 內未完成，剩餘工作將被中止。");
+                errorLogger.accept(Lang.t("text.async-i-o.shutdown.m1", "timeout-millis", timeoutMillis));
                 ex.shutdownNow();
             }
         } catch (InterruptedException e) {
@@ -113,7 +115,7 @@ public final class AsyncIO {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (java.util.concurrent.ExecutionException e) {
-                errorLogger.accept("同步 I/O 工作發生錯誤: " + e.getCause());
+                errorLogger.accept(Lang.t("text.async-i-o.run-and-wait.m1", "cause", e.getCause()));
                 return;
             }
         }
@@ -124,7 +126,7 @@ public final class AsyncIO {
         try {
             task.run();
         } catch (Throwable t) {
-            errorLogger.accept("背景 I/O 工作發生錯誤: " + t);
+            errorLogger.accept(Lang.t("text.async-i-o.run-safely.m1", "t", t));
         }
     }
 

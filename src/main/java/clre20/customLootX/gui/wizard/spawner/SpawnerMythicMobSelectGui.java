@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.hook.MythicMobHook;
 import clre20.customLootX.model.SpawnerMobEntry;
@@ -29,7 +31,7 @@ public class SpawnerMythicMobSelectGui extends CustomGuiHolder {
         this.context = context;
         this.page = Math.max(1, page);
         this.mobIds = MythicMobHook.getAllMobIds();
-        this.inventory = Bukkit.createInventory(this, 54, TextUtil.parse("&8選擇或輸入 MythicMob"));
+        this.inventory = Bukkit.createInventory(this, 54, TextUtil.parse(Lang.t("text.spawner-mythic-mob-select-gui.spawner-mythic-mob-select-gui.m1")));
         render();
     }
 
@@ -52,44 +54,44 @@ public class SpawnerMythicMobSelectGui extends CustomGuiHolder {
             var baseType = MythicMobHook.getBaseEntityType(id);
 
             List<String> lore = new ArrayList<>();
-            lore.add("&7內部識別 ID: &f" + id);
-            lore.add("&7基礎實體類型: &f" + baseType.name());
-            lore.add("&7");
-            lore.add("&a點擊將此 MythicMob 加入怪物生成池！");
+            lore.add(Lang.t("text.spawner-mythic-mob-select-gui.render.m1", "id", id));
+            lore.add(Lang.t("text.spawner-mythic-mob-select-gui.render.m2", "name", baseType.name()));
+            lore.add(Lang.t("text.spawner-mythic-mob-select-gui.render.m3"));
+            lore.add(Lang.t("text.spawner-mythic-mob-select-gui.render.m4"));
 
-            ItemStack item = createButton(Material.NETHER_STAR, "&d" + displayName, lore);
+            ItemStack item = createButton(Material.NETHER_STAR, Lang.t("text.spawner-mythic-mob-select-gui.render.m5", "display-name", displayName), lore);
             inventory.setItem(slot, item);
         }
 
         // 底部工具列 (45 ~ 53)
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 45; i < 54; i++) {
             inventory.setItem(i, filler);
         }
 
         // Slot 45: 返回怪物池
-        inventory.setItem(45, createButton(Material.ARROW, "&e⬅ 返回怪物池", List.of("&7取消選擇並返回怪物池列表")));
+        inventory.setItem(45, createButton(Material.ARROW, Lang.t("text.spawner-mythic-mob-select-gui.render.m6"), List.of(Lang.t("text.spawner-mythic-mob-select-gui.render.m7"))));
 
         // Slot 48: 上一頁
         if (page > 1) {
-            inventory.setItem(48, createButton(Material.FEATHER, "&b⬅ 上一頁", List.of("&7前往第 " + (page - 1) + " 頁")));
+            inventory.setItem(48, createButton(Material.FEATHER, Lang.t("text.spawner-mythic-mob-select-gui.render.m8"), List.of(Lang.t("text.spawner-mythic-mob-select-gui.render.m9", "page", (page - 1)))));
         }
 
         // Slot 49: 聊天室手動輸入 ID
         inventory.setItem(49, createButton(
                 Material.NAME_TAG,
-                "&b⌨ 聊天室直接輸入代號 (ID)",
+                Lang.t("text.spawner-mythic-mob-select-gui.render.m10"),
                 List.of(
-                        "&7若清單中沒有或要輸入指定名稱",
-                        "&7點擊後在聊天室直接鍵入 MythicMob ID",
-                        "&e點擊開始輸入"
+                        Lang.t("text.spawner-mythic-mob-select-gui.render.m11"),
+                        Lang.t("text.spawner-mythic-mob-select-gui.render.m12"),
+                        Lang.t("text.spawner-mythic-mob-select-gui.render.m13")
                 )
         ));
 
         // Slot 50: 下一頁
         if (page < totalPages) {
-            inventory.setItem(50, createButton(Material.FEATHER, "&b下一頁 ➜", List.of("&7前往第 " + (page + 1) + " 頁")));
+            inventory.setItem(50, createButton(Material.FEATHER, Lang.t("text.spawner-mythic-mob-select-gui.render.m14"), List.of(Lang.t("text.spawner-mythic-mob-select-gui.render.m15", "page", (page + 1)))));
         }
     }
 
@@ -138,7 +140,7 @@ public class SpawnerMythicMobSelectGui extends CustomGuiHolder {
             context.setTransitioning(true);
             context.getPlugin().getChatInputManager().requestInput(
                     player,
-                    "&e請在聊天室輸入 MythicMob 的內部識別代號 (ID)，輸入 &ccancel &e取消：",
+                    Lang.t("text.spawner-mythic-mob-select-gui.handle-click.m1"),
                     input -> {
                         String id = input.trim();
                         if (id.isEmpty()) {

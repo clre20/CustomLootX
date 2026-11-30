@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.SpawnerTemplate;
 import clre20.customLootX.util.TextUtil;
@@ -178,7 +180,7 @@ public class SpawnerBattleSession {
         } else {
             // 超過 45 秒沒有任何玩家在場，判定放棄並重置戰鬥
             if (now - lastPlayerSeenTimeMs > 45000L) {
-                cancel("玩家離開戰鬥區域，試煉戰鬥重置。");
+                cancel(Lang.t("text.spawner-battle-session.tick.m1"));
                 return;
             }
         }
@@ -230,7 +232,7 @@ public class SpawnerBattleSession {
 
         // 6. 每秒向參戰玩家推播進度 Action Bar (依各生怪磚獨立設定)
         if (template.isShowActionBar()) {
-            String format = plugin.getConfig().getString("settings.spawner.actionbar-format", "&e試煉戰鬥中: &a%killed%/%total% &7(場上: &f%active% &7隻)");
+            String format = plugin.getConfigManager().getText("settings.spawner.actionbar-format", null);
             int displayWave = Math.min(waves.size(), currentWaveIndex + 1);
             String progressMsg = format
                     .replace("%killed%", String.valueOf(mobsKilledCount))
@@ -308,7 +310,7 @@ public class SpawnerBattleSession {
                 activeMobUuids.add(entity.getUniqueId());
                 mobsSpawnedCount++;
             } catch (Exception e) {
-                plugin.logWarn("&5[試煉生怪磚·戰鬥]&c 生成試煉怪物失敗: &e" + chosenEntry.getDisplayName() + " &c- " + e.getMessage());
+                plugin.logWarn(Lang.t("text.spawner-battle-session.spawn-current-wave.m1", "display-name", chosenEntry.getDisplayName(), "message", e.getMessage()));
             }
         }
     }
@@ -486,7 +488,7 @@ public class SpawnerBattleSession {
         // 抽取獎勵物品
         List<clre20.customLootX.model.LootItem> rolledLoots = template.rollAllLootItems(plugin, repUuid);
         String worldName = world != null ? world.getName() : "world";
-        String playerNames = "無玩家";
+        String playerNames = Lang.t("text.spawner-battle-session.run.m1");
         if (!participatingPlayers.isEmpty()) {
             List<String> names = new java.util.ArrayList<>();
             for (UUID uuid : participatingPlayers) {
@@ -704,7 +706,7 @@ public class SpawnerBattleSession {
             for (UUID uuid : participatingPlayers) {
                 Player p = Bukkit.getPlayer(uuid);
                 if (p != null && p.isOnline()) {
-                    p.sendMessage(TextUtil.parse("&c[CustomLootX] " + reason));
+                    p.sendMessage(TextUtil.parse(Lang.t("text.spawner-battle-session.cancel.m1", "reason", reason)));
                 }
             }
         }

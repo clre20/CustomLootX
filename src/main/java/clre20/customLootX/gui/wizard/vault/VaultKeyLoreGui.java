@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.vault;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.util.TextUtil;
 import net.kyori.adventure.text.Component;
@@ -25,7 +27,7 @@ public class VaultKeyLoreGui extends CustomGuiHolder {
     public VaultKeyLoreGui(VaultKeySetupGui setupGui) {
         this.setupGui = setupGui;
         this.loreList = setupGui.getCustomKeyLore();
-        this.inventory = Bukkit.createInventory(this, 36, setupGui.getContext().getPlugin().getConfigManager().getComponent("gui.vault.key-lore.title", "&8鑰匙說明 (Lore) 管理"));
+        this.inventory = Bukkit.createInventory(this, 36, setupGui.getContext().getPlugin().getConfigManager().getComponent("gui.vault.key-lore.title", null));
         render();
     }
 
@@ -39,19 +41,19 @@ public class VaultKeyLoreGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = setupGui.getContext().getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = setupGui.getContext().getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 36; i++) {
             inventory.setItem(i, filler);
         }
 
         // Slot 4: 說明與操作指南
-        String guideTitle = "&e【鑰匙說明管理指南】";
+        String guideTitle = Lang.t("text.vault-key-lore-gui.render.m1");
         List<String> guideLore = List.of(
-                "&7目前行數: &a" + loreList.size() + " &7行",
-                "&7",
-                "&e▪ 點擊任一行紙張: &f開啟該行的操作頁面 (修改/刪除)",
-                "&a▪ 點擊【+】書本: &f在聊天室新增一行說明"
+                Lang.t("text.vault-key-lore-gui.render.m2", "lore-list", loreList.size()),
+                Lang.t("text.vault-key-lore-gui.render.m3"),
+                Lang.t("text.vault-key-lore-gui.render.m4"),
+                Lang.t("text.vault-key-lore-gui.render.m5")
         );
         inventory.setItem(4, createButton(Material.BOOK, guideTitle, guideLore));
 
@@ -62,12 +64,12 @@ public class VaultKeyLoreGui extends CustomGuiHolder {
             String text = loreList.get(i);
             int lineNum = i + 1;
 
-            String paperName = "&e第 " + lineNum + " 行";
+            String paperName = Lang.t("text.vault-key-lore-gui.render.m6", "line-num", lineNum);
             List<String> paperLore = List.of(
-                    "&7代碼內容: &f" + text.replace("§", "&"),
-                    "&7預覽外觀: " + text,
-                    "&7",
-                    "&e點擊開啟操作選單 (修改 / 刪除)"
+                    Lang.t("text.vault-key-lore-gui.render.m7", "replace", text.replace("§", "&")),
+                    Lang.t("text.vault-key-lore-gui.render.m8", "text", text),
+                    Lang.t("text.vault-key-lore-gui.render.m9"),
+                    Lang.t("text.vault-key-lore-gui.render.m10")
             );
             inventory.setItem(slot, createButton(Material.PAPER, paperName, paperLore));
         }
@@ -75,32 +77,32 @@ public class VaultKeyLoreGui extends CustomGuiHolder {
         // 若尚未達到行數上限，顯示新增按鈕
         if (loreList.size() < maxLines) {
             int addSlot = 9 + loreList.size();
-            String addName = "&a[+ 新增一行說明]";
+            String addName = Lang.t("text.vault-key-lore-gui.render.m11");
             List<String> addLore = List.of(
-                    "&7點擊後在聊天室輸入新增的說明文字",
-                    "&8(預設白色，支援彩色代碼如 &4紅色說明)"
+                    Lang.t("text.vault-key-lore-gui.render.m12"),
+                    Lang.t("text.vault-key-lore-gui.render.m13")
             );
             inventory.setItem(addSlot, createButton(Material.WRITABLE_BOOK, addName, addLore));
         }
 
         // Slot 27: 返回鑰匙設定
-        String backName = setupGui.getContext().getPlugin().getConfigManager().getText("gui.vault.key-lore.back-name", "&e⬅ 返回鑰匙設定");
-        List<String> backLore = List.of("&7保留目前的說明並返回");
+        String backName = setupGui.getContext().getPlugin().getConfigManager().getText("gui.vault.key-lore.back-name", null);
+        List<String> backLore = List.of(Lang.t("text.vault-key-lore-gui.render.m14"));
         inventory.setItem(27, createButton(Material.ARROW, backName, backLore));
 
         // Slot 31: 清空所有說明
         if (!loreList.isEmpty()) {
-            String clearName = "&c✖ 清空所有說明";
+            String clearName = Lang.t("text.vault-key-lore-gui.render.m15");
             List<String> clearLore = List.of(
-                    "&7刪除目前所有已設定的說明文字",
-                    "&c點擊立即清空"
+                    Lang.t("text.vault-key-lore-gui.render.m16"),
+                    Lang.t("text.vault-key-lore-gui.render.m17")
             );
             inventory.setItem(31, createButton(Material.BARRIER, clearName, clearLore));
         }
 
         // Slot 35: 完成並返回
-        String confirmName = "&a✔ 完成設定";
-        List<String> confirmLore = List.of("&7保存並返回鑰匙製作畫面");
+        String confirmName = Lang.t("text.vault-key-lore-gui.render.m18");
+        List<String> confirmLore = List.of(Lang.t("text.vault-key-lore-gui.render.m19"));
         inventory.setItem(35, createButton(Material.EMERALD, confirmName, confirmLore));
     }
 

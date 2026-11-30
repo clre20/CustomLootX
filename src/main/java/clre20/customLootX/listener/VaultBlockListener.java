@@ -1,5 +1,7 @@
 package clre20.customLootX.listener;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.gui.wizard.vault.VaultWizardContext;
 import clre20.customLootX.gui.wizard.vault.VaultWizardStep1Gui;
@@ -285,7 +287,7 @@ public class VaultBlockListener implements Listener {
                                 keyName = friendly != null ? friendly : template.getKeyItem().getType().name();
                             }
                         } else {
-                            keyName = template.isOminous() ? "&5不祥試煉鑰匙" : "&6試煉鑰匙";
+                            keyName = template.isOminous() ? Lang.t("text.vault-block-listener.on-player-interact.m1") : Lang.t("text.vault-block-listener.on-player-interact.m2");
                         }
                         plugin.getConfigManager().send(player, "vault-key-mismatch", "%key%", keyName);
                         plugin.getConfigManager().playSound(player, "error");
@@ -462,7 +464,7 @@ public class VaultBlockListener implements Listener {
                 } else {
                     ItemStack blank = plugin.getItemManager().createBlankVaultItem(false);
                     player.getInventory().setItemInMainHand(blank);
-                    VaultTemplate vt = new VaultTemplate("<未設定>", false, "<未設定>", new ItemStack(Material.TRIAL_KEY), 3, VaultCooldownMode.PLAYER_COOLDOWN, 10, new java.util.ArrayList<>());
+                    VaultTemplate vt = new VaultTemplate(Lang.t("text.vault-block-listener.open-vault-wizard.m1"), false, Lang.t("text.vault-block-listener.open-vault-wizard.m2"), new ItemStack(Material.TRIAL_KEY), 3, VaultCooldownMode.PLAYER_COOLDOWN, 10, new java.util.ArrayList<>());
                     VaultWizardContext context = new VaultWizardContext(plugin, player, vt, blank, false);
                     new VaultWizardStep1Gui(context).open();
                 }
@@ -486,7 +488,7 @@ public class VaultBlockListener implements Listener {
                 } else {
                     ItemStack blank = plugin.getItemManager().createBlankVaultItem(false);
                     player.getInventory().setItemInMainHand(blank);
-                    VaultTemplate nvt = new VaultTemplate("<未設定>", false, "<未設定>", new ItemStack(Material.TRIAL_KEY), 3, VaultCooldownMode.PLAYER_COOLDOWN, 10, new java.util.ArrayList<>());
+                    VaultTemplate nvt = new VaultTemplate(Lang.t("text.vault-block-listener.open-vault-wizard.m3"), false, Lang.t("text.vault-block-listener.open-vault-wizard.m4"), new ItemStack(Material.TRIAL_KEY), 3, VaultCooldownMode.PLAYER_COOLDOWN, 10, new java.util.ArrayList<>());
                     VaultWizardContext context = new VaultWizardContext(plugin, player, nvt, blank, false);
                     new VaultWizardStep1Gui(context).open();
                 }
@@ -524,9 +526,9 @@ public class VaultBlockListener implements Listener {
             }
             boolean ominous = "OMINOUS_VAULT".equalsIgnoreCase(blockType);
             template = new VaultTemplate(
-                    "<未設定>",
+                    Lang.t("text.vault-block-listener.open-vault-wizard.m5"),
                     ominous,
-                    "<未設定>",
+                    Lang.t("text.vault-block-listener.open-vault-wizard.m6"),
                     new ItemStack(ominous ? Material.OMINOUS_TRIAL_KEY : Material.TRIAL_KEY),
                     3,
                     VaultCooldownMode.PLAYER_COOLDOWN,

@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.vault;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.util.TextUtil;
 import net.kyori.adventure.text.Component;
@@ -31,7 +33,7 @@ public class VaultKeyLoreLineActionGui extends CustomGuiHolder {
                 27,
                 parentGui.getSetupGui().getContext().getPlugin().getConfigManager().getComponent(
                         "gui.vault.key-lore-line.title",
-                        "&8編輯第 " + lineNum + " 行說明"
+                        Lang.t("text.vault-key-lore-line-action-gui.vault-key-lore-line-action-gui.m1", "line-num", lineNum)
                 )
         );
         render();
@@ -43,7 +45,7 @@ public class VaultKeyLoreLineActionGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = parentGui.getSetupGui().getContext().getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = parentGui.getSetupGui().getContext().getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -54,34 +56,34 @@ public class VaultKeyLoreLineActionGui extends CustomGuiHolder {
         int lineNum = lineIndex + 1;
 
         // Slot 4: 目前行內容展示
-        String displayTitle = "&e【第 " + lineNum + " 行說明】";
+        String displayTitle = Lang.t("text.vault-key-lore-line-action-gui.render.m1", "line-num", lineNum);
         List<String> displayLore = List.of(
-                "&7代碼內容: &f" + currentContent.replace("§", "&"),
-                "&7預覽外觀: " + currentContent,
-                "&7",
-                "&7請在下方選擇要進行的操作："
+                Lang.t("text.vault-key-lore-line-action-gui.render.m2", "replace", currentContent.replace("§", "&")),
+                Lang.t("text.vault-key-lore-line-action-gui.render.m3", "current-content", currentContent),
+                Lang.t("text.vault-key-lore-line-action-gui.render.m4"),
+                Lang.t("text.vault-key-lore-line-action-gui.render.m5")
         );
         inventory.setItem(4, createButton(Material.PAPER, displayTitle, displayLore));
 
         // Slot 11: ✏ 修改此行內容
-        String editTitle = "&a✏ 修改此行內容";
+        String editTitle = Lang.t("text.vault-key-lore-line-action-gui.render.m6");
         List<String> editLore = List.of(
-                "&7點擊後在聊天室重新輸入這行文字",
-                "&8(預設白色，支援彩色代碼如 &4紅色說明)"
+                Lang.t("text.vault-key-lore-line-action-gui.render.m7"),
+                Lang.t("text.vault-key-lore-line-action-gui.render.m8")
         );
         inventory.setItem(11, createButton(Material.NAME_TAG, editTitle, editLore));
 
         // Slot 13: 🗑 刪除此行說明
-        String deleteTitle = "&c🗑 刪除此行說明";
+        String deleteTitle = Lang.t("text.vault-key-lore-line-action-gui.render.m9");
         List<String> deleteLore = List.of(
-                "&7從鑰匙說明清單中刪除第 " + lineNum + " 行",
-                "&c點擊立即刪除"
+                Lang.t("text.vault-key-lore-line-action-gui.render.m10", "line-num", lineNum),
+                Lang.t("text.vault-key-lore-line-action-gui.render.m11")
         );
         inventory.setItem(13, createButton(Material.BARRIER, deleteTitle, deleteLore));
 
         // Slot 15: ⬅ 返回說明列表
-        String backTitle = "&e⬅ 返回說明列表";
-        List<String> backLore = List.of("&7放棄操作並返回行清單");
+        String backTitle = Lang.t("text.vault-key-lore-line-action-gui.render.m12");
+        List<String> backLore = List.of(Lang.t("text.vault-key-lore-line-action-gui.render.m13"));
         inventory.setItem(15, createButton(Material.ARROW, backTitle, backLore));
     }
 
@@ -115,7 +117,7 @@ public class VaultKeyLoreLineActionGui extends CustomGuiHolder {
             // ✏ 修改此行內容
             context.getPlugin().getConfigManager().playSound(player, "click");
             int lineNum = lineIndex + 1;
-            String prompt = "&e請在聊天室輸入【第 " + lineNum + " 行】的新內容 (支援彩色代碼 &)，輸入 &ccancel &e取消：";
+            String prompt = Lang.t("text.vault-key-lore-line-action-gui.handle-click.m1", "line-num", lineNum);
             context.setTransitioning(true);
             context.getPlugin().getChatInputManager().requestInput(
                     player,

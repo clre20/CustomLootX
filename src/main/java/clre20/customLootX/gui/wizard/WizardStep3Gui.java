@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.gui.ItemChanceGui;
 import clre20.customLootX.model.LootItem;
@@ -27,7 +29,7 @@ public class WizardStep3Gui extends CustomGuiHolder {
 
     public WizardStep3Gui(WizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 54, context.getPlugin().getConfigManager().getComponent("gui.step3.title", "&8[步驟 3/4] 掉落物與機率設定"));
+        this.inventory = Bukkit.createInventory(this, 54, context.getPlugin().getConfigManager().getComponent("gui.step3.title", null));
         render();
     }
 
@@ -47,7 +49,7 @@ public class WizardStep3Gui extends CustomGuiHolder {
         int startIndex = page * ITEMS_PER_PAGE;
         int endIndex = Math.min(startIndex + ITEMS_PER_PAGE, items.size());
 
-        String airName = context.getPlugin().getConfigManager().getText("gui.step3.air-item-name", "&c[落空 / 無掉落]");
+        String airName = context.getPlugin().getConfigManager().getText("gui.step3.air-item-name", null);
 
         // Slots 0 ~ 44: Items in current page
         for (int i = startIndex; i < endIndex; i++) {
@@ -70,28 +72,20 @@ public class WizardStep3Gui extends CustomGuiHolder {
             if (meta != null) {
                 List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
                 List<Component> extra = context.getPlugin().getConfigManager().getComponentList(
-                        "gui.step3.item-lore-format",
-                        List.of(
-                                "",
-                                "&8------------------------",
-                                "&e設定機率: &a%chance%",
-                                "&7",
-                                "&e[點擊] &f設定機率或移除此物品",
-                                "&8------------------------"
-                        ),
+                        "gui.step3.item-lore-format", null,
                         "%chance%", TextUtil.formatPercent(lootItem.getChance())
                 );
                 lore.addAll(extra);
                 if (lootItem.isBroadcast()) {
-                    lore.add(TextUtil.parse("&6📢 全服獲獎通告: &a【已開啟】"));
+                    lore.add(TextUtil.parse(Lang.t("text.wizard-step3-gui.render.m1")));
                 }
                 if (lootItem.hasAnyLimit()) {
                     List<String> limitParts = new ArrayList<>();
-                    if (lootItem.getLimitServerDaily() > 0) limitParts.add("全服日:" + lootItem.getLimitServerDaily());
-                    if (lootItem.getLimitServerMonthly() > 0) limitParts.add("全服月:" + lootItem.getLimitServerMonthly());
-                    if (lootItem.getLimitPlayerDaily() > 0) limitParts.add("個人日:" + lootItem.getLimitPlayerDaily());
-                    if (lootItem.getLimitPlayerTotal() > 0) limitParts.add("個人總:" + lootItem.getLimitPlayerTotal());
-                    lore.add(TextUtil.parse("&c🛡️ 出貨上限: &e" + String.join(" &8| &e", limitParts)));
+                    if (lootItem.getLimitServerDaily() > 0) limitParts.add(Lang.t("text.wizard-step3-gui.render.m2", "limit-server-daily", lootItem.getLimitServerDaily()));
+                    if (lootItem.getLimitServerMonthly() > 0) limitParts.add(Lang.t("text.wizard-step3-gui.render.m3", "limit-server-monthly", lootItem.getLimitServerMonthly()));
+                    if (lootItem.getLimitPlayerDaily() > 0) limitParts.add(Lang.t("text.wizard-step3-gui.render.m4", "limit-player-daily", lootItem.getLimitPlayerDaily()));
+                    if (lootItem.getLimitPlayerTotal() > 0) limitParts.add(Lang.t("text.wizard-step3-gui.render.m5", "limit-player-total", lootItem.getLimitPlayerTotal()));
+                    lore.add(TextUtil.parse(Lang.t("text.wizard-step3-gui.render.m6", "limit-parts", String.join(Lang.t("text.wizard-step3-gui.extra.render.m1"), limitParts))));
                 }
                 meta.lore(lore);
                 displayItem.setItemMeta(meta);
@@ -100,7 +94,7 @@ public class WizardStep3Gui extends CustomGuiHolder {
         }
 
         // Fill row 5 background
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int s = 45; s < 54; s++) {
             inventory.setItem(s, filler);
@@ -108,44 +102,32 @@ public class WizardStep3Gui extends CustomGuiHolder {
 
         // Slot 45: Previous page
         if (page > 0) {
-            String prevName = context.getPlugin().getConfigManager().getText("gui.common.prev-page-name", "&e上一頁");
-            List<String> prevLore = context.getPlugin().getConfigManager().getStringList("gui.common.prev-page-lore", List.of("&7前往第 %page% 頁"), "%page%", page);
+            String prevName = context.getPlugin().getConfigManager().getText("gui.common.prev-page-name", null);
+            List<String> prevLore = context.getPlugin().getConfigManager().getStringList("gui.common.prev-page-lore", null, "%page%", page);
             inventory.setItem(45, createButton(Material.ARROW, prevName, prevLore));
         }
 
         // Slot 46: Back to Step 2
-        String backName = context.getPlugin().getConfigManager().getText("gui.common.back-to-step2-name", "&e⬅ 上一步 &f(重置模式)");
-        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.common.back-to-step2-lore", List.of("&7返回 [步驟 2/4] 修改重置模式"));
+        String backName = context.getPlugin().getConfigManager().getText("gui.common.back-to-step2-name", null);
+        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.common.back-to-step2-lore", null);
         inventory.setItem(46, createButton(Material.ARROW, backName, backLore));
 
         // Slot 47: 放置說明書
-        String guideTitle = context.getPlugin().getConfigManager().getText("gui.step3.guide-name", "&e【放入物品操作說明】");
+        String guideTitle = context.getPlugin().getConfigManager().getText("gui.step3.guide-name", null);
         List<String> guideLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step3.guide-lore",
-                List.of(
-                        "&7▪ 可直接拿起背包物品點擊上方空格放入",
-                        "&7▪ 或點擊背包物品快速放入",
-                        "&7▪ 點擊格子可開啟機率調整與管理畫面 (內含移除按鈕)"
-                )
-        );
+                "gui.step3.guide-lore", null);
         inventory.setItem(47, createButton(Material.BOOK, guideTitle, guideLore));
 
         // Slot 48: Add Air drop
-        String addAirName = context.getPlugin().getConfigManager().getText("gui.step3.add-air-name", "&c新增「無掉落」項目");
+        String addAirName = context.getPlugin().getConfigManager().getText("gui.step3.add-air-name", null);
         List<String> addAirLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step3.add-air-lore",
-                List.of(
-                        "&7在獎池中增加一項刷空的機率",
-                        "&7當抽中此項目時，方塊將不掉落任何物品",
-                        "&e點擊新增"
-                )
-        );
+                "gui.step3.add-air-lore", null);
         inventory.setItem(48, createButton(Material.SHEARS, addAirName, addAirLore));
 
         // Slot 52: Next page
         if (endIndex < items.size()) {
-            String nextName = context.getPlugin().getConfigManager().getText("gui.common.next-page-name", "&e下一頁");
-            List<String> nextLore = context.getPlugin().getConfigManager().getStringList("gui.common.next-page-lore", List.of("&7前往第 %page% 頁"), "%page%", page + 2);
+            String nextName = context.getPlugin().getConfigManager().getText("gui.common.next-page-name", null);
+            List<String> nextLore = context.getPlugin().getConfigManager().getStringList("gui.common.next-page-lore", null, "%page%", page + 2);
             inventory.setItem(52, createButton(Material.ARROW, nextName, nextLore));
         }
 
@@ -154,26 +136,15 @@ public class WizardStep3Gui extends CustomGuiHolder {
         double diff = TextUtil.roundChance(100.00 - total);
         boolean valid = template.isValidTotal();
         if (valid) {
-            String nextValidName = context.getPlugin().getConfigManager().getText("gui.step3.next-valid-name", "&a下一步 ➜ &f(設定確認)");
+            String nextValidName = context.getPlugin().getConfigManager().getText("gui.step3.next-valid-name", null);
             List<String> nextValidLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step3.next-valid-lore",
-                    List.of(
-                            "&7機率總和已達 100.00%",
-                            "&7前往 [步驟 4/4] 檢查所有設定並確認送出",
-                            "&a點擊前往下一步"
-                    )
-            );
+                    "gui.step3.next-valid-lore", null);
             inventory.setItem(53, createButton(Material.LIME_CONCRETE, nextValidName, nextValidLore));
         } else {
-            String nextInvalidName = context.getPlugin().getConfigManager().getText("gui.step3.next-invalid-name", "&c下一步 ➜ &7(機率非 100%)");
+            String nextInvalidName = context.getPlugin().getConfigManager().getText("gui.step3.next-invalid-name", null);
             String diffStr = (diff > 0 ? "+" : "") + TextUtil.formatPercent(diff);
             List<String> nextInvalidLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step3.next-invalid-lore",
-                    List.of(
-                            "&c目前總機率: &e%total%",
-                            "&c距離 100.00% 尚差: &e%diff%",
-                            "&c機率總和必須恰好為 100.00% 才能前往確認頁面！"
-                    ),
+                    "gui.step3.next-invalid-lore", null,
                     "%total%", TextUtil.formatPercent(total),
                     "%diff%", diffStr
             );

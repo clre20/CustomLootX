@@ -1,5 +1,7 @@
 package clre20.customLootX.model;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.util.TextUtil;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -23,7 +25,7 @@ public class LootTemplate {
     public LootTemplate(String name, Material type) {
         this.name = name;
         this.type = (type == Material.SUSPICIOUS_GRAVEL) ? Material.SUSPICIOUS_GRAVEL : Material.SUSPICIOUS_SAND;
-        this.displayName = (this.type == Material.SUSPICIOUS_SAND) ? "&e自訂可疑沙: " + name : "&7自訂可疑礫石: " + name;
+        this.displayName = (this.type == Material.SUSPICIOUS_SAND) ? Lang.t("text.loot-template.loot-template.m1", "name", name) : Lang.t("text.loot-template.loot-template.m2", "name", name);
         this.resetEnabled = false;
         this.resetSeconds = 300;
     }
@@ -35,7 +37,7 @@ public class LootTemplate {
     public LootTemplate(String name, Material type, String displayName, boolean resetEnabled, int resetSeconds, List<LootItem> items, String broadcastMessage) {
         this.name = name;
         this.type = (type == Material.SUSPICIOUS_GRAVEL) ? Material.SUSPICIOUS_GRAVEL : Material.SUSPICIOUS_SAND;
-        this.displayName = (displayName != null && !displayName.isEmpty()) ? displayName : (this.type == Material.SUSPICIOUS_SAND ? "&e自訂可疑沙: " + name : "&7自訂可疑礫石: " + name);
+        this.displayName = (displayName != null && !displayName.isEmpty()) ? displayName : (this.type == Material.SUSPICIOUS_SAND ? Lang.t("text.loot-template.loot-template.m3", "name", name) : Lang.t("text.loot-template.loot-template.m4", "name", name));
         this.resetEnabled = resetEnabled;
         this.resetSeconds = Math.max(1, resetSeconds);
         this.broadcastMessage = broadcastMessage;

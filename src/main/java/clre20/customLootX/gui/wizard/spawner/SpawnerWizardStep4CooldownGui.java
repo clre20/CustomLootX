@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.SpawnerTemplate;
 import clre20.customLootX.model.VaultCooldownMode;
@@ -25,9 +27,7 @@ public class SpawnerWizardStep4CooldownGui extends CustomGuiHolder {
     public SpawnerWizardStep4CooldownGui(SpawnerWizardContext context) {
         this.context = context;
         this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent(
-                "gui.spawner.step4.cooldown-title",
-                "&8[步驟 4-2/6] 冷卻模式與出貨數量"
-        ));
+                "gui.spawner.step4.cooldown-title", null));
         render();
     }
 
@@ -36,7 +36,7 @@ public class SpawnerWizardStep4CooldownGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -46,85 +46,59 @@ public class SpawnerWizardStep4CooldownGui extends CustomGuiHolder {
 
         // Slot 11: 冷卻模式切換
         VaultCooldownMode mode = template.getCooldownMode();
-        String modeBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.step2.mode-button-name", "&6【冷卻與重置模式】");
+        String modeBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.step2.mode-button-name", null);
         String modeDesc;
         if (mode == VaultCooldownMode.PLAYER_COOLDOWN) {
-            modeDesc = "&b個人獨立冷卻 &7(每人各算冷卻)";
+            modeDesc = Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m1");
         } else if (mode == VaultCooldownMode.GLOBAL_COOLDOWN) {
-            modeDesc = "&e全域冷卻 &7(挑戰完方塊進入全服冷卻)";
+            modeDesc = Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m2");
         } else {
-            modeDesc = "&c終生一次 &7(每人只能領取一次獲勝獎勵)";
+            modeDesc = Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m3");
         }
 
         List<String> modeLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step2.mode-button-lore",
-                List.of(
-                        "&7目前模式: %mode%",
-                        "&7",
-                        "&e點擊切換模式：",
-                        "&7▪ &b個人獨立冷卻",
-                        "&7▪ &e全域冷卻",
-                        "&7▪ &c終生一次"
-                ),
+                "gui.vault.step2.mode-button-lore", null,
                 "%mode%", modeDesc
         );
         inventory.setItem(11, createButton(Material.COMPASS, modeBtnTitle, modeLore));
 
         // Slot 13: 冷卻時間調整 (終生一次時反灰)
         boolean hasCooldownTime = (mode != VaultCooldownMode.ONCE_PER_PLAYER);
-        String timeBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.step2.time-button-name", "&e冷卻間隔時間");
+        String timeBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.step2.time-button-name", null);
         List<String> timeLore;
         if (hasCooldownTime) {
             String formattedTime = TextUtil.formatTimeSeconds(template.getCooldownSeconds());
             timeLore = List.of(
-                    "&7目前設定: &a" + formattedTime,
-                    "&7",
-                    "&e點擊此處 &f開啟秒數調整介面"
+                    Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m4", "formatted-time", formattedTime),
+                    Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m5"),
+                    Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m6")
             );
             inventory.setItem(13, createButton(Material.CLOCK, timeBtnTitle, timeLore));
         } else {
             timeLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.vault.step2.time-disabled-lore",
-                    List.of(
-                            "&7目前為【終生一次】模式",
-                            "&8無須設定冷卻時間"
-                    )
-            );
-            inventory.setItem(13, createButton(Material.GRAY_DYE, "&8冷卻間隔時間 (無須設定)", timeLore));
+                    "gui.vault.step2.time-disabled-lore", null);
+            inventory.setItem(13, createButton(Material.GRAY_DYE, Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m7"), timeLore));
         }
 
         // Slot 15: 每次獲勝彈出物品數量
         int rollCount = template.getRollCount();
-        String rollBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.step2.rolls-button-name",
-                "&6【每次獲勝出貨數量】: &a%rolls% &f件", "%rolls%", String.valueOf(rollCount));
+        String rollBtnTitle = context.getPlugin().getConfigManager().getText("gui.vault.step2.rolls-button-name", null, "%rolls%", String.valueOf(rollCount));
         List<String> rollLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step2.rolls-button-lore",
-                List.of(
-                        "&7挑戰勝利時連續彈出幾件物品 (預設 3 件)",
-                        "&7目前設定: &a%rolls% &7件",
-                        "&7",
-                        "&e點擊此處 &f開啟數量按鈕調整畫面",
-                        "&8(可設定範圍: 1 ~ 16 件)"
-                ),
+                "gui.vault.step2.rolls-button-lore", null,
                 "%rolls%", String.valueOf(rollCount)
         );
         inventory.setItem(15, createButton(Material.GOLD_INGOT, rollBtnTitle, rollLore));
 
         // Slot 18: 上一步
         boolean hasRandom = template.hasRandomInSequence();
-        String backName = hasRandom ? "&e⬅ 上一步 &f(隨機池機率)" : "&e⬅ 上一步 &f(怪物生成順序)";
-        List<String> backLore = List.of(hasRandom ? "&7返回 [步驟 4-1-2/6] 調整隨機池機率" : "&7返回 [步驟 4/6] 調整怪物生成順序");
+        String backName = hasRandom ? Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m8") : Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m9");
+        List<String> backLore = List.of(hasRandom ? Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m10") : Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m11"));
         inventory.setItem(18, createButton(Material.ARROW, backName, backLore));
 
         // Slot 26: 下一步 (前往步驟五：獲勝獎勵掉落池)
-        String nextName = context.getPlugin().getConfigManager().getText("gui.spawner.step4.next-name", "&a下一步 ➜ &f(獲勝獎勵掉落池)");
+        String nextName = context.getPlugin().getConfigManager().getText("gui.spawner.step4.next-name", null);
         List<String> nextLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.spawner.step4.next-lore",
-                List.of(
-                        "&7前往 [步驟 5/6] 設定獲勝掉落池物品與機率",
-                        "&a點擊前往下一步"
-                )
-        );
+                "gui.spawner.step4.next-lore", null);
         inventory.setItem(26, createButton(Material.LIME_CONCRETE, nextName, nextLore));
     }
 

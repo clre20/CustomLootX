@@ -1,5 +1,7 @@
 package clre20.customLootX.gui;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.model.LootTemplate;
@@ -30,8 +32,8 @@ public class ItemChanceGui extends CustomGuiHolder {
         this.itemIndex = itemIndex;
         this.onReturn = onReturn;
 
-        String defaultItemName = plugin.getConfigManager().getText("gui.chance.default-item-name", "物品");
-        String airItemName = plugin.getConfigManager().getText("gui.chance.air-item-name", "落空");
+        String defaultItemName = plugin.getConfigManager().getText("gui.chance.default-item-name", null);
+        String airItemName = plugin.getConfigManager().getText("gui.chance.air-item-name", null);
 
         String itemName = defaultItemName;
         if (itemIndex >= 0 && itemIndex < template.getItems().size()) {
@@ -48,7 +50,7 @@ public class ItemChanceGui extends CustomGuiHolder {
             }
         }
 
-        this.inventory = Bukkit.createInventory(this, 27, plugin.getConfigManager().getComponent("gui.chance.title-format", "&8[%item%]機率設定", "%item%", itemName));
+        this.inventory = Bukkit.createInventory(this, 27, plugin.getConfigManager().getComponent("gui.chance.title-format", null, "%item%", itemName));
         render();
     }
 
@@ -57,7 +59,7 @@ public class ItemChanceGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = plugin.getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = plugin.getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -74,7 +76,7 @@ public class ItemChanceGui extends CustomGuiHolder {
         double diff = 100.00 - totalChance;
 
         // Slot 13: Target item preview
-        String airDisplayName = plugin.getConfigManager().getText("gui.chance.air-display-name", "&c[落空 / 無掉落]");
+        String airDisplayName = plugin.getConfigManager().getText("gui.chance.air-display-name", null);
         ItemStack displayItem;
         if (lootItem.isAir()) {
             displayItem = new ItemStack(Material.BARRIER);
@@ -90,19 +92,11 @@ public class ItemChanceGui extends CustomGuiHolder {
         ItemMeta meta = displayItem.getItemMeta();
         if (meta != null) {
             List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
-            String totalStr = (template.isValidTotal() ? "&a" : "&c") + TextUtil.formatPercent(totalChance);
-            String diffStr = Math.abs(diff) < 0.001 ? "&a0.00%" : (diff > 0 ? "&e+" : "&c") + TextUtil.formatPercent(diff);
+            String totalStr = (template.isValidTotal() ? Lang.t("text.item-chance-gui.render.m1") : Lang.t("text.item-chance-gui.render.m2")) + TextUtil.formatPercent(totalChance);
+            String diffStr = Math.abs(diff) < 0.001 ? Lang.t("text.item-chance-gui.render.m3") : (diff > 0 ? Lang.t("text.item-chance-gui.render.m4") : Lang.t("text.item-chance-gui.render.m5")) + TextUtil.formatPercent(diff);
 
             List<Component> extra = plugin.getConfigManager().getComponentList(
-                    "gui.chance.preview-lore",
-                    List.of(
-                            "",
-                            "&8------------------------",
-                            "&e此物品設定機率: &a%chance%",
-                            "&7所有物品總和: %total%",
-                            "&7距離 100% 尚差: %diff%",
-                            "&8------------------------"
-                    ),
+                    "gui.chance.preview-lore", null,
                     "%chance%", TextUtil.formatPercent(currentChance),
                     "%total%", totalStr,
                     "%diff%", diffStr
@@ -114,138 +108,128 @@ public class ItemChanceGui extends CustomGuiHolder {
         inventory.setItem(13, displayItem);
 
         // Decrease buttons (Left side)
-        String m10Name = plugin.getConfigManager().getText("gui.chance.btn-minus-10-name", "&c-10.00%");
-        List<String> m10Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-10-lore", List.of("&7點擊將此物品機率減少 10%"));
+        String m10Name = plugin.getConfigManager().getText("gui.chance.btn-minus-10-name", null);
+        List<String> m10Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-10-lore", null);
         inventory.setItem(9, createButton(Material.RED_CONCRETE, m10Name, m10Lore));
 
-        String m1Name = plugin.getConfigManager().getText("gui.chance.btn-minus-1-name", "&c-1.00%");
-        List<String> m1Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-1-lore", List.of("&7點擊將此物品機率減少 1%"));
+        String m1Name = plugin.getConfigManager().getText("gui.chance.btn-minus-1-name", null);
+        List<String> m1Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-1-lore", null);
         inventory.setItem(10, createButton(Material.RED_CONCRETE, m1Name, m1Lore));
 
-        String m01Name = plugin.getConfigManager().getText("gui.chance.btn-minus-01-name", "&c-0.10%");
-        List<String> m01Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-01-lore", List.of("&7點擊將此物品機率減少 0.1%"));
+        String m01Name = plugin.getConfigManager().getText("gui.chance.btn-minus-01-name", null);
+        List<String> m01Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-01-lore", null);
         inventory.setItem(11, createButton(Material.RED_STAINED_GLASS_PANE, m01Name, m01Lore));
 
-        String m001Name = plugin.getConfigManager().getText("gui.chance.btn-minus-001-name", "&c-0.01%");
-        List<String> m001Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-001-lore", List.of("&7點擊將此物品機率減少 0.01%"));
+        String m001Name = plugin.getConfigManager().getText("gui.chance.btn-minus-001-name", null);
+        List<String> m001Lore = plugin.getConfigManager().getStringList("gui.chance.btn-minus-001-lore", null);
         inventory.setItem(12, createButton(Material.RED_DYE, m001Name, m001Lore));
 
         // Increase buttons (Right side)
-        String p001Name = plugin.getConfigManager().getText("gui.chance.btn-plus-001-name", "&a+0.01%");
-        List<String> p001Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-001-lore", List.of("&7點擊將此物品機率增加 0.01%"));
+        String p001Name = plugin.getConfigManager().getText("gui.chance.btn-plus-001-name", null);
+        List<String> p001Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-001-lore", null);
         inventory.setItem(14, createButton(Material.LIME_DYE, p001Name, p001Lore));
 
-        String p01Name = plugin.getConfigManager().getText("gui.chance.btn-plus-01-name", "&a+0.10%");
-        List<String> p01Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-01-lore", List.of("&7點擊將此物品機率增加 0.1%"));
+        String p01Name = plugin.getConfigManager().getText("gui.chance.btn-plus-01-name", null);
+        List<String> p01Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-01-lore", null);
         inventory.setItem(15, createButton(Material.LIME_STAINED_GLASS_PANE, p01Name, p01Lore));
 
-        String p1Name = plugin.getConfigManager().getText("gui.chance.btn-plus-1-name", "&a+1.00%");
-        List<String> p1Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-1-lore", List.of("&7點擊將此物品機率增加 1%"));
+        String p1Name = plugin.getConfigManager().getText("gui.chance.btn-plus-1-name", null);
+        List<String> p1Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-1-lore", null);
         inventory.setItem(16, createButton(Material.LIME_CONCRETE, p1Name, p1Lore));
 
-        String p10Name = plugin.getConfigManager().getText("gui.chance.btn-plus-10-name", "&a+10.00%");
-        List<String> p10Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-10-lore", List.of("&7點擊將此物品機率增加 10%"));
+        String p10Name = plugin.getConfigManager().getText("gui.chance.btn-plus-10-name", null);
+        List<String> p10Lore = plugin.getConfigManager().getStringList("gui.chance.btn-plus-10-lore", null);
         inventory.setItem(17, createButton(Material.LIME_CONCRETE, p10Name, p10Lore));
 
         // Functional buttons
-        String returnName = plugin.getConfigManager().getText("gui.common.return-to-pool-name", "&e⬅ 返回掉落池");
-        List<String> returnLore = plugin.getConfigManager().getStringList("gui.common.return-to-pool-lore", List.of("&7回到掉落物箱子總覽"));
+        String returnName = plugin.getConfigManager().getText("gui.common.return-to-pool-name", null);
+        List<String> returnLore = plugin.getConfigManager().getStringList("gui.common.return-to-pool-lore", null);
         inventory.setItem(18, createButton(Material.ARROW, returnName, returnLore));
 
-        String chatName = plugin.getConfigManager().getText("gui.chance.chat-input-name", "&b聊天室精確輸入");
+        String chatName = plugin.getConfigManager().getText("gui.chance.chat-input-name", null);
         List<String> chatLore = plugin.getConfigManager().getStringList(
-                "gui.chance.chat-input-lore",
-                List.of(
-                        "&7點擊後在聊天室直接輸入數字",
-                        "&7支援範圍: &e0.00001 ~ 100.00000",
-                        "&7例如輸入: &f45.72305"
-                )
-        );
+                "gui.chance.chat-input-lore", null);
         inventory.setItem(21, createButton(Material.PAPER, chatName, chatLore));
 
-        String fillName = plugin.getConfigManager().getText("gui.chance.fill-100-name", "&6一鍵補齊至 100%");
+        String fillName = plugin.getConfigManager().getText("gui.chance.fill-100-name", null);
         String diffPrefixStr = (diff > 0 ? "+" : "") + TextUtil.formatPercent(diff);
         List<String> fillLore = plugin.getConfigManager().getStringList(
-                "gui.chance.fill-100-lore",
-                List.of(
-                        "&7自動將剩餘的差額加至此物品",
-                        "&7目前尚需補齊: &e%diff%"
-                ),
+                "gui.chance.fill-100-lore", null,
                 "%diff%", diffPrefixStr
         );
         inventory.setItem(22, createButton(Material.GOLD_INGOT, fillName, fillLore));
 
-        String removeName = plugin.getConfigManager().getText("gui.chance.remove-name", "&c從獎池移除此物品");
-        List<String> removeLore = plugin.getConfigManager().getStringList("gui.chance.remove-lore", List.of("&7將此項目從自訂可疑方塊中刪除"));
+        String removeName = plugin.getConfigManager().getText("gui.chance.remove-name", null);
+        List<String> removeLore = plugin.getConfigManager().getStringList("gui.chance.remove-lore", null);
         inventory.setItem(26, createButton(Material.LAVA_BUCKET, removeName, removeLore));
 
         // Slot 3: 全服每日上限
         int sDaily = lootItem.getLimitServerDaily();
-        String sDailyName = "&6📅 全服每日上限: " + (sDaily > 0 ? "&a" + sDaily + " 個" : "&7無限制 (0)");
+        String sDailyName = Lang.t("text.item-chance-gui.render.m6", "s-daily", (sDaily > 0 ? Lang.t("text.item-chance-gui.extra.render.m1", "s-daily", sDaily) : Lang.t("text.item-chance-gui.extra.render.m2")));
         List<String> sDailyLore = List.of(
-                "&7設定此物品在「全伺服器每天」最多產出的數量",
-                "&7達到上限後，今日再抽中將自動轉為落空",
-                "&7",
-                "&7目前設定: " + (sDaily > 0 ? "&e" + sDaily + " 個 / 天" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.item-chance-gui.render.m7"),
+                Lang.t("text.item-chance-gui.render.m8"),
+                Lang.t("text.item-chance-gui.render.m9"),
+                Lang.t("text.item-chance-gui.render.m10", "s-daily", (sDaily > 0 ? Lang.t("text.item-chance-gui.extra.render.m3", "s-daily", sDaily) : Lang.t("text.item-chance-gui.extra.render.m4"))),
+                Lang.t("text.item-chance-gui.render.m11"),
+                Lang.t("text.item-chance-gui.render.m12"),
+                Lang.t("text.item-chance-gui.render.m13")
         );
         inventory.setItem(3, createButton(Material.CLOCK, sDailyName, sDailyLore));
 
         // Slot 4: 全服每月上限
         int sMonthly = lootItem.getLimitServerMonthly();
-        String sMonthlyName = "&6🗓️ 全服每月上限: " + (sMonthly > 0 ? "&a" + sMonthly + " 個" : "&7無限制 (0)");
+        String sMonthlyName = Lang.t("text.item-chance-gui.render.m14", "s-monthly", (sMonthly > 0 ? Lang.t("text.item-chance-gui.extra.render.m5", "s-monthly", sMonthly) : Lang.t("text.item-chance-gui.extra.render.m6")));
         List<String> sMonthlyLore = List.of(
-                "&7設定此物品在「全伺服器每月」最多產出的數量",
-                "&7達到上限後，當月再抽中將自動轉為落空",
-                "&7",
-                "&7目前設定: " + (sMonthly > 0 ? "&e" + sMonthly + " 個 / 月" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.item-chance-gui.render.m15"),
+                Lang.t("text.item-chance-gui.render.m16"),
+                Lang.t("text.item-chance-gui.render.m17"),
+                Lang.t("text.item-chance-gui.render.m18", "s-monthly", (sMonthly > 0 ? Lang.t("text.item-chance-gui.extra.render.m7", "s-monthly", sMonthly) : Lang.t("text.item-chance-gui.extra.render.m8"))),
+                Lang.t("text.item-chance-gui.render.m19"),
+                Lang.t("text.item-chance-gui.render.m20"),
+                Lang.t("text.item-chance-gui.render.m21")
         );
         inventory.setItem(4, createButton(Material.COMPASS, sMonthlyName, sMonthlyLore));
 
         // Slot 5: 個人每日上限 (每人每天)
         int pDaily = lootItem.getLimitPlayerDaily();
-        String pDailyName = "&6👤 個人每日上限: " + (pDaily > 0 ? "&a" + pDaily + " 個" : "&7無限制 (0)");
+        String pDailyName = Lang.t("text.item-chance-gui.render.m22", "p-daily", (pDaily > 0 ? Lang.t("text.item-chance-gui.extra.render.m9", "p-daily", pDaily) : Lang.t("text.item-chance-gui.extra.render.m10")));
         List<String> pDailyLore = List.of(
-                "&7設定單一玩家在「每天」最多能獲得此物品的數量",
-                "&7達到上限後，該玩家今日再抽中將自動轉為落空",
-                "&7",
-                "&7目前設定: " + (pDaily > 0 ? "&e" + pDaily + " 個 / 人/天" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.item-chance-gui.render.m23"),
+                Lang.t("text.item-chance-gui.render.m24"),
+                Lang.t("text.item-chance-gui.render.m25"),
+                Lang.t("text.item-chance-gui.render.m26", "p-daily", (pDaily > 0 ? Lang.t("text.item-chance-gui.extra.render.m11", "p-daily", pDaily) : Lang.t("text.item-chance-gui.extra.render.m12"))),
+                Lang.t("text.item-chance-gui.render.m27"),
+                Lang.t("text.item-chance-gui.render.m28"),
+                Lang.t("text.item-chance-gui.render.m29")
         );
         inventory.setItem(5, createButton(Material.PLAYER_HEAD, pDailyName, pDailyLore));
 
         // Slot 6: 個人上限 (終生/每人總量上限)
         int pTotal = lootItem.getLimitPlayerTotal();
-        String pTotalName = "&6🏆 個人上限: " + (pTotal > 0 ? "&a" + pTotal + " 個" : "&7無限制 (0)");
+        String pTotalName = Lang.t("text.item-chance-gui.render.m30", "p-total", (pTotal > 0 ? Lang.t("text.item-chance-gui.extra.render.m13", "p-total", pTotal) : Lang.t("text.item-chance-gui.extra.render.m14")));
         List<String> pTotalLore = List.of(
-                "&7設定單一玩家「終生/總共」最多能獲得此物品的數量",
-                "&7達到上限後，該玩家再抽中將自動轉為落空",
-                "&7資料存放: playerdata/<uuid>.yml",
-                "&7",
-                "&7目前設定: " + (pTotal > 0 ? "&e" + pTotal + " 個 / 每人總計" : "&7無限制 (0)"),
-                "&8------------------------",
-                "&a[點擊] &e聊天室直接輸入數值",
-                "&c[右鍵 / F鍵] &7快速重設為 0 (無限制)"
+                Lang.t("text.item-chance-gui.render.m31"),
+                Lang.t("text.item-chance-gui.render.m32"),
+                Lang.t("text.item-chance-gui.render.m33"),
+                Lang.t("text.item-chance-gui.render.m34"),
+                Lang.t("text.item-chance-gui.render.m35", "p-total", (pTotal > 0 ? Lang.t("text.item-chance-gui.extra.render.m15", "p-total", pTotal) : Lang.t("text.item-chance-gui.extra.render.m16"))),
+                Lang.t("text.item-chance-gui.render.m36"),
+                Lang.t("text.item-chance-gui.render.m37"),
+                Lang.t("text.item-chance-gui.render.m38")
         );
         inventory.setItem(6, createButton(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE, pTotalName, pTotalLore));
 
         // Slot 24: 全服獲獎通告開關
         boolean bc = lootItem.isBroadcast();
-        String bcName = bc ? "&6📢 抽中全服通告: &a【已開啟】" : "&6📢 抽中全服通告: &7【已關閉】";
+        String bcName = bc ? Lang.t("text.item-chance-gui.render.m39") : Lang.t("text.item-chance-gui.render.m40");
         List<String> bcLore = List.of(
-                "&7當玩家幸運刷出此物品時，",
-                "&7是否向全服聊天室發送慶祝廣播！",
-                "&7",
-                bc ? "&a✔ 目前狀態: 開啟 (抽中將全服廣播)" : "&7✘ 目前狀態: 關閉 (安靜掉落)",
-                "&7",
-                "&e[點擊切換開啟/關閉]"
+                Lang.t("text.item-chance-gui.render.m41"),
+                Lang.t("text.item-chance-gui.render.m42"),
+                Lang.t("text.item-chance-gui.render.m43"),
+                bc ? Lang.t("text.item-chance-gui.render.m44") : Lang.t("text.item-chance-gui.render.m45"),
+                Lang.t("text.item-chance-gui.render.m46"),
+                Lang.t("text.item-chance-gui.render.m47")
         );
         inventory.setItem(24, createButton(Material.BELL, bcName, bcLore));
     }
@@ -284,10 +268,10 @@ public class ItemChanceGui extends CustomGuiHolder {
         LootItem item = template.getItems().get(itemIndex);
 
         switch (slot) {
-            case 3 -> handleLimitClick(event, item.getLimitServerDaily(), item::setLimitServerDaily, "全服每日上限");
-            case 4 -> handleLimitClick(event, item.getLimitServerMonthly(), item::setLimitServerMonthly, "全服每月上限");
-            case 5 -> handleLimitClick(event, item.getLimitPlayerDaily(), item::setLimitPlayerDaily, "個人每日上限");
-            case 6 -> handleLimitClick(event, item.getLimitPlayerTotal(), item::setLimitPlayerTotal, "個人上限");
+            case 3 -> handleLimitClick(event, item.getLimitServerDaily(), item::setLimitServerDaily, Lang.t("text.item-chance-gui.handle-click.m1"));
+            case 4 -> handleLimitClick(event, item.getLimitServerMonthly(), item::setLimitServerMonthly, Lang.t("text.item-chance-gui.handle-click.m2"));
+            case 5 -> handleLimitClick(event, item.getLimitPlayerDaily(), item::setLimitPlayerDaily, Lang.t("text.item-chance-gui.handle-click.m3"));
+            case 6 -> handleLimitClick(event, item.getLimitPlayerTotal(), item::setLimitPlayerTotal, Lang.t("text.item-chance-gui.handle-click.m4"));
 
             case 9 -> adjustChance(item, -10.00);
             case 10 -> adjustChance(item, -1.00);
@@ -383,7 +367,7 @@ public class ItemChanceGui extends CustomGuiHolder {
         if (event.isRightClick() || event.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND) {
             setter.accept(0);
             plugin.getConfigManager().playSound(player, "click");
-            player.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&a已將 " + label + " 重設為: &7無限制 (0)"));
+            player.sendMessage(TextUtil.parse(Lang.t("text.item-chance-gui.handle-limit-click.m1", "prefix", plugin.getConfigManager().getPrefix(), "label", label)));
             render();
             return;
         }
@@ -391,21 +375,21 @@ public class ItemChanceGui extends CustomGuiHolder {
         plugin.getConfigManager().playSound(player, "click");
         plugin.getChatInputManager().requestInput(
                 player,
-                "&e請在聊天室輸入 " + label + " 數值 (輸入整數，0 或 cancel 為無限制)：",
+                Lang.t("text.item-chance-gui.handle-limit-click.m2", "label", label),
                 input -> {
                     try {
                         int parsed = Integer.parseInt(input.trim());
                         if (parsed < 0) {
                             plugin.getConfigManager().playSound(player, "error");
-                            player.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&c數值不能為負數！"));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.item-chance-gui.handle-limit-click.m3", "prefix", plugin.getConfigManager().getPrefix())));
                         } else {
                             setter.accept(parsed);
                             plugin.getConfigManager().playSound(player, "success");
-                            player.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&a已將 " + label + " 設定為: &e" + (parsed > 0 ? parsed : "無限制 (0)") + " &7(請記得點擊返回並於最後步驟點擊【確認送出】以正式生效)"));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.item-chance-gui.handle-limit-click.m4", "prefix", plugin.getConfigManager().getPrefix(), "label", label, "parsed", (parsed > 0 ? parsed : Lang.t("text.item-chance-gui.extra.handle-limit-click.m1")))));
                         }
                     } catch (NumberFormatException e) {
                         plugin.getConfigManager().playSound(player, "error");
-                        player.sendMessage(TextUtil.parse(plugin.getConfigManager().getPrefix() + "&c請輸入有效的整數數字！"));
+                        player.sendMessage(TextUtil.parse(Lang.t("text.item-chance-gui.handle-limit-click.m5", "prefix", plugin.getConfigManager().getPrefix())));
                     }
                     render();
                     open();

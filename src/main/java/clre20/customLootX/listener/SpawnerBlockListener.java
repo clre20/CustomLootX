@@ -1,5 +1,7 @@
 package clre20.customLootX.listener;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.gui.wizard.spawner.SpawnerWizardContext;
 import clre20.customLootX.gui.wizard.spawner.SpawnerWizardStep1Gui;
@@ -209,7 +211,7 @@ public class SpawnerBlockListener implements Listener {
                             plugin.getConfigManager().playSound(player, "error");
                         } else {
                             String mobDisplay = (template.getMobPool().size() > 1)
-                                    ? (template.getMobPool().size() + " 種怪物 (機率)")
+                                    ? (Lang.t("text.spawner-block-listener.on-player-interact.m1", "mob-pool", template.getMobPool().size()))
                                     : (!template.getMobPool().isEmpty() ? template.getMobPool().get(0).getDisplayName() : TextUtil.getMobDisplayName(template.getSpawnedType()));
                             plugin.getConfigManager().send(player, "spawner-ready-hint", "%mob%", mobDisplay);
                         }
@@ -282,7 +284,7 @@ public class SpawnerBlockListener implements Listener {
                 } else {
                     ItemStack blank = plugin.getItemManager().createBlankSpawnerItem(false);
                     player.getInventory().setItemInMainHand(blank);
-                    SpawnerTemplate st = new SpawnerTemplate("<未設定>", false, "<未設定>", org.bukkit.entity.EntityType.ZOMBIE, 6, 2, 3, 14, clre20.customLootX.model.VaultCooldownMode.PLAYER_COOLDOWN, 15, 3, new java.util.ArrayList<>());
+                    SpawnerTemplate st = new SpawnerTemplate(Lang.t("text.spawner-block-listener.open-spawner-wizard.m1"), false, Lang.t("text.spawner-block-listener.open-spawner-wizard.m2"), org.bukkit.entity.EntityType.ZOMBIE, 6, 2, 3, 14, clre20.customLootX.model.VaultCooldownMode.PLAYER_COOLDOWN, 15, 3, new java.util.ArrayList<>());
                     SpawnerWizardContext context = new SpawnerWizardContext(plugin, player, st, blank, false);
                     new SpawnerWizardStep1Gui(context).open();
                 }
@@ -307,7 +309,7 @@ public class SpawnerBlockListener implements Listener {
                 } else {
                     ItemStack blank = plugin.getItemManager().createBlankSpawnerItem(false);
                     player.getInventory().setItemInMainHand(blank);
-                    SpawnerTemplate nst = new SpawnerTemplate("<未設定>", false, "<未設定>", org.bukkit.entity.EntityType.ZOMBIE, 6, 2, 3, 14, clre20.customLootX.model.VaultCooldownMode.PLAYER_COOLDOWN, 15, 3, new java.util.ArrayList<>());
+                    SpawnerTemplate nst = new SpawnerTemplate(Lang.t("text.spawner-block-listener.open-spawner-wizard.m3"), false, Lang.t("text.spawner-block-listener.open-spawner-wizard.m4"), org.bukkit.entity.EntityType.ZOMBIE, 6, 2, 3, 14, clre20.customLootX.model.VaultCooldownMode.PLAYER_COOLDOWN, 15, 3, new java.util.ArrayList<>());
                     SpawnerWizardContext context = new SpawnerWizardContext(plugin, player, nst, blank, false);
                     new SpawnerWizardStep1Gui(context).open();
                 }
@@ -330,9 +332,9 @@ public class SpawnerBlockListener implements Listener {
             String blockType = item.getPersistentDataContainer().get(plugin.getItemManager().KEY_BLOCK_TYPE, PersistentDataType.STRING);
             boolean ominous = "OMINOUS_SPAWNER".equalsIgnoreCase(blockType);
             template = new SpawnerTemplate(
-                    "<未設定>",
+                    Lang.t("text.spawner-block-listener.open-spawner-wizard.m5"),
                     ominous,
-                    "<未設定>",
+                    Lang.t("text.spawner-block-listener.open-spawner-wizard.m6"),
                     org.bukkit.entity.EntityType.ZOMBIE,
                     6,
                     2,
@@ -352,9 +354,9 @@ public class SpawnerBlockListener implements Listener {
                 template = existing.cloneTemplate();
             } else {
                 template = new SpawnerTemplate(
-                        templateName != null ? templateName : "<未設定>",
+                        templateName != null ? templateName : Lang.t("text.spawner-block-listener.open-spawner-wizard.m7"),
                         false,
-                        templateName != null ? templateName : "<未設定>",
+                        templateName != null ? templateName : Lang.t("text.spawner-block-listener.open-spawner-wizard.m8"),
                         org.bukkit.entity.EntityType.ZOMBIE,
                         6,
                         2,

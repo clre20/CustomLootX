@@ -20,7 +20,7 @@ public class WizardStep1Gui extends CustomGuiHolder {
 
     public WizardStep1Gui(WizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.step1.title", "&8[步驟 1/4] 基本設定與名稱"));
+        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.step1.title", null));
         render();
     }
 
@@ -29,7 +29,7 @@ public class WizardStep1Gui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -41,74 +41,52 @@ public class WizardStep1Gui extends CustomGuiHolder {
 
         // Slot 12: Block Type
         Material type = template.getType();
-        String sandDesc = context.getPlugin().getConfigManager().getText("gui.step1.type-sand-desc", "&e可疑沙 ");
-        String gravelDesc = context.getPlugin().getConfigManager().getText("gui.step1.type-gravel-desc", "&7可疑礫石");
-        String sandShort = context.getPlugin().getConfigManager().getText("gui.step1.type-sand-short", "可疑沙");
-        String gravelShort = context.getPlugin().getConfigManager().getText("gui.step1.type-gravel-short", "可疑礫石");
+        String sandDesc = context.getPlugin().getConfigManager().getText("gui.step1.type-sand-desc", null);
+        String gravelDesc = context.getPlugin().getConfigManager().getText("gui.step1.type-gravel-desc", null);
+        String sandShort = context.getPlugin().getConfigManager().getText("gui.step1.type-sand-short", null);
+        String gravelShort = context.getPlugin().getConfigManager().getText("gui.step1.type-gravel-short", null);
 
         String typeDesc = (type == Material.SUSPICIOUS_SAND) ? sandDesc : gravelDesc;
         String otherTypeDesc = (type == Material.SUSPICIOUS_SAND) ? gravelShort : sandShort;
 
-        String typeBtnName = context.getPlugin().getConfigManager().getText("gui.step1.type-button-name", "&6方塊種類");
+        String typeBtnName = context.getPlugin().getConfigManager().getText("gui.step1.type-button-name", null);
         List<String> typeLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step1.type-button-lore",
-                List.of(
-                        "&7目前設定: %type%",
-                        "&e點擊切換為: &f%other_type%"
-                ),
+                "gui.step1.type-button-lore", null,
                 "%type%", typeDesc,
                 "%other_type%", otherTypeDesc
         );
         inventory.setItem(12, createButton(type, typeBtnName, typeLore));
 
         // Slot 14: Template Name
-        String nameBtnName = context.getPlugin().getConfigManager().getText("gui.step1.name-button-name", "&e配置名稱");
-        String unsetStr = context.getPlugin().getConfigManager().getText("gui.step1.name-unset", "<未設定>");
-        String clickToSetStr = context.getPlugin().getConfigManager().getText("gui.step1.name-click-to-set", "&c[點擊設定]");
+        String nameBtnName = context.getPlugin().getConfigManager().getText("gui.step1.name-button-name", null);
+        String unsetStr = context.getPlugin().getConfigManager().getText("gui.step1.name-unset", null);
+        String clickToSetStr = context.getPlugin().getConfigManager().getText("gui.step1.name-click-to-set", null);
 
         String pathStr = hasValidName ? clre20.customLootX.util.TemplateFolders.join(template.getFolder(), currentName) : unsetStr;
         String nameStatusStr = hasValidName ? "&a" + currentName : clickToSetStr;
 
         List<String> nameLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step1.name-button-lore",
-                List.of(
-                        "&7檔案儲存為: &f/data/suspicious/%path%.yml",
-                        "&7目前名稱: %current_name%",
-                        "&7(遊戲內顯示名稱將自動與此名稱同步)",
-                        "&7",
-                        "&e點擊此處 &f在聊天室輸入名稱",
-                        "&8(只能包含英文字母、數字與底線，如: T01)"
-                ),
+                "gui.step1.name-button-lore", null,
                 "%path%", pathStr,
                 "%current_name%", nameStatusStr
         );
         inventory.setItem(14, createButton(Material.NAME_TAG, nameBtnName, nameLore));
 
         // Slot 18: Cancel
-        String cancelName = context.getPlugin().getConfigManager().getText("gui.common.cancel-name", "&c取消編輯");
-        List<String> cancelLore = context.getPlugin().getConfigManager().getStringList("gui.common.cancel-lore", List.of("&7放棄本次編輯並關閉介面"));
+        String cancelName = context.getPlugin().getConfigManager().getText("gui.common.cancel-name", null);
+        List<String> cancelLore = context.getPlugin().getConfigManager().getStringList("gui.common.cancel-lore", null);
         inventory.setItem(18, createButton(Material.BARRIER, cancelName, cancelLore));
 
         // Slot 26: Next Step
         if (hasValidName) {
-            String nextReadyName = context.getPlugin().getConfigManager().getText("gui.step1.next-ready-name", "&a下一步 ➜ &f(重置模式)");
+            String nextReadyName = context.getPlugin().getConfigManager().getText("gui.step1.next-ready-name", null);
             List<String> nextReadyLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step1.next-ready-lore",
-                    List.of(
-                            "&7前往 [步驟 2/4] 設定自動重置模式",
-                            "&a點擊前往下一步"
-                    )
-            );
+                    "gui.step1.next-ready-lore", null);
             inventory.setItem(26, createButton(Material.LIME_CONCRETE, nextReadyName, nextReadyLore));
         } else {
-            String nextNotReadyName = context.getPlugin().getConfigManager().getText("gui.step1.next-not-ready-name", "&c下一步 ➜ &7(請先設定名稱)");
+            String nextNotReadyName = context.getPlugin().getConfigManager().getText("gui.step1.next-not-ready-name", null);
             List<String> nextNotReadyLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step1.next-not-ready-lore",
-                    List.of(
-                            "&c必須先設定有效的配置名稱",
-                            "&7請點擊中間的【配置名稱】進行輸入"
-                    )
-            );
+                    "gui.step1.next-not-ready-lore", null);
             inventory.setItem(26, createButton(Material.RED_CONCRETE, nextNotReadyName, nextNotReadyLore));
         }
     }

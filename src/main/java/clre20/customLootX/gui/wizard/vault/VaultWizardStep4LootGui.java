@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.vault;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.model.VaultTemplate;
@@ -29,7 +31,7 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
     public VaultWizardStep4LootGui(VaultWizardContext context, int pageNumber) {
         this.context = context;
         this.page = Math.max(0, pageNumber - 1);
-        this.inventory = Bukkit.createInventory(this, 54, context.getPlugin().getConfigManager().getComponent("gui.vault.step4.title", "&8[步驟 4/5] 掉落物與機率設定"));
+        this.inventory = Bukkit.createInventory(this, 54, context.getPlugin().getConfigManager().getComponent("gui.vault.step4.title", null));
         render();
     }
 
@@ -45,7 +47,7 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
         int startIndex = page * ITEMS_PER_PAGE;
         int endIndex = Math.min(startIndex + ITEMS_PER_PAGE, items.size());
 
-        String airName = context.getPlugin().getConfigManager().getText("gui.step3.air-item-name", "&c[落空 / 無掉落]");
+        String airName = context.getPlugin().getConfigManager().getText("gui.step3.air-item-name", null);
 
         // 擺放當前頁面的掉落物
         for (int i = startIndex; i < endIndex; i++) {
@@ -70,29 +72,22 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
                 if (currentLore == null) currentLore = new ArrayList<>();
 
                 List<String> chanceLore = context.getPlugin().getConfigManager().getStringList(
-                        "gui.step3.item-lore-format",
-                        List.of(
-                                "",
-                                "&8------------------------",
-                                "&e設定機率: &a%chance%",
-                                "&7",
-                                "&e[點擊] &f設定機率或移除此物品"
-                        ),
+                        "gui.step3.item-lore-format", null,
                         "%chance%", TextUtil.formatPercent(loot.getChance())
                 );
                 for (String line : chanceLore) {
                     currentLore.add(TextUtil.parse(line));
                 }
                 if (loot.isBroadcast()) {
-                    currentLore.add(TextUtil.parse("&6📢 全服獲獎通告: &a【已開啟】"));
+                    currentLore.add(TextUtil.parse(Lang.t("text.vault-wizard-step4-loot-gui.render.m1")));
                 }
                 if (loot.hasAnyLimit()) {
                     List<String> limitParts = new ArrayList<>();
-                    if (loot.getLimitServerDaily() > 0) limitParts.add("全服日:" + loot.getLimitServerDaily());
-                    if (loot.getLimitServerMonthly() > 0) limitParts.add("全服月:" + loot.getLimitServerMonthly());
-                    if (loot.getLimitPlayerDaily() > 0) limitParts.add("個人日:" + loot.getLimitPlayerDaily());
-                    if (loot.getLimitPlayerTotal() > 0) limitParts.add("個人總:" + loot.getLimitPlayerTotal());
-                    currentLore.add(TextUtil.parse("&c🛡️ 出貨上限: &e" + String.join(" &8| &e", limitParts)));
+                    if (loot.getLimitServerDaily() > 0) limitParts.add(Lang.t("text.vault-wizard-step4-loot-gui.render.m2", "limit-server-daily", loot.getLimitServerDaily()));
+                    if (loot.getLimitServerMonthly() > 0) limitParts.add(Lang.t("text.vault-wizard-step4-loot-gui.render.m3", "limit-server-monthly", loot.getLimitServerMonthly()));
+                    if (loot.getLimitPlayerDaily() > 0) limitParts.add(Lang.t("text.vault-wizard-step4-loot-gui.render.m4", "limit-player-daily", loot.getLimitPlayerDaily()));
+                    if (loot.getLimitPlayerTotal() > 0) limitParts.add(Lang.t("text.vault-wizard-step4-loot-gui.render.m5", "limit-player-total", loot.getLimitPlayerTotal()));
+                    currentLore.add(TextUtil.parse(Lang.t("text.vault-wizard-step4-loot-gui.render.m6", "limit-parts", String.join(Lang.t("text.vault-wizard-step4-loot-gui.extra.render.m1"), limitParts))));
                 }
                 meta.lore(currentLore);
                 displayItem.setItemMeta(meta);
@@ -101,50 +96,36 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
         }
 
         // 底部功能按鈕背景填充 (45 ~ 53)
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 45; i < 54; i++) {
             inventory.setItem(i, filler);
         }
 
         // Slot 45: 返回步驟三 (冷卻與出貨設定)
-        String backName = context.getPlugin().getConfigManager().getText("gui.vault.step4.back-to-step3-name", "&e⬅ 上一步 &f(冷卻與出貨設定)");
+        String backName = context.getPlugin().getConfigManager().getText("gui.vault.step4.back-to-step3-name", null);
         List<String> backLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step4.back-to-step3-lore",
-                List.of("&7返回 [步驟 3/5] 修改冷卻或出貨數量")
-        );
+                "gui.vault.step4.back-to-step3-lore", null);
         inventory.setItem(45, createButton(Material.ARROW, backName, backLore));
 
         // Slot 46: 添加落空
-        String addAirName = context.getPlugin().getConfigManager().getText("gui.step3.add-air-name", "&e➕ 添加落空項目");
+        String addAirName = context.getPlugin().getConfigManager().getText("gui.step3.add-air-name", null);
         List<String> addAirLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step3.add-air-lore",
-                List.of(
-                        "&7加入一個【無任何掉落】的落空機率",
-                        "&7有助於在未湊齊 100% 前進行平衡",
-                        "&e點擊添加"
-                )
-        );
+                "gui.step3.add-air-lore", null);
         inventory.setItem(46, createButton(Material.STRUCTURE_VOID, addAirName, addAirLore));
 
         // Slot 47: 自動均分機率
-        String distributeName = context.getPlugin().getConfigManager().getText("gui.step3.distribute-name", "&b⚖ 自動均分機率");
+        String distributeName = context.getPlugin().getConfigManager().getText("gui.step3.distribute-name", null);
         List<String> distributeLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step3.distribute-lore",
-                List.of(
-                        "&7將目前所有物品的機率平均分配",
-                        "&7總和自動湊齊至 100.00%",
-                        "&e點擊自動均分"
-                )
-        );
+                "gui.step3.distribute-lore", null);
         inventory.setItem(47, createButton(Material.HOPPER, distributeName, distributeLore));
 
         // Slot 48: 上一頁
         if (page > 0) {
-            String prevName = context.getPlugin().getConfigManager().getText("gui.common.prev-page-name", "&b⬅ 上一頁");
+            String prevName = context.getPlugin().getConfigManager().getText("gui.common.prev-page-name", null);
             List<String> prevLore = context.getPlugin().getConfigManager().getStringList(
                     "gui.common.prev-page-lore",
-                    List.of("&7前往第 " + page + " 頁")
+                    List.of(Lang.t("text.vault-wizard-step4-loot-gui.render.m7", "page", page))
             );
             inventory.setItem(48, createButton(Material.FEATHER, prevName, prevLore));
         }
@@ -153,28 +134,17 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
         double totalChance = template.getTotalChance();
         boolean isValid = template.isTotalChanceValid();
         String totalTitle = isValid
-                ? context.getPlugin().getConfigManager().getText("gui.step3.total-valid-name", "&a✔ 總機率: 100.00%")
-                : context.getPlugin().getConfigManager().getText("gui.step3.total-invalid-name", "&c✖ 總機率: %total%", "%total%", TextUtil.formatPercent(totalChance));
+                ? context.getPlugin().getConfigManager().getText("gui.step3.total-valid-name", null)
+                : context.getPlugin().getConfigManager().getText("gui.step3.total-invalid-name", null, "%total%", TextUtil.formatPercent(totalChance));
         List<String> totalLore;
         if (isValid) {
             totalLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step3.total-valid-lore",
-                    List.of(
-                            "&7機率總和完全符合 100.00%",
-                            "&a可以隨時前往下一步完成設定！"
-                    )
-            );
+                    "gui.step3.total-valid-lore", null);
         } else {
             double diff = 100.0 - totalChance;
-            String diffStr = (diff > 0 ? ("&e尚缺: &a+" + TextUtil.formatPercent(diff)) : ("&c超出: &4-" + TextUtil.formatPercent(Math.abs(diff))));
+            String diffStr = (diff > 0 ? (Lang.t("text.vault-wizard-step4-loot-gui.render.m8", "diff", TextUtil.formatPercent(diff))) : (Lang.t("text.vault-wizard-step4-loot-gui.render.m9", "diff", TextUtil.formatPercent(Math.abs(diff)))));
             totalLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step3.total-invalid-lore",
-                    List.of(
-                            "&7目前掉落池所有物品總和:",
-                            "&f%total%",
-                            "%diff%",
-                            "&c必須正好等於 100.00% 才能送出儲存！"
-                    ),
+                    "gui.step3.total-invalid-lore", null,
                     "%total%", TextUtil.formatPercent(totalChance),
                     "%diff%", diffStr
             );
@@ -184,34 +154,24 @@ public class VaultWizardStep4LootGui extends CustomGuiHolder {
         // Slot 50: 下一頁
         int maxPages = (int) Math.ceil((double) items.size() / ITEMS_PER_PAGE);
         if (page + 1 < maxPages) {
-            String nextPName = context.getPlugin().getConfigManager().getText("gui.common.next-page-name", "&b下一頁 ➜");
+            String nextPName = context.getPlugin().getConfigManager().getText("gui.common.next-page-name", null);
             List<String> nextPLore = context.getPlugin().getConfigManager().getStringList(
                     "gui.common.next-page-lore",
-                    List.of("&7前往第 " + (page + 2) + " 頁")
+                    List.of(Lang.t("text.vault-wizard-step4-loot-gui.render.m10", "page", (page + 2)))
             );
             inventory.setItem(50, createButton(Material.FEATHER, nextPName, nextPLore));
         }
 
         // Slot 53: 下一步 (前往步驟五：確認與儲存)
         if (isValid) {
-            String nextName = context.getPlugin().getConfigManager().getText("gui.step3.next-ready-name", "&a下一步 ➜ &f(設定確認)");
+            String nextName = context.getPlugin().getConfigManager().getText("gui.step3.next-ready-name", null);
             List<String> nextLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step3.next-ready-lore",
-                    List.of(
-                            "&7前往 [步驟 5/5] 確認所有設定並儲存",
-                            "&a點擊前往下一步"
-                    )
-            );
+                    "gui.step3.next-ready-lore", null);
             inventory.setItem(53, createButton(Material.LIME_CONCRETE, nextName, nextLore));
         } else {
-            String nextNotReadyName = context.getPlugin().getConfigManager().getText("gui.step3.next-not-ready-name", "&c下一步 ➜ &7(機率未達100%)");
+            String nextNotReadyName = context.getPlugin().getConfigManager().getText("gui.step3.next-not-ready-name", null);
             List<String> nextNotReadyLore = context.getPlugin().getConfigManager().getStringList(
-                    "gui.step3.next-not-ready-lore",
-                    List.of(
-                            "&c總機率必須正好等於 100.00%",
-                            "&7目前為: &e%total%",
-                            "&7請調整現有物品機率或添加落空項目"
-                    ),
+                    "gui.step3.next-not-ready-lore", null,
                     "%total%", String.format("%.2f%%", totalChance)
             );
             inventory.setItem(53, createButton(Material.RED_CONCRETE, nextNotReadyName, nextNotReadyLore));

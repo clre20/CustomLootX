@@ -1,5 +1,7 @@
 package clre20.customLootX.util;
 
+import clre20.customLootX.config.Lang;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileVisitOption;
@@ -92,13 +94,13 @@ public final class TemplateFolders {
      */
     public static File fileFor(File baseDir, String folder, String name) throws IOException {
         String f = normalize(folder);
-        if (f == null) throw new IOException("資料夾名稱不合法: " + folder);
+        if (f == null) throw new IOException(Lang.t("text.template-folders.file-for.m1", "folder", folder));
         File dir = f.isEmpty() ? baseDir : new File(baseDir, f.replace('/', File.separatorChar));
         File file = new File(dir, name + ".yml");
         Path base = baseDir.toPath().toAbsolutePath().normalize();
         Path target = file.toPath().toAbsolutePath().normalize();
         if (!target.startsWith(base) || target.equals(base)) {
-            throw new IOException("配置路徑不合法: " + name);
+            throw new IOException(Lang.t("text.template-folders.file-for.m2", "name", name));
         }
         return file;
     }
@@ -132,14 +134,14 @@ public final class TemplateFolders {
                         String folder = normalize(relStr);
                         if (folder == null) {
                             if (warn != null) {
-                                warn.accept("略過資料夾名稱不合法的配置 (只能用英文字母、數字、底線、減號): " + base.relativize(p));
+                                warn.accept(Lang.t("text.template-folders.scan.m1", "p", base.relativize(p)));
                             }
                             return;
                         }
                         result.add(new Scanned(p.toFile(), folder));
                     });
         } catch (IOException | RuntimeException e) {
-            if (warn != null) warn.accept("掃描配置資料夾失敗: " + baseDir + " - " + e.getMessage());
+            if (warn != null) warn.accept(Lang.t("text.template-folders.scan.m2", "base-dir", baseDir, "message", e.getMessage()));
         }
         return result;
     }

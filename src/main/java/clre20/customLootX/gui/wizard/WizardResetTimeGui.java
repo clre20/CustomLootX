@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.LootTemplate;
 import clre20.customLootX.util.TextUtil;
@@ -20,7 +22,7 @@ public class WizardResetTimeGui extends CustomGuiHolder {
 
     public WizardResetTimeGui(WizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.step2-time.title", "&8重置間隔時間設定"));
+        this.inventory = Bukkit.createInventory(this, 27, context.getPlugin().getConfigManager().getComponent("gui.step2-time.title", null));
         render();
     }
 
@@ -29,7 +31,7 @@ public class WizardResetTimeGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 27; i++) {
             inventory.setItem(i, filler);
@@ -39,19 +41,19 @@ public class WizardResetTimeGui extends CustomGuiHolder {
         int seconds = template.getResetSeconds();
 
         // Slot 13: Clock showing current time formatted
-        String clockName = context.getPlugin().getConfigManager().getText("gui.step2-time.clock-name", "&e目前重置時間: &a%time%",
+        String clockName = context.getPlugin().getConfigManager().getText("gui.step2-time.clock-name", null,
                 "%time%", TextUtil.formatTimeSeconds(seconds),
                 "%minutes%", template.getResetMinutes());
         List<String> clockLore = context.getPlugin().getConfigManager().getStringList(
                 "gui.step2-time.clock-lore",
                 List.of(
-                        "&7方塊被刷完變為普通方塊後",
-                        "&7經過此時間將自動復原並重抽戰利品",
-                        "&7",
-                        "&7目前設定: &a" + TextUtil.formatTimeSeconds(seconds),
-                        "&7",
-                        "&e請點擊兩側按鈕直接增減時間",
-                        "&7(最低設定為 1 秒)"
+                        Lang.t("text.wizard-reset-time-gui.render.m1"),
+                        Lang.t("text.wizard-reset-time-gui.render.m2"),
+                        Lang.t("text.wizard-reset-time-gui.render.m3"),
+                        Lang.t("text.wizard-reset-time-gui.render.m4", "seconds", TextUtil.formatTimeSeconds(seconds)),
+                        Lang.t("text.wizard-reset-time-gui.render.m5"),
+                        Lang.t("text.wizard-reset-time-gui.render.m6"),
+                        Lang.t("text.wizard-reset-time-gui.render.m7")
                 ),
                 "%time%", TextUtil.formatTimeSeconds(seconds),
                 "%minutes%", template.getResetMinutes()
@@ -59,51 +61,45 @@ public class WizardResetTimeGui extends CustomGuiHolder {
         inventory.setItem(13, createButton(Material.CLOCK, clockName, clockLore));
 
         // Decrease buttons (Left side)
-        String m60Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-minus-60-name", "&c-60s");
-        List<String> m60Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-minus-60-lore", List.of("&7點擊減少 60 秒"));
+        String m60Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-minus-60-name", null);
+        List<String> m60Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-minus-60-lore", null);
         inventory.setItem(10, createButton(Material.RED_CONCRETE, m60Name, m60Lore));
 
-        String m10Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-minus-10-name", "&c-10s");
-        List<String> m10Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-minus-10-lore", List.of("&7點擊減少 10 秒"));
+        String m10Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-minus-10-name", null);
+        List<String> m10Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-minus-10-lore", null);
         inventory.setItem(11, createButton(Material.RED_TERRACOTTA, m10Name, m10Lore));
 
-        String m1Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-minus-1-name", "&c-1s");
-        List<String> m1Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-minus-1-lore", List.of("&7點擊減少 1 秒"));
+        String m1Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-minus-1-name", null);
+        List<String> m1Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-minus-1-lore", null);
         inventory.setItem(12, createButton(Material.RED_STAINED_GLASS_PANE, m1Name, m1Lore));
 
         // Increase buttons (Right side)
-        String p1Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-plus-1-name", "&a+1s");
-        List<String> p1Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-plus-1-lore", List.of("&7點擊增加 1 秒"));
+        String p1Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-plus-1-name", null);
+        List<String> p1Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-plus-1-lore", null);
         inventory.setItem(14, createButton(Material.LIME_STAINED_GLASS_PANE, p1Name, p1Lore));
 
-        String p10Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-plus-10-name", "&a+10s");
-        List<String> p10Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-plus-10-lore", List.of("&7點擊增加 10 秒"));
+        String p10Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-plus-10-name", null);
+        List<String> p10Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-plus-10-lore", null);
         inventory.setItem(15, createButton(Material.LIME_TERRACOTTA, p10Name, p10Lore));
 
-        String p60Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-plus-60-name", "&a+60s");
-        List<String> p60Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-plus-60-lore", List.of("&7點擊增加 60 秒"));
+        String p60Name = context.getPlugin().getConfigManager().getText("gui.step2-time.btn-plus-60-name", null);
+        List<String> p60Lore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.btn-plus-60-lore", null);
         inventory.setItem(16, createButton(Material.LIME_CONCRETE, p60Name, p60Lore));
 
         // Slot 4: Chat input
-        String chatName = context.getPlugin().getConfigManager().getText("gui.step2-time.chat-input-name", "&b聊天室直接輸入秒數");
+        String chatName = context.getPlugin().getConfigManager().getText("gui.step2-time.chat-input-name", null);
         List<String> chatLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.step2-time.chat-input-lore",
-                List.of(
-                        "&7點擊後在聊天室直接輸入數字 (秒)",
-                        "&7完成後自動轉換為 &e分與秒",
-                        "&7例如輸入: &e90 &7(即為 1分30秒 (90秒))"
-                )
-        );
+                "gui.step2-time.chat-input-lore", null);
         inventory.setItem(4, createButton(Material.PAPER, chatName, chatLore));
 
         // Slot 18: Back to Step 2
-        String backName = context.getPlugin().getConfigManager().getText("gui.step2-time.back-button-name", "&e⬅ 返回 [步驟2/4] 重置模式");
-        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.back-button-lore", List.of("&7儲存時間並返回重置模式設定"));
+        String backName = context.getPlugin().getConfigManager().getText("gui.step2-time.back-button-name", null);
+        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.back-button-lore", null);
         inventory.setItem(18, createButton(Material.ARROW, backName, backLore));
 
         // Slot 26: Confirm and return
-        String confirmName = context.getPlugin().getConfigManager().getText("gui.step2-time.confirm-button-name", "&a✔ 完成並返回");
-        List<String> confirmLore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.confirm-button-lore", List.of("&7返回 [步驟2/4] 重置模式"));
+        String confirmName = context.getPlugin().getConfigManager().getText("gui.step2-time.confirm-button-name", null);
+        List<String> confirmLore = context.getPlugin().getConfigManager().getStringList("gui.step2-time.confirm-button-lore", null);
         inventory.setItem(26, createButton(Material.LIME_CONCRETE, confirmName, confirmLore));
     }
 
@@ -143,7 +139,7 @@ public class WizardResetTimeGui extends CustomGuiHolder {
                 context.setTransitioning(true);
                 context.getPlugin().getChatInputManager().requestInput(
                         player,
-                        context.getPlugin().getConfigManager().getText("messages.time-prompt", "&e請在聊天室輸入自動重置秒數（請輸入大於等於 1 的整數），輸入 &ccancel &e取消："),
+                        context.getPlugin().getConfigManager().getText("messages.time-prompt", null),
                         input -> {
                             context.setTransitioning(false);
                             try {
@@ -154,7 +150,7 @@ public class WizardResetTimeGui extends CustomGuiHolder {
                                 } else {
                                     template.setResetSeconds(val);
                                     context.getPlugin().getConfigManager().playSound(player, "success");
-                                    player.sendMessage(TextUtil.parse(context.getPlugin().getConfigManager().getPrefix() + "&a已將重置時間設定為: &e" + TextUtil.formatTimeSeconds(val)));
+                                    player.sendMessage(TextUtil.parse(Lang.t("text.wizard-reset-time-gui.handle-click.m1", "prefix", context.getPlugin().getConfigManager().getPrefix(), "val", TextUtil.formatTimeSeconds(val))));
                                 }
                             } catch (NumberFormatException e) {
                                 context.getPlugin().getConfigManager().send(player, "time-invalid");

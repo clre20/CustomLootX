@@ -1,5 +1,7 @@
 package clre20.customLootX.hook;
 
+import clre20.customLootX.config.Lang;
+
 import io.lumine.mythic.api.mobs.MythicMob;
 import io.lumine.mythic.bukkit.BukkitAdapter;
 import io.lumine.mythic.bukkit.MythicBukkit;
@@ -135,7 +137,7 @@ public class MythicMobHook {
         try {
             return MythicBukkit.inst().getAPIHelper().spawnMythicMob(mobId.trim(), location, Math.max(1, level));
         } catch (Throwable t) {
-            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse("&8[&6CustomLootX&8] &5[MythicMobs·生怪]&c 生成 MythicMob 失敗 (&e" + mobId + "&c): " + t.getMessage()));
+            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t(Lang.t("text.mythic-mob-hook.extra.misc1.m1"), "mob-id", mobId, "message", t.getMessage())));
         }
         return null;
     }

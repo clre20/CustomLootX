@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.*;
 import clre20.customLootX.util.TextUtil;
@@ -190,7 +192,7 @@ public class DraftManager {
                     originalName == null ? null : originalName.toLowerCase(), now, expireTime));
             return new DraftSession(draftId, type, originalName, now, expireTime, templateData);
         } catch (IOException e) {
-            plugin.logError("&c[草稿·儲存]&c 儲存草稿檔案失敗: " + e.getMessage());
+            plugin.logError(Lang.t("text.draft-manager.save-draft.m1", "message", e.getMessage()));
             return null;
         }
     }

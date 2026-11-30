@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.SpawnerTemplate;
 import clre20.customLootX.util.TextUtil;
@@ -28,44 +30,44 @@ public class SpawnerVictorySoundGui extends CustomGuiHolder {
 
     public static final List<CuratedSound> CURATED_SOUNDS = List.of(
             // 試煉大廳與獎勵類
-            new CuratedSound("UI_TOAST_CHALLENGE_COMPLETE", "挑戰完成 (預設)", Material.BELL, "試煉經典", "試煉大廳經典挑戰完成之輝煌號角慶祝音"),
-            new CuratedSound("ENTITY_PLAYER_LEVELUP", "玩家升級", Material.EXPERIENCE_BOTTLE, "經典音效", "原版玩家升級經典叮咚聲，清脆明亮"),
-            new CuratedSound("BLOCK_TRIAL_SPAWNER_OPEN_SHUTTER", "百葉窗開啟", Material.IRON_TRAPDOOR, "試煉大廳", "試煉生怪磚百葉窗打開時的厚重金屬機械音"),
-            new CuratedSound("BLOCK_TRIAL_SPAWNER_DETECT_PLAYER", "生怪磚感應", Material.FIRE_CHARGE, "試煉大廳", "試煉生怪磚偵測到挑戰者時的低沉共鳴音"),
-            new CuratedSound("BLOCK_VAULT_OPEN_SHUTTER", "寶庫開鎖", Material.CHEST, "試煉寶庫", "試煉寶庫旋轉開啟時的鎖栓機械展開聲"),
-            new CuratedSound("BLOCK_VAULT_EJECT_ITEM", "彈射戰利品", Material.DISPENSER, "試煉寶庫", "寶庫向上噴發獎勵時的推射音效"),
-            new CuratedSound("UI_TOAST_IN", "成就彈窗", Material.GOLD_INGOT, "提示音", "右上方成就與挑戰彈出時的俐落提示音"),
+            new CuratedSound("UI_TOAST_CHALLENGE_COMPLETE", Lang.t("text.spawner-victory-sound-gui.curated-sound.m1"), Material.BELL, Lang.t("text.spawner-victory-sound-gui.curated-sound.m2"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m3")),
+            new CuratedSound("ENTITY_PLAYER_LEVELUP", Lang.t("text.spawner-victory-sound-gui.curated-sound.m4"), Material.EXPERIENCE_BOTTLE, Lang.t("text.spawner-victory-sound-gui.curated-sound.m5"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m6")),
+            new CuratedSound("BLOCK_TRIAL_SPAWNER_OPEN_SHUTTER", Lang.t("text.spawner-victory-sound-gui.curated-sound.m7"), Material.IRON_TRAPDOOR, Lang.t("text.spawner-victory-sound-gui.curated-sound.m8"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m9")),
+            new CuratedSound("BLOCK_TRIAL_SPAWNER_DETECT_PLAYER", Lang.t("text.spawner-victory-sound-gui.curated-sound.m10"), Material.FIRE_CHARGE, Lang.t("text.spawner-victory-sound-gui.curated-sound.m11"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m12")),
+            new CuratedSound("BLOCK_VAULT_OPEN_SHUTTER", Lang.t("text.spawner-victory-sound-gui.curated-sound.m13"), Material.CHEST, Lang.t("text.spawner-victory-sound-gui.curated-sound.m14"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m15")),
+            new CuratedSound("BLOCK_VAULT_EJECT_ITEM", Lang.t("text.spawner-victory-sound-gui.curated-sound.m16"), Material.DISPENSER, Lang.t("text.spawner-victory-sound-gui.curated-sound.m17"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m18")),
+            new CuratedSound("UI_TOAST_IN", Lang.t("text.spawner-victory-sound-gui.curated-sound.m19"), Material.GOLD_INGOT, Lang.t("text.spawner-victory-sound-gui.curated-sound.m20"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m21")),
 
             // 號角與慶祝類
-            new CuratedSound("ITEM_GOAT_HORN_SOUND_0", "山羊號角 - 沉思", Material.GOAT_HORN, "山羊號角", "莊嚴渾厚、迴盪遠方的原野山羊號角聲"),
-            new CuratedSound("ITEM_GOAT_HORN_SOUND_1", "山羊號角 - 歌唱", Material.GOAT_HORN, "山羊號角", "悠揚歡樂的高亢歌唱號角旋律"),
-            new CuratedSound("ITEM_GOAT_HORN_SOUND_2", "山羊號角 - 尋覓", Material.GOAT_HORN, "山羊號角", "極具穿透力與探索氣息的號角長鳴"),
-            new CuratedSound("ITEM_GOAT_HORN_SOUND_7", "山羊號角 - 夢想", Material.GOAT_HORN, "山羊號角", "激勵人心、象徵勝利與希望的戰歌號角"),
-            new CuratedSound("ENTITY_FIREWORK_ROCKET_BLAST", "煙火爆鳴", Material.FIREWORK_ROCKET, "慶典煙火", "煙火升空後絢爛綻放的劇烈爆炸轟鳴"),
-            new CuratedSound("ENTITY_FIREWORK_ROCKET_TWINKLE", "璀璨微光", Material.GLOWSTONE_DUST, "慶典煙火", "煙火散落時漫天金色微光閃爍啪啪聲"),
-            new CuratedSound("EVENT_RAID_HORN", "襲擊角笛", Material.CROSSBOW, "襲擊戰鬥", "災厄陣營深邃沉重的襲擊遠古號角"),
+            new CuratedSound("ITEM_GOAT_HORN_SOUND_0", Lang.t("text.spawner-victory-sound-gui.curated-sound.m22"), Material.GOAT_HORN, Lang.t("text.spawner-victory-sound-gui.curated-sound.m23"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m24")),
+            new CuratedSound("ITEM_GOAT_HORN_SOUND_1", Lang.t("text.spawner-victory-sound-gui.curated-sound.m25"), Material.GOAT_HORN, Lang.t("text.spawner-victory-sound-gui.curated-sound.m26"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m27")),
+            new CuratedSound("ITEM_GOAT_HORN_SOUND_2", Lang.t("text.spawner-victory-sound-gui.curated-sound.m28"), Material.GOAT_HORN, Lang.t("text.spawner-victory-sound-gui.curated-sound.m29"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m30")),
+            new CuratedSound("ITEM_GOAT_HORN_SOUND_7", Lang.t("text.spawner-victory-sound-gui.curated-sound.m31"), Material.GOAT_HORN, Lang.t("text.spawner-victory-sound-gui.curated-sound.m32"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m33")),
+            new CuratedSound("ENTITY_FIREWORK_ROCKET_BLAST", Lang.t("text.spawner-victory-sound-gui.curated-sound.m34"), Material.FIREWORK_ROCKET, Lang.t("text.spawner-victory-sound-gui.curated-sound.m35"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m36")),
+            new CuratedSound("ENTITY_FIREWORK_ROCKET_TWINKLE", Lang.t("text.spawner-victory-sound-gui.curated-sound.m37"), Material.GLOWSTONE_DUST, Lang.t("text.spawner-victory-sound-gui.curated-sound.m38"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m39")),
+            new CuratedSound("EVENT_RAID_HORN", Lang.t("text.spawner-victory-sound-gui.curated-sound.m40"), Material.CROSSBOW, Lang.t("text.spawner-victory-sound-gui.curated-sound.m41"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m42")),
 
             // 魔法與史詩首領類
-            new CuratedSound("ENTITY_ENDER_DRAGON_GROWL", "巨龍咆哮", Material.DRAGON_HEAD, "史詩首領", "天際霸主終界巨龍的震撼狂暴咆哮"),
-            new CuratedSound("ENTITY_WITHER_SPAWN", "凋零降臨", Material.NETHER_STAR, "史詩首領", "下界首領凋零降臨時極具壓迫感的轟鳴震音"),
-            new CuratedSound("BLOCK_BEACON_ACTIVATE", "信標激活", Material.BEACON, "魔法奇蹟", "烽火台光柱直衝雲霄時的強烈神聖脈衝音"),
-            new CuratedSound("BLOCK_BEACON_POWER_SELECT", "神力賜福", Material.DIAMOND, "魔法奇蹟", "信標賦予玩家神聖增益時的清亮共鳴音"),
-            new CuratedSound("BLOCK_ENCHANTMENT_TABLE_USE", "奧術附魔", Material.ENCHANTING_TABLE, "魔法奇蹟", "附魔台古老符文翻動時的神秘魔力微光聲"),
-            new CuratedSound("BLOCK_END_PORTAL_SPAWN", "終界傳送", Material.ENDER_EYE, "史詩冒險", "終界傳送門激活動盪時的深邃空靈音效"),
-            new CuratedSound("BLOCK_RESPAWN_ANCHOR_SET_SPAWN", "錨定重生", Material.RESPAWN_ANCHOR, "下界冒險", "下界重生錨充滿能量並錨定靈魂的共鳴音"),
-            new CuratedSound("ITEM_TOTEM_USE", "圖騰庇佑", Material.TOTEM_OF_UNDYING, "神聖奇蹟", "不死圖騰發動奇蹟抵禦致命傷害的神聖音"),
+            new CuratedSound("ENTITY_ENDER_DRAGON_GROWL", Lang.t("text.spawner-victory-sound-gui.curated-sound.m43"), Material.DRAGON_HEAD, Lang.t("text.spawner-victory-sound-gui.curated-sound.m44"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m45")),
+            new CuratedSound("ENTITY_WITHER_SPAWN", Lang.t("text.spawner-victory-sound-gui.curated-sound.m46"), Material.NETHER_STAR, Lang.t("text.spawner-victory-sound-gui.curated-sound.m47"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m48")),
+            new CuratedSound("BLOCK_BEACON_ACTIVATE", Lang.t("text.spawner-victory-sound-gui.curated-sound.m49"), Material.BEACON, Lang.t("text.spawner-victory-sound-gui.curated-sound.m50"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m51")),
+            new CuratedSound("BLOCK_BEACON_POWER_SELECT", Lang.t("text.spawner-victory-sound-gui.curated-sound.m52"), Material.DIAMOND, Lang.t("text.spawner-victory-sound-gui.curated-sound.m53"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m54")),
+            new CuratedSound("BLOCK_ENCHANTMENT_TABLE_USE", Lang.t("text.spawner-victory-sound-gui.curated-sound.m55"), Material.ENCHANTING_TABLE, Lang.t("text.spawner-victory-sound-gui.curated-sound.m56"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m57")),
+            new CuratedSound("BLOCK_END_PORTAL_SPAWN", Lang.t("text.spawner-victory-sound-gui.curated-sound.m58"), Material.ENDER_EYE, Lang.t("text.spawner-victory-sound-gui.curated-sound.m59"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m60")),
+            new CuratedSound("BLOCK_RESPAWN_ANCHOR_SET_SPAWN", Lang.t("text.spawner-victory-sound-gui.curated-sound.m61"), Material.RESPAWN_ANCHOR, Lang.t("text.spawner-victory-sound-gui.curated-sound.m62"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m63")),
+            new CuratedSound("ITEM_TOTEM_USE", Lang.t("text.spawner-victory-sound-gui.curated-sound.m64"), Material.TOTEM_OF_UNDYING, Lang.t("text.spawner-victory-sound-gui.curated-sound.m65"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m66")),
 
             // 清脆樂器與音階類
-            new CuratedSound("BLOCK_NOTE_BLOCK_CHIME", "音階盒 - 管鐘", Material.NOTE_BLOCK, "樂器音階", "清澈悠揚的金屬管鐘打擊音"),
-            new CuratedSound("BLOCK_NOTE_BLOCK_BELL", "音階盒 - 鈴鐺", Material.NOTE_BLOCK, "樂器音階", "明亮清脆的小鈴鐺敲擊聲"),
-            new CuratedSound("BLOCK_NOTE_BLOCK_FLUTE", "音階盒 - 長笛", Material.NOTE_BLOCK, "樂器音階", "柔美悠遠的木管長笛音調"),
-            new CuratedSound("BLOCK_NOTE_BLOCK_PLING", "音階盒 - 叮音", Material.NOTE_BLOCK, "樂器音階", "經典清脆的電子叮音提示聲"),
-            new CuratedSound("BLOCK_AMETHYST_BLOCK_CHIME", "紫水晶群共振", Material.AMETHYST_SHARD, "自然清澈", "紫水晶簇受到觸碰時發出的清冽清脆水晶共鳴音")
+            new CuratedSound("BLOCK_NOTE_BLOCK_CHIME", Lang.t("text.spawner-victory-sound-gui.curated-sound.m67"), Material.NOTE_BLOCK, Lang.t("text.spawner-victory-sound-gui.curated-sound.m68"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m69")),
+            new CuratedSound("BLOCK_NOTE_BLOCK_BELL", Lang.t("text.spawner-victory-sound-gui.curated-sound.m70"), Material.NOTE_BLOCK, Lang.t("text.spawner-victory-sound-gui.curated-sound.m71"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m72")),
+            new CuratedSound("BLOCK_NOTE_BLOCK_FLUTE", Lang.t("text.spawner-victory-sound-gui.curated-sound.m73"), Material.NOTE_BLOCK, Lang.t("text.spawner-victory-sound-gui.curated-sound.m74"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m75")),
+            new CuratedSound("BLOCK_NOTE_BLOCK_PLING", Lang.t("text.spawner-victory-sound-gui.curated-sound.m76"), Material.NOTE_BLOCK, Lang.t("text.spawner-victory-sound-gui.curated-sound.m77"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m78")),
+            new CuratedSound("BLOCK_AMETHYST_BLOCK_CHIME", Lang.t("text.spawner-victory-sound-gui.curated-sound.m79"), Material.AMETHYST_SHARD, Lang.t("text.spawner-victory-sound-gui.curated-sound.m80"), Lang.t("text.spawner-victory-sound-gui.curated-sound.m81"))
     );
 
     public SpawnerVictorySoundGui(SpawnerWizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 54, TextUtil.parse("&8試煉完成提示音效設定"));
+        this.inventory = Bukkit.createInventory(this, 54, TextUtil.parse(Lang.t("text.spawner-victory-sound-gui.spawner-victory-sound-gui.m1")));
         render();
     }
 
@@ -79,7 +81,7 @@ public class SpawnerVictorySoundGui extends CustomGuiHolder {
         SpawnerTemplate template = context.getTemplate();
 
         // 頂部控制面板背景
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null, false);
         for (int i = 0; i < 9; i++) {
             inventory.setItem(i, filler);
@@ -87,71 +89,71 @@ public class SpawnerVictorySoundGui extends CustomGuiHolder {
 
         // Slot 0: 開關切換按鈕
         boolean soundOn = template.isVictorySoundEnabled();
-        String toggleTitle = soundOn ? "&a✔ 提示音效: 已開啟" : "&c✖ 提示音效: 已關閉";
+        String toggleTitle = soundOn ? Lang.t("text.spawner-victory-sound-gui.render.m1") : Lang.t("text.spawner-victory-sound-gui.render.m2");
         List<String> toggleLore = List.of(
-                "&7控制該生怪磚是否在挑戰勝利時播放音效",
-                "&7目前狀態: " + (soundOn ? "&a開啟" : "&c關閉"),
-                "&7",
-                "&e[點擊] &f切換 開啟 / 關閉"
+                Lang.t("text.spawner-victory-sound-gui.render.m3"),
+                Lang.t("text.spawner-victory-sound-gui.render.m4", "sound-on", (soundOn ? Lang.t("text.spawner-victory-sound-gui.extra.render.m1") : Lang.t("text.spawner-victory-sound-gui.extra.render.m2"))),
+                Lang.t("text.spawner-victory-sound-gui.render.m5"),
+                Lang.t("text.spawner-victory-sound-gui.render.m6")
         );
         inventory.setItem(0, createButton(soundOn ? Material.LIME_DYE : Material.RED_DYE, toggleTitle, toggleLore, false));
 
         // Slot 2: 當前設定音效與即時試聽
         String currentSound = template.getVictorySound();
-        String currentTitle = "&6【當前設定音效】: &e" + currentSound;
+        String currentTitle = Lang.t("text.spawner-victory-sound-gui.render.m7", "current-sound", currentSound);
         List<String> currentLore = List.of(
-                "&7挑戰成功獲勝時播放之提示音效",
-                "&7",
-                "&7啟用狀態: " + (soundOn ? "&a✔ 已開啟" : "&c✖ 已關閉"),
-                "&7目前音量: &a" + String.format("%.1f", template.getVictorySoundVolume()),
-                "&7目前音調: &a" + String.format("%.1f", template.getVictorySoundPitch()),
-                "&7",
-                "&a[點擊試聽] &f在此處播放一次當前音效"
+                Lang.t("text.spawner-victory-sound-gui.render.m8"),
+                Lang.t("text.spawner-victory-sound-gui.render.m9"),
+                Lang.t("text.spawner-victory-sound-gui.render.m10", "sound-on", (soundOn ? Lang.t("text.spawner-victory-sound-gui.extra.render.m3") : Lang.t("text.spawner-victory-sound-gui.extra.render.m4"))),
+                Lang.t("text.spawner-victory-sound-gui.render.m11", "victory-sound-volume", String.format("%.1f", template.getVictorySoundVolume())),
+                Lang.t("text.spawner-victory-sound-gui.render.m12", "victory-sound-pitch", String.format("%.1f", template.getVictorySoundPitch())),
+                Lang.t("text.spawner-victory-sound-gui.render.m13"),
+                Lang.t("text.spawner-victory-sound-gui.render.m14")
         );
         inventory.setItem(2, createButton(Material.JUKEBOX, currentTitle, currentLore, true));
 
         // Slot 4: 聊天欄手動輸入按鈕
-        String inputTitle = "&b✍ 聊天室直接輸入音效代號";
+        String inputTitle = Lang.t("text.spawner-victory-sound-gui.render.m15");
         List<String> inputLore = List.of(
-                "&7支援手動輸入任意 Minecraft 原版音效名稱",
-                "&7亦支援自訂資源包之音效代號 (如 custom.victory)",
-                "&7",
-                "&e[點擊] &f開始在聊天欄輸入",
-                "&7(輸入 cancel 可隨時取消並返回此處)"
+                Lang.t("text.spawner-victory-sound-gui.render.m16"),
+                Lang.t("text.spawner-victory-sound-gui.render.m17"),
+                Lang.t("text.spawner-victory-sound-gui.render.m18"),
+                Lang.t("text.spawner-victory-sound-gui.render.m19"),
+                Lang.t("text.spawner-victory-sound-gui.render.m20")
         );
         inventory.setItem(4, createButton(Material.WRITABLE_BOOK, inputTitle, inputLore, false));
 
         // Slot 6: 音量單擊循環調整
-        String volTitle = "&d♫ 調整音量: &a" + String.format("%.1f", template.getVictorySoundVolume());
+        String volTitle = Lang.t("text.spawner-victory-sound-gui.render.m21", "victory-sound-volume", String.format("%.1f", template.getVictorySoundVolume()));
         List<String> volLore = List.of(
-                "&7調整提示音效播放時的音量大小",
-                "&7目前數值: &a" + String.format("%.1f", template.getVictorySoundVolume()) + " &8(範圍: 0.2 ~ 2.0)",
-                "&7",
-                "&e[點擊] &f循環增加音量 (+0.2)",
-                "&7達到 2.0 後將自動回到 0.2",
-                "&7每次點擊皆會即時試聽！"
+                Lang.t("text.spawner-victory-sound-gui.render.m22"),
+                Lang.t("text.spawner-victory-sound-gui.render.m23", "victory-sound-volume", String.format("%.1f", template.getVictorySoundVolume())),
+                Lang.t("text.spawner-victory-sound-gui.render.m24"),
+                Lang.t("text.spawner-victory-sound-gui.render.m25"),
+                Lang.t("text.spawner-victory-sound-gui.render.m26"),
+                Lang.t("text.spawner-victory-sound-gui.render.m27")
         );
         inventory.setItem(6, createButton(Material.BELL, volTitle, volLore, false));
 
         // Slot 7: 音調單擊循環調整
-        String pitchTitle = "&e♩ 調整音調: &a" + String.format("%.1f", template.getVictorySoundPitch());
+        String pitchTitle = Lang.t("text.spawner-victory-sound-gui.render.m28", "victory-sound-pitch", String.format("%.1f", template.getVictorySoundPitch()));
         List<String> pitchLore = List.of(
-                "&7調整提示音效播放時的音調高低",
-                "&7目前數值: &a" + String.format("%.1f", template.getVictorySoundPitch()) + " &8(範圍: 0.6 ~ 2.0)",
-                "&7",
-                "&e[點擊] &f循環增加音調 (+0.2)",
-                "&7達到 2.0 後將自動回到 0.6",
-                "&7每次點擊皆會即時試聽！"
+                Lang.t("text.spawner-victory-sound-gui.render.m29"),
+                Lang.t("text.spawner-victory-sound-gui.render.m30", "victory-sound-pitch", String.format("%.1f", template.getVictorySoundPitch())),
+                Lang.t("text.spawner-victory-sound-gui.render.m31"),
+                Lang.t("text.spawner-victory-sound-gui.render.m32"),
+                Lang.t("text.spawner-victory-sound-gui.render.m33"),
+                Lang.t("text.spawner-victory-sound-gui.render.m34")
         );
         inventory.setItem(7, createButton(Material.NOTE_BLOCK, pitchTitle, pitchLore, false));
 
         // Slot 8: 還原預設
-        String resetTitle = "&7↺ 還原預設音量/音調";
+        String resetTitle = Lang.t("text.spawner-victory-sound-gui.render.m35");
         List<String> resetLore = List.of(
-                "&7將音量與音調重設為原廠建議值",
-                "&7預設音量: &a1.0 &7| 預設音調: &a1.2",
-                "&7",
-                "&e[點擊] &f立即重設為預設值"
+                Lang.t("text.spawner-victory-sound-gui.render.m36"),
+                Lang.t("text.spawner-victory-sound-gui.render.m37"),
+                Lang.t("text.spawner-victory-sound-gui.render.m38"),
+                Lang.t("text.spawner-victory-sound-gui.render.m39")
         );
         inventory.setItem(8, createButton(Material.HOPPER, resetTitle, resetLore, false));
 
@@ -166,17 +168,17 @@ public class SpawnerVictorySoundGui extends CustomGuiHolder {
             int slot = 18 + i;
             boolean isSelected = sound.soundName().equalsIgnoreCase(currentSound);
 
-            String title = (isSelected ? "&a✔ &e" : "&f") + sound.displayName();
+            String title = (isSelected ? Lang.t("text.spawner-victory-sound-gui.render.m40") : Lang.t("text.spawner-victory-sound-gui.render.m41")) + sound.displayName();
             List<String> lore = new ArrayList<>();
-            lore.add("&8------------------------");
+            lore.add(Lang.t("text.spawner-victory-sound-gui.render.m42"));
             if (isSelected) {
-                lore.add("&a【目前正在使用此音效】");
+                lore.add(Lang.t("text.spawner-victory-sound-gui.render.m43"));
             }
-            lore.add("&7內部代號: &f" + sound.soundName());
-            lore.add("&7音效分類: &b" + sound.category());
-            lore.add("&7風格說明: &7" + sound.desc());
-            lore.add("&8------------------------");
-            lore.add(isSelected ? "&e[點擊] &f再次試聽此音效" : "&e[點擊] &f選擇此音效並即時試聽");
+            lore.add(Lang.t("text.spawner-victory-sound-gui.render.m44", "sound-name", sound.soundName()));
+            lore.add(Lang.t("text.spawner-victory-sound-gui.render.m45", "category", sound.category()));
+            lore.add(Lang.t("text.spawner-victory-sound-gui.render.m46", "desc", sound.desc()));
+            lore.add(Lang.t("text.spawner-victory-sound-gui.render.m47"));
+            lore.add(isSelected ? Lang.t("text.spawner-victory-sound-gui.render.m48") : Lang.t("text.spawner-victory-sound-gui.render.m49"));
 
             inventory.setItem(slot, createButton(sound.icon(), title, lore, isSelected));
         }
@@ -187,10 +189,10 @@ public class SpawnerVictorySoundGui extends CustomGuiHolder {
         }
 
         // Slot 45: 返回步驟三
-        inventory.setItem(45, createButton(Material.ARROW, "&e⬅ 返回 &f[步驟 3/6] 波次與數量設定", List.of("&7返回波次設定介面"), false));
+        inventory.setItem(45, createButton(Material.ARROW, Lang.t("text.spawner-victory-sound-gui.render.m50"), List.of(Lang.t("text.spawner-victory-sound-gui.render.m51")), false));
 
         // Slot 53: 完成設定並返回
-        inventory.setItem(53, createButton(Material.LIME_CONCRETE, "&a✔ 儲存並返回 &f[步驟 3/6]", List.of("&7確認當前音效設定並返回步驟三"), false));
+        inventory.setItem(53, createButton(Material.LIME_CONCRETE, Lang.t("text.spawner-victory-sound-gui.render.m52"), List.of(Lang.t("text.spawner-victory-sound-gui.render.m53")), false));
     }
 
     private ItemStack createButton(Material mat, String name, List<String> loreLines, boolean glint) {
@@ -246,7 +248,7 @@ public class SpawnerVictorySoundGui extends CustomGuiHolder {
             context.setTransitioning(true);
             context.getPlugin().getChatInputManager().requestInput(
                     player,
-                    "&e請在聊天室輸入自訂音效名稱 (例如 UI_TOAST_CHALLENGE_COMPLETE, ENTITY_PLAYER_LEVELUP)，輸入 &ccancel &e取消：",
+                    Lang.t("text.spawner-victory-sound-gui.handle-click.m1"),
                     input -> {
                         if (input == null || input.trim().isEmpty() || input.equalsIgnoreCase("cancel")) {
                             open();
@@ -258,11 +260,11 @@ public class SpawnerVictorySoundGui extends CustomGuiHolder {
                             Sound testSound = Sound.valueOf(soundName.toUpperCase());
                             template.setVictorySound(testSound.name());
                             playPreview(player, testSound.name());
-                            player.sendMessage(TextUtil.parse("&a[CustomLootX] 已將試煉完成提示音效設定為: &e" + testSound.name()));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-victory-sound-gui.handle-click.m2", "name", testSound.name())));
                         } catch (IllegalArgumentException e) {
                             template.setVictorySound(soundName);
                             playPreview(player, soundName);
-                            player.sendMessage(TextUtil.parse("&a[CustomLootX] 已將試煉完成提示音效設定為: &e" + soundName + " &7(自訂名稱)"));
+                            player.sendMessage(TextUtil.parse(Lang.t("text.spawner-victory-sound-gui.handle-click.m3", "sound-name", soundName)));
                         }
                         open();
                         context.setTransitioning(false);

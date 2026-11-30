@@ -1,5 +1,7 @@
 package clre20.customLootX.listener;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.LootTemplate;
 import clre20.customLootX.util.TextUtil;
@@ -116,8 +118,8 @@ public class BlockEventListener implements Listener {
 
                 String rolledDesc = clre20.customLootX.util.TextUtil.getItemDescription(rolled);
                 String typeDesc = template.getType() == Material.SUSPICIOUS_SAND
-                        ? plugin.getConfigManager().getText("items.configured.type-sand", "可疑沙")
-                        : plugin.getConfigManager().getText("items.configured.type-gravel", "可疑礫石");
+                        ? plugin.getConfigManager().getText("items.configured.type-sand", null)
+                        : plugin.getConfigManager().getText("items.configured.type-gravel", null);
 
                 plugin.getConfigManager().log("block-place",
                         "%player%", player.getName(),
@@ -167,7 +169,7 @@ public class BlockEventListener implements Listener {
                         "%x%", loc.getBlockX(),
                         "%y%", loc.getBlockY(),
                         "%z%", loc.getBlockZ(),
-                        "%name%", templateName != null ? templateName : "未知"
+                        "%name%", templateName != null ? templateName : Lang.t("text.block-event-listener.on-block-break.m1")
                 );
             }
         }
@@ -299,7 +301,7 @@ public class BlockEventListener implements Listener {
                             "%items%", itemDesc,
                             "%item_name%", itemName,
                             "%item_names%", itemName,
-                            "%name%", templateName != null ? templateName : "未知",
+                            "%name%", templateName != null ? templateName : Lang.t("text.block-event-listener.on-block-drop-item.m1"),
                             "%chance%", clre20.customLootX.util.TextUtil.formatPercent(chance)
                     );
                 } else {
@@ -314,7 +316,7 @@ public class BlockEventListener implements Listener {
                             "%item_name%", itemName,
                             "%item_names%", itemName,
                             "%count%", String.valueOf(expectedItem.getAmount()),
-                            "%name%", templateName != null ? templateName : "未知",
+                            "%name%", templateName != null ? templateName : Lang.t("text.block-event-listener.on-block-drop-item.m2"),
                             "%chance%", clre20.customLootX.util.TextUtil.formatPercent(chance),
                             "%face%", face.name()
                     );

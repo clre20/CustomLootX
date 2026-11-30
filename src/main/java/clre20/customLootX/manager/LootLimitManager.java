@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.util.AsyncIO;
@@ -141,7 +143,7 @@ public class LootLimitManager {
             if (currentServerDaily >= loot.getLimitServerDaily()) {
                 if (verbose()) {
                 String itemName = (loot.getItem() != null) ? TextUtil.getItemName(loot.getItem()) : getItemKey(loot);
-                plugin.logConsole("&6[出貨上限·攔截]&7 物品 &f" + itemName + " &7已達全服每日上限 &c(" + currentServerDaily + "/" + loot.getLimitServerDaily() + ")&7，已自抽獎池移除！");
+                plugin.logConsole(Lang.t("text.loot-limit-manager.is-limit-reached.m1", "item-name", itemName, "current-server-daily", currentServerDaily, "limit-server-daily", loot.getLimitServerDaily()));
                 }
                 return true;
             }
@@ -153,7 +155,7 @@ public class LootLimitManager {
             if (currentServerMonthly >= loot.getLimitServerMonthly()) {
                 if (verbose()) {
                 String itemName = (loot.getItem() != null) ? TextUtil.getItemName(loot.getItem()) : getItemKey(loot);
-                plugin.logConsole("&6[出貨上限·攔截]&7 物品 &f" + itemName + " &7已達全服每月上限 &c(" + currentServerMonthly + "/" + loot.getLimitServerMonthly() + ")&7，已自抽獎池移除！");
+                plugin.logConsole(Lang.t("text.loot-limit-manager.is-limit-reached.m2", "item-name", itemName, "current-server-monthly", currentServerMonthly, "limit-server-monthly", loot.getLimitServerMonthly()));
                 }
                 return true;
             }
@@ -166,8 +168,7 @@ public class LootLimitManager {
                 if (verbose()) {
                 String pName = playerName(playerUuid);
                 String itemName = (loot.getItem() != null) ? TextUtil.getItemName(loot.getItem()) : getItemKey(loot);
-                plugin.logConsole("&6[出貨上限·攔截]&7 玩家 &f" + pName + " &7於 &e[" + templateType + ":" + templateName + "]&7 的物品 &f" + itemName +
-                        " &7已達個人每日上限 &c(" + currentPlayerDaily + "/" + loot.getLimitPlayerDaily() + ")&7，已自抽獎池移除！");
+                plugin.logConsole(Lang.t("text.loot-limit-manager.is-limit-reached.m3", "p-name", pName, "template-type", templateType, "template-name", templateName, "item-name", itemName, "current-player-daily", currentPlayerDaily, "limit-player-daily", loot.getLimitPlayerDaily()));
                 }
                 return true;
             }
@@ -180,8 +181,7 @@ public class LootLimitManager {
                 if (verbose()) {
                 String pName = playerName(playerUuid);
                 String itemName = (loot.getItem() != null) ? TextUtil.getItemName(loot.getItem()) : getItemKey(loot);
-                plugin.logConsole("&6[出貨上限·攔截]&7 玩家 &f" + pName + " &7於 &e[" + templateType + ":" + templateName + "]&7 的物品 &f" + itemName +
-                        " &7已達個人上限 &c(" + currentPlayerTotal + "/" + loot.getLimitPlayerTotal() + ")&7，已自抽獎池移除！");
+                plugin.logConsole(Lang.t("text.loot-limit-manager.is-limit-reached.m4", "p-name", pName, "template-type", templateType, "template-name", templateName, "item-name", itemName, "current-player-total", currentPlayerTotal, "limit-player-total", loot.getLimitPlayerTotal()));
                 }
                 return true;
             }
@@ -222,8 +222,7 @@ public class LootLimitManager {
             if (verbose()) {
             String pName = playerName(playerUuid);
             String itemName = (loot.getItem() != null) ? TextUtil.getItemName(loot.getItem()) : getItemKey(loot);
-            plugin.logConsole("&a[出貨上限·計數]&7 玩家 &f" + pName + " &7於 &e[" + templateType + ":" + templateName + "]&7 獲得物品 &f" + itemName +
-                    "&7，今日個人累計: &e" + newCount + "/" + loot.getLimitPlayerDaily());
+            plugin.logConsole(Lang.t("text.loot-limit-manager.record-drop.m1", "p-name", pName, "template-type", templateType, "template-name", templateName, "item-name", itemName, "new-count", newCount, "limit-player-daily", loot.getLimitPlayerDaily()));
             }
         }
 
@@ -236,8 +235,7 @@ public class LootLimitManager {
                     if (verbose()) {
                     String pName = playerName(playerUuid);
                     String itemName = (loot.getItem() != null) ? TextUtil.getItemName(loot.getItem()) : getItemKey(loot);
-                    plugin.logConsole("&a[出貨上限·計數]&7 玩家 &f" + pName + " &7於 &e[" + templateType + ":" + templateName + "]&7 獲得物品 &f" + itemName +
-                            "&7，個人總計累計: &e" + newTotal + "/" + loot.getLimitPlayerTotal());
+                    plugin.logConsole(Lang.t("text.loot-limit-manager.record-drop.m2", "p-name", pName, "template-type", templateType, "template-name", templateName, "item-name", itemName, "new-total", newTotal, "limit-player-total", loot.getLimitPlayerTotal()));
                     }
                 }
                 if (loot.getLimitPlayerDaily() > 0) {
@@ -255,16 +253,16 @@ public class LootLimitManager {
      */
     public void logBlocked(UUID playerUuid, String templateType, String templateName, LootItem loot) {
         if (loot == null || loot.getItem() == null) return;
-        String playerName = "未知玩家";
+        String playerName = Lang.t("text.loot-limit-manager.log-blocked.m1");
         if (playerUuid != null) {
             playerName = playerName(playerUuid);
         }
         String itemName = TextUtil.getItemName(loot.getItem());
         plugin.getConfigManager().log("limit-blocked",
                 "%player%", playerName,
-                "%name%", templateName != null ? templateName : "未知",
+                "%name%", templateName != null ? templateName : Lang.t("text.loot-limit-manager.log-blocked.m2"),
                 "%item%", itemName,
-                "%type%", templateType != null ? templateType : "方塊"
+                "%type%", templateType != null ? templateType : Lang.t("text.loot-limit-manager.log-blocked.m3")
         );
     }
 
@@ -272,10 +270,10 @@ public class LootLimitManager {
         if (loot == null || loot.getItem() == null) return;
         String itemName = TextUtil.getItemName(loot.getItem());
         plugin.getConfigManager().log("limit-blocked",
-                "%player%", (playerName != null ? playerName : "未知玩家"),
-                "%name%", templateName != null ? templateName : "未知",
+                "%player%", (playerName != null ? playerName : Lang.t("text.loot-limit-manager.log-blocked.m4")),
+                "%name%", templateName != null ? templateName : Lang.t("text.loot-limit-manager.log-blocked.m5"),
                 "%item%", itemName,
-                "%type%", templateType != null ? templateType : "方塊"
+                "%type%", templateType != null ? templateType : Lang.t("text.loot-limit-manager.log-blocked.m6")
         );
     }
 
@@ -436,7 +434,7 @@ public class LootLimitManager {
 
         this.dirty = true;
         save(false);
-        plugin.logConsole("&a[出貨上限]&7 已重設出貨上限紀錄 (模式: " + mode + (hasKeyword ? ", 關鍵字: " + itemKeyword : "") + ")。");
+        plugin.logConsole(Lang.t("text.loot-limit-manager.reset-all-limits.m1", "mode", mode, "item-keyword", (hasKeyword ? Lang.t("text.loot-limit-manager.extra.reset-all-limits.m1", "item-keyword", itemKeyword) : "")));
     }
 
     /**
@@ -657,7 +655,7 @@ public class LootLimitManager {
             AsyncIO.writeYamlAtomic(yaml, dataFile);
         } catch (IOException e) {
             dirty = true; // 下一輪重試
-            plugin.logError("&c[出貨上限·儲存]&c 儲存出貨上限紀錄檔案失敗: " + e.getMessage());
+            plugin.logError(Lang.t("text.loot-limit-manager.write-to-disk.m1", "message", e.getMessage()));
         }
     }
 

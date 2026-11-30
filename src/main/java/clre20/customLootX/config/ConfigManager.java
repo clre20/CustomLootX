@@ -19,7 +19,8 @@ public class ConfigManager {
     private org.bukkit.configuration.file.YamlConfiguration defaultConfig;
     private String prefix;
     private final Map<String, Sound> sounds = new HashMap<>();
-    private final Map<String, String> defaultFallbacks = new HashMap<>();
+    /** messages.yml（所有顯示文字），預設值為插件內建的 messages.yml。 */
+    private volatile org.bukkit.configuration.file.YamlConfiguration messages = new org.bukkit.configuration.file.YamlConfiguration();
     // 日誌格式快取 (logKey -> pattern；空字串代表已停用)，避免每次寫日誌都查詢 YAML 節點樹
     private final Map<String, String> logCache = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -32,79 +33,7 @@ public class ConfigManager {
 
     public ConfigManager(CustomLootX plugin) {
         this.plugin = plugin;
-        initFallbacks();
         load();
-    }
-
-    private void initFallbacks() {
-        defaultFallbacks.put("name-prompt", "&e請在聊天室輸入配置識別名稱 (英文字母、數字與底線；可寫成 &f資料夾/名稱&e)，輸入 &ccancel &e取消：");
-        defaultFallbacks.put("name-folder-hint", "&7輸入 &f資料夾/名稱 &7可放進資料夾 (例如 &fdungeon1/boss&7，最多 5 層)；輸入 &f/名稱 &7放回根目錄；只輸入名稱則維持目前位置: &f%folder%");
-        defaultFallbacks.put("folder-invalid", "&c資料夾名稱無效！每層只能使用英文字母、數字、底線與減號 (最多 32 字)，最多 5 層。");
-        defaultFallbacks.put("reload-started", "&e正在背景重新讀取所有配置檔，完成後會通知你…");
-        defaultFallbacks.put("reload-in-progress", "&c上一次重載尚未完成，請稍候再試！");
-        defaultFallbacks.put("name-invalid", "&c名稱無效！只能包含英文字母、數字與底線，且不能空白。");
-        defaultFallbacks.put("name-already-used", "&c該名稱已被其他配置使用，請使用不同的名稱！");
-        defaultFallbacks.put("name-not-set", "&c必須先設定有效的配置名稱！");
-        defaultFallbacks.put("input-prompt", "&e請在聊天室輸入此物品的機率 (0.01 ~ 100.00)，輸入 &ccancel &e取消：");
-        defaultFallbacks.put("input-invalid", "&c輸入數值無效，請輸入介於 0.01 到 100.00 的有效數字（最多兩位小數）！");
-        defaultFallbacks.put("input-success", "&a已將物品機率調整為: &e%chance%&a！");
-        defaultFallbacks.put("input-cancelled", "&e已取消輸入操作。");
-        defaultFallbacks.put("chance-invalid", "&c機率數值無效！請輸入介於 0.01 到 100.00 的有效數字。");
-        defaultFallbacks.put("chance-not-100", "&c怪物池機率總和必須恰好為 100.00%（目前總和: &e%total%&c，差額: &e%diff%&c）！");
-        defaultFallbacks.put("time-prompt", "&e請在聊天室輸入自動重置時間（單位：分鐘，請輸入大於等於 1 的整數），輸入 &ccancel &e取消：");
-        defaultFallbacks.put("time-min-invalid", "&c時間必須至少為 1 分鐘！");
-        defaultFallbacks.put("time-invalid", "&c請輸入有效的整數數字！");
-        defaultFallbacks.put("roll-prompt", "&e請在聊天室輸入每次彈出數量 (1 ~ 64)，輸入 &ccancel &e取消：");
-        defaultFallbacks.put("roll-invalid", "&c彈出數量無效！請輸入介於 1 到 64 的整數。");
-        defaultFallbacks.put("key-name-prompt", "&e請在聊天室輸入鑰匙自訂名稱 (支援彩色代碼 &)，輸入 &ccancel &e取消：");
-        defaultFallbacks.put("key-lore-prompt", "&e請在聊天室輸入鑰匙自訂說明 (支援彩色代碼 &)，輸入 &ccancel &e取消：");
-        defaultFallbacks.put("vault-key-empty", "&c請先在中間放入一把有效的鑰匙物品！");
-        defaultFallbacks.put("key-craft-success", "&a已成功製作專屬防偽鑰匙！已將 1 把鑰匙發送至您的背包。");
-        defaultFallbacks.put("key-copy-success", "&a已成功套用手持物品的外觀材質與模型！");
-        defaultFallbacks.put("key-copy-empty", "&c請先用滑鼠手持物品後再點擊此格以複製外觀！");
-        defaultFallbacks.put("cmd-key-usage", "&c用法: /%label% key [資料夾] <寶庫名稱> [玩家] [數量]");
-        defaultFallbacks.put("cmd-key-give", "&a已給予玩家 &e%player% &f%amount% 把 &e[%name%] &a專屬防偽鑰匙！");
-        defaultFallbacks.put("cmd-key-receive", "&a你收到了 &f%amount% 把 &e[%name%] &a專屬防偽鑰匙！");
-        defaultFallbacks.put("template-created", "&a已創建自訂%type%方塊！");
-        defaultFallbacks.put("vault-template-created", "&a已創建全新自訂試煉寶庫！");
-        defaultFallbacks.put("spawner-template-created", "&a已創建全新自訂試煉生怪磚！");
-        defaultFallbacks.put("vault-unlocked", "");
-        defaultFallbacks.put("empty-block-warning", "&c此方塊尚未完成設定！");
-        defaultFallbacks.put("cannot-edit-placed", "");
-        defaultFallbacks.put("create-usage", "&c用法: /%label% create <suspicious|vault|spawner>");
-        defaultFallbacks.put("give-usage", "&c用法: /%label% give <suspicious|vault|spawner> [資料夾] <名稱> [給誰] [數量]");
-        defaultFallbacks.put("give-console-target-required", "&c主控台執行時必須指定目標玩家！用法: /%label% give <suspicious|vault|spawner> [資料夾] <名稱> <給誰> [數量]");
-        defaultFallbacks.put("edit-usage", "&c用法: /%label% edit <suspicious|vault|spawner> [資料夾] <名稱>");
-        defaultFallbacks.put("delete-usage", "&c用法: /%label% delete <suspicious|vault|spawner> [資料夾] <名稱>");
-        defaultFallbacks.put("draft-saved", "&a已為您暫存當前編輯進度至手持方塊中（草稿保留 %days% 天）。");
-        defaultFallbacks.put("draft-saved-cmd", "&a已為您暫存當前編輯進度（草稿保留 %days% 天），下次輸入 &e/clx edit &a指令即可繼續編輯！");
-        defaultFallbacks.put("draft-loaded", "&a已為您還原上次未儲存的草稿編輯進度！");
-        defaultFallbacks.put("draft-loaded-cmd", "&a已為您載入 [%name%] 上次未儲存的暫存草稿！(若欲放棄草稿，可在最後確認介面點擊「放棄變更」)");
-        defaultFallbacks.put("draft-expired-reverted", "&e此方塊的草稿已過期，已自動載入正式版本！");
-        defaultFallbacks.put("save-cancelled", "&e已放棄變更並清理草稿暫存檔案。");
-        defaultFallbacks.put("cannot-place-draft", "&c此方塊包含尚未儲存的草稿！請手持對空氣點擊右鍵完成儲存後再放置。");
-        defaultFallbacks.put("save-success", "&a已成功儲存自訂可疑方塊配置: &e%name%&a！");
-        defaultFallbacks.put("save-failed", "&c儲存失敗，請檢查後台日誌！");
-        defaultFallbacks.put("sum-not-100", "&c儲存失敗！所有掉落物機率總和必須恰好為 100.00%（目前總和: &e%total%&c，差額: &e%diff%&c）！");
-        defaultFallbacks.put("template-save-failed", "&c儲存配置檔案失敗，請檢查主控台日誌！");
-        defaultFallbacks.put("spawner-save-success", "&a已成功儲存試煉生怪磚配置: &e%name%&a！");
-        defaultFallbacks.put("spawner-mode-switched", "&8[&6CustomLootX&8] &a已切換生怪磚生成模式為: &e%mode%&a！");
-        defaultFallbacks.put("spawner-in-cooldown", "&c此試煉生怪磚冷卻中！剩餘 &e%time% &c後可再次挑戰。");
-        defaultFallbacks.put("spawner-already-completed", "&c你已經完成過此試煉挑戰，無法再次領取獲勝獎勵！");
-        defaultFallbacks.put("spawner-ready-hint", "&a此試煉生怪磚已就緒！進入感應範圍即可啟動挑戰 (怪物: &e%mob%&a)！");
-        defaultFallbacks.put("spawner-victory", "&a✔ 恭喜完成試煉挑戰！獲勝獎勵已噴發！");
-        defaultFallbacks.put("vault-key-mismatch", "&c解鎖失敗！此寶庫需要鑰匙: &e%key% &c才能開啟！");
-        defaultFallbacks.put("vault-cooldown", "&c此寶庫冷卻中！剩餘 &e%time% &c後可再次開啟。");
-        defaultFallbacks.put("vault-already-rewarded", "&c你已經開啟過此寶庫，無法再次領取戰利品！");
-        defaultFallbacks.put("no-permission", "&c你沒有權限執行此指令！");
-        defaultFallbacks.put("only-player", "&c此指令只能由玩家執行！");
-        defaultFallbacks.put("player-not-found", "&c找不到目標玩家: %player%");
-        defaultFallbacks.put("reload-success", "&aCustomLootX 設定與所有資料重載完成！");
-        defaultFallbacks.put("give-success", "&a已給予玩家 &e%player% &f%amount% 個 &e[%name%] &a自訂方塊！");
-        defaultFallbacks.put("give-self-tip", "&7(手持對空氣右鍵可重新編輯此配置，對地面右鍵可直接放置)");
-        defaultFallbacks.put("template-not-found", "&c找不到名為 &e%name% &c的配置！");
-        defaultFallbacks.put("template-deleted", "&a已成功刪除配置 &e%name%&a！");
-        defaultFallbacks.put("receive-success", "&a你收到了 &f%amount% 個 &e[%name%] &a自訂方塊！");
     }
 
     public void load() {
@@ -121,9 +50,10 @@ public class ConfigManager {
             }
         } catch (Exception ignored) {
         }
+        loadMessages();
         fillMissingKeys();
 
-        this.prefix = config.getString("prefix", "&8[&6CustomLootX&8] &r");
+        this.prefix = messages.getString("prefix", "");
 
         // 效能設定 (快取為欄位，供熱路徑與背景執行緒無鎖讀取)
         this.asyncConsoleLog = config.getBoolean("performance.async-console-log", true);
@@ -168,31 +98,109 @@ public class ConfigManager {
     private static final Map<String, String> UPGRADED_DEFAULTS = new LinkedHashMap<>();
 
     static {
-        UPGRADED_DEFAULTS.put("messages.give-usage", "&c用法: /%label% give <suspicious|vault|spawner> <名稱> [給誰] [數量]");
-        UPGRADED_DEFAULTS.put("messages.give-console-target-required", "&c主控台執行時必須指定目標玩家！用法: /%label% give <suspicious|vault|spawner> <名稱> <給誰> [數量]");
-        UPGRADED_DEFAULTS.put("messages.edit-usage", "&c用法: /%label% edit <suspicious|vault|spawner> <名稱>");
-        UPGRADED_DEFAULTS.put("messages.delete-usage", "&c用法: /%label% delete <suspicious|vault|spawner> <名稱>");
-        UPGRADED_DEFAULTS.put("messages.reload-success", "&aCustomLootX 設定與所有資料重載完成！");
-        UPGRADED_DEFAULTS.put("messages.cmd-key-usage", "&c用法: /%label% key <寶庫名稱> [玩家] [數量]");
-        UPGRADED_DEFAULTS.put("messages.name-prompt", "&e請在聊天室輸入配置識別名稱 (英文字母、數字與底線)，輸入 &ccancel &e取消：");
-        UPGRADED_DEFAULTS.put("commands.help.create", "&e/%label% create <suspicious|vault> &7- 創建全新空白可疑方塊或試煉寶庫");
-        UPGRADED_DEFAULTS.put("commands.help.give", "&e/%label% give <suspicious|vault> <名稱> [給誰] [數量] &7- 取得或給予已設定好的方塊");
-        UPGRADED_DEFAULTS.put("commands.help.key", "&e/%label% key <寶庫名稱> [給誰] [數量] &7- 發放指定寶庫的專屬防偽鑰匙");
-        UPGRADED_DEFAULTS.put("commands.help.edit", "&e/%label% edit <suspicious|vault> <名稱> &7- 直接開啟指定配置的步驟引導介面");
-        UPGRADED_DEFAULTS.put("commands.help.list", "&e/%label% list &7- 列出所有已儲存的可疑方塊配置");
-        UPGRADED_DEFAULTS.put("commands.help.delete", "&e/%label% delete <名稱> &7- 刪除指定的配置檔案");
+        UPGRADED_DEFAULTS.put("messages.give-usage", Lang.t("text.config-manager.load.m1"));
+        UPGRADED_DEFAULTS.put("messages.give-console-target-required", Lang.t("text.config-manager.load.m2"));
+        UPGRADED_DEFAULTS.put("messages.edit-usage", Lang.t("text.config-manager.load.m3"));
+        UPGRADED_DEFAULTS.put("messages.delete-usage", Lang.t("text.config-manager.load.m4"));
+        UPGRADED_DEFAULTS.put("messages.reload-success", Lang.t("text.config-manager.load.m5"));
+        UPGRADED_DEFAULTS.put("messages.cmd-key-usage", Lang.t("text.config-manager.load.m6"));
+        UPGRADED_DEFAULTS.put("messages.name-prompt", Lang.t("text.config-manager.load.m7"));
+        UPGRADED_DEFAULTS.put("commands.help.create", Lang.t("text.config-manager.load.m8"));
+        UPGRADED_DEFAULTS.put("commands.help.give", Lang.t("text.config-manager.load.m9"));
+        UPGRADED_DEFAULTS.put("commands.help.key", Lang.t("text.config-manager.load.m10"));
+        UPGRADED_DEFAULTS.put("commands.help.edit", Lang.t("text.config-manager.load.m11"));
+        UPGRADED_DEFAULTS.put("commands.help.list", Lang.t("text.config-manager.load.m12"));
+        UPGRADED_DEFAULTS.put("commands.help.delete", Lang.t("text.config-manager.load.m13"));
+    }
+
+    /** 舊版放在 config.yml 的文字（3.9.0 起搬到 messages.yml）。 */
+    private static final String[] MOVED = {"prefix", "messages", "commands", "items", "gui", "logs",
+            "broadcast.suspicious", "broadcast.vault", "broadcast.spawner", "settings.spawner.actionbar-format"};
+
+    /**
+     * 讀取 messages.yml：第一次啟動新版時把 config.yml 裡的文字搬過來；缺少的項目自動補上並寫回。
+     */
+    private void loadMessages() {
+        java.io.File file = new java.io.File(plugin.getDataFolder(), "messages.yml");
+        boolean migrate = !file.exists();
+        if (migrate) {
+            plugin.saveResource("messages.yml", false);
+        }
+        org.bukkit.configuration.file.YamlConfiguration defaults = new org.bukkit.configuration.file.YamlConfiguration();
+        try (java.io.InputStream in = plugin.getResource("messages.yml")) {
+            if (in != null) {
+                defaults.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            }
+        } catch (Exception e) {
+            plugin.getLogger().warning("messages.yml: " + e.getMessage());
+        }
+        org.bukkit.configuration.file.YamlConfiguration user = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+
+        int changed = 0;
+        boolean configChanged = false;
+        if (migrate) {
+            org.bukkit.configuration.file.FileConfiguration raw = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                    new java.io.File(plugin.getDataFolder(), "config.yml"));
+            for (String root : MOVED) {
+                if (!raw.contains(root, true)) continue;
+                if (raw.isConfigurationSection(root)) {
+                    for (String key : raw.getConfigurationSection(root).getKeys(true)) {
+                        String full = root + "." + key;
+                        if (!raw.isConfigurationSection(full)) {
+                            user.set(full, raw.get(full));
+                            changed++;
+                        }
+                    }
+                } else {
+                    user.set(root, raw.get(root));
+                    changed++;
+                }
+                config.set(root, null);
+                configChanged = true;
+            }
+        }
+        // 使用者沒改過的舊預設文字換成新版
+        for (Map.Entry<String, String> e : UPGRADED_DEFAULTS.entrySet()) {
+            String current = user.getString(e.getKey(), null);
+            if (current != null && current.equals(e.getValue()) && defaults.isString(e.getKey())) {
+                user.set(e.getKey(), defaults.getString(e.getKey()));
+                changed++;
+            }
+        }
+        for (String key : defaults.getKeys(true)) {
+            if (defaults.isConfigurationSection(key) || user.contains(key, true)) continue;
+            user.set(key, defaults.get(key));
+            try {
+                user.setComments(key, defaults.getComments(key));
+            } catch (Throwable ignored) {
+            }
+            changed++;
+        }
+        if (changed > 0) {
+            try {
+                user.save(file);
+            } catch (java.io.IOException e) {
+                plugin.getLogger().warning("messages.yml: " + e.getMessage());
+            }
+        }
+        if (configChanged) {
+            try {
+                config.save(new java.io.File(plugin.getDataFolder(), "config.yml"));
+            } catch (java.io.IOException e) {
+                plugin.getLogger().warning("config.yml: " + e.getMessage());
+            }
+        }
+        user.setDefaults(defaults);
+        this.messages = user;
+        Lang.bind(user);
+        if (migrate && configChanged) {
+            plugin.getLogger().info(Lang.t("text.console.messages-migrated"));
+        }
     }
 
     private void fillMissingKeys() {
         if (defaultConfig == null) return;
         int added = 0;
-        for (Map.Entry<String, String> e : UPGRADED_DEFAULTS.entrySet()) {
-            String current = config.getString(e.getKey(), null);
-            if (current != null && config.contains(e.getKey(), true) && current.equals(e.getValue())) {
-                config.set(e.getKey(), defaultConfig.getString(e.getKey()));
-                added++;
-            }
-        }
         for (String key : defaultConfig.getKeys(true)) {
             if (defaultConfig.isConfigurationSection(key)) continue;
             if (!config.contains(key, true)) {
@@ -208,9 +216,9 @@ public class ConfigManager {
         if (added > 0) {
             try {
                 config.save(new java.io.File(plugin.getDataFolder(), "config.yml"));
-                plugin.getLogger().info("config.yml 已自動補齊或更新 " + added + " 個設定項目。");
+                plugin.getLogger().info(Lang.t("text.console.config-filled", "count", added));
             } catch (java.io.IOException e) {
-                plugin.getLogger().warning("寫回 config.yml 失敗: " + e.getMessage());
+                plugin.getLogger().warning(Lang.t("text.console.config-save-failed", "error", e.getMessage()));
             }
         }
     }
@@ -231,13 +239,7 @@ public class ConfigManager {
     }
 
     public String getRawMessage(String key) {
-        String msg = config.getString("messages." + key);
-        if (msg == null && defaultConfig != null) {
-            msg = defaultConfig.getString("messages." + key);
-        }
-        if (msg == null) {
-            msg = defaultFallbacks.get(key);
-        }
+        String msg = messages.getString("messages." + key);
         return (msg != null) ? msg : key;
     }
 
@@ -255,10 +257,7 @@ public class ConfigManager {
     }
 
     public String getText(String path, String def, Object... placeholders) {
-        String raw = config.getString(path);
-        if (raw == null && defaultConfig != null) {
-            raw = defaultConfig.getString(path);
-        }
+        String raw = messages.getString(path);
         if (raw == null) raw = (def != null ? def : "");
         return replace(raw, placeholders);
     }
@@ -269,10 +268,8 @@ public class ConfigManager {
 
     public List<String> getStringList(String path, List<String> def, Object... placeholders) {
         List<String> rawList = null;
-        if (config.isList(path)) {
-            rawList = config.getStringList(path);
-        } else if (defaultConfig != null && defaultConfig.isList(path)) {
-            rawList = defaultConfig.getStringList(path);
+        if (messages.isList(path)) {
+            rawList = messages.getStringList(path);
         }
         if (rawList == null) {
             rawList = def;
@@ -329,16 +326,13 @@ public class ConfigManager {
         String cached = logCache.get(logKey);
         if (cached != null) return cached;
 
-        String pattern = config.getString("logs." + logKey);
-        if (pattern == null && defaultConfig != null) {
-            pattern = defaultConfig.getString("logs." + logKey);
-        }
+        String pattern = messages.getString("logs." + logKey);
         if (pattern == null || pattern.trim().isEmpty()) {
             pattern = "";
         } else if ("vault-unlock".equals(logKey) || "spawner-loot".equals(logKey)) {
             // 自動向後相容：若現存 config.yml 的開獎日誌未包含戰利品佔位符，自動附加開出物品清單
             if (!pattern.contains("%items%") && !pattern.contains("%item_names%") && !pattern.contains("%item%")) {
-                pattern = pattern + ": &e%items%";
+                pattern = Lang.t("text.config-manager.resolve-log-pattern.m1", "pattern", pattern);
             }
         }
         logCache.put(logKey, pattern);
@@ -395,16 +389,12 @@ public class ConfigManager {
         if (pattern == null || pattern.trim().isEmpty()) {
             pattern = templateBroadcastMessage;
         }
-        // 優先級 3: config.yml 中各類型預設通告文字
+        // 優先級 3: messages.yml 中各類型預設通告文字，沒有的類型用通用文字
         if (pattern == null || pattern.trim().isEmpty()) {
-            pattern = config.getString("broadcast." + templateType);
-            if (pattern == null && defaultConfig != null) {
-                pattern = defaultConfig.getString("broadcast." + templateType);
-            }
+            pattern = messages.getString("broadcast." + templateType);
         }
-        // 優先級 4: 程式碼內建兜底預設文字
         if (pattern == null || pattern.trim().isEmpty()) {
-            pattern = "&6[大獎通告]&e 恭喜玩家 &f%player%&e 於 &8[&e%name%&8]&e 幸運獲得稀有獎勵: &r%item%&e！";
+            pattern = messages.getString("broadcast.default", "");
         }
 
         org.bukkit.inventory.ItemStack item = loot.getItem();
@@ -424,10 +414,10 @@ public class ConfigManager {
             itemName = TextUtil.getItemName(item);
         }
         if (item.getAmount() > 1) {
-            itemName = itemName + " &7x" + item.getAmount();
+            itemName = Lang.t(Lang.t("text.config-manager.extra.misc1.m1"), "item-name", itemName, "amount", item.getAmount());
         }
 
-        String playerName = player != null ? player.getName() : "玩家";
+        String playerName = player != null ? player.getName() : Lang.t("text.console.unknown-player");
         String tName = templateName != null ? templateName : "";
         String chanceStr = TextUtil.formatPercent(loot.getChance());
 
@@ -443,6 +433,6 @@ public class ConfigManager {
         for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
             online.sendMessage(comp);
         }
-        plugin.logConsole("&e[全服通告]&r " + formatted);
+        plugin.logConsole(Lang.t("text.console.broadcast-log", "message", formatted));
     }
 }

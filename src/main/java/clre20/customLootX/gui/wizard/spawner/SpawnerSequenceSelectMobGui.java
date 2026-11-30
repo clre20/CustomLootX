@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.SpawnerMobEntry;
 import clre20.customLootX.model.SpawnerTemplate;
@@ -37,7 +39,7 @@ public class SpawnerSequenceSelectMobGui extends CustomGuiHolder {
                 54,
                 context.getPlugin().getConfigManager().getComponent(
                         "gui.spawner.sequence.select-title",
-                        "&8[順序編排] 第 " + (waveIndex + 1) + " 輪 第 " + (mobIndexInWave + 1) + " 隻"
+                        Lang.t("text.spawner-sequence-select-mob-gui.spawner-sequence-select-mob-gui.m1", "wave-index", (waveIndex + 1), "mob-index-in-wave", (mobIndexInWave + 1))
                 )
         );
         render();
@@ -54,12 +56,12 @@ public class SpawnerSequenceSelectMobGui extends CustomGuiHolder {
 
         // Slot 0: 【🎲 隨機抽取 (從怪物池依機率生成)】
         List<String> randomLore = List.of(
-                "&7此位置將設為【隨機抽取】",
-                "&7戰鬥時將從怪物名單中依機率隨機生成",
-                "&7",
-                "&e點擊選擇【隨機抽取】"
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m1"),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m2"),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m3"),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m4")
         );
-        inventory.setItem(0, createButton(Material.FIREWORK_STAR, "&d🎲 【隨機抽取】 &7(由怪物池生成)", randomLore));
+        inventory.setItem(0, createButton(Material.FIREWORK_STAR, Lang.t("text.spawner-sequence-select-mob-gui.render.m5"), randomLore));
 
         // Slot 1 ~: 怪物名單中的所有生物
         int slot = 1;
@@ -67,44 +69,44 @@ public class SpawnerSequenceSelectMobGui extends CustomGuiHolder {
             if (slot >= 45) break;
 
             Material icon = entry.getIconMaterial();
-            String title = (entry.isMythic() ? "&d[Mythic] &f" : "&a[原版] &f") + entry.getDisplayName();
+            String title = (entry.isMythic() ? Lang.t("text.spawner-sequence-select-mob-gui.render.m6") : Lang.t("text.spawner-sequence-select-mob-gui.render.m7")) + entry.getDisplayName();
             List<String> lore = List.of(
-                    "&7代號: &f" + entry.getMobId(),
-                    "&7類型: " + (entry.isMythic() ? "&dMythicMob 自訂怪物" : "&a原版生物"),
-                    "&7",
-                    "&e點擊將此格指定為此生物"
+                    Lang.t("text.spawner-sequence-select-mob-gui.render.m8", "mob-id", entry.getMobId()),
+                    Lang.t("text.spawner-sequence-select-mob-gui.render.m9", "mythic", (entry.isMythic() ? Lang.t("text.spawner-sequence-select-mob-gui.extra.render.m1") : Lang.t("text.spawner-sequence-select-mob-gui.extra.render.m2"))),
+                    Lang.t("text.spawner-sequence-select-mob-gui.render.m10"),
+                    Lang.t("text.spawner-sequence-select-mob-gui.render.m11")
             );
             inventory.setItem(slot, createButton(icon != null ? icon : Material.SPAWNER, title, lore));
             slot++;
         }
 
         // 底部工具列背景 (45 ~ 53)
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 45; i < 54; i++) {
             inventory.setItem(i, filler);
         }
 
         // Slot 45: 返回順序介面
-        inventory.setItem(45, createButton(Material.ARROW, "&e⬅ 取消並返回", List.of("&7放棄選擇，返回順序看板")));
+        inventory.setItem(45, createButton(Material.ARROW, Lang.t("text.spawner-sequence-select-mob-gui.render.m12"), List.of(Lang.t("text.spawner-sequence-select-mob-gui.render.m13"))));
 
         // Slot 49: 說明
-        inventory.setItem(49, createButton(Material.BOOK, "&6選擇說明", List.of(
-                "&7正為 &a第 " + (waveIndex + 1) + " 輪 的 第 " + (mobIndexInWave + 1) + " 隻 &7怪物指定生成對象",
-                "&7可選擇【隨機抽取】或步驟三挑選的特定生物"
+        inventory.setItem(49, createButton(Material.BOOK, Lang.t("text.spawner-sequence-select-mob-gui.render.m14"), List.of(
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m15", "wave-index", (waveIndex + 1), "mob-index-in-wave", (mobIndexInWave + 1)),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m16")
         )));
 
         // Slot 51: 🗑 刪除此怪物格子 (純左鍵操作)
         List<List<String>> waves = template.getWaves();
         int waveCount = (waveIndex >= 0 && waveIndex < waves.size()) ? waves.get(waveIndex).size() : 0;
         List<String> deleteLore = List.of(
-                "&7從【第 " + (waveIndex + 1) + " 輪】中移除此怪物格子",
-                "&7目前此輪共有: &e" + waveCount + " &7隻怪物",
-                "&7(若此輪已無格子，將自動移除該輪)",
-                "&7",
-                "&c點擊立即刪除此怪物格子"
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m17", "wave-index", (waveIndex + 1)),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m18", "wave-count", waveCount),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m19"),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m20"),
+                Lang.t("text.spawner-sequence-select-mob-gui.render.m21")
         );
-        inventory.setItem(51, createButton(Material.BARRIER, "&c🗑 刪除此怪物格子", deleteLore));
+        inventory.setItem(51, createButton(Material.BARRIER, Lang.t("text.spawner-sequence-select-mob-gui.render.m22"), deleteLore));
     }
 
     private ItemStack createButton(Material mat, String name, List<String> loreLines) {
@@ -154,13 +156,13 @@ public class SpawnerSequenceSelectMobGui extends CustomGuiHolder {
             if (wave.isEmpty()) {
                 if (waves.size() > 1) {
                     waves.remove(waveIndex);
-                    player.sendMessage(TextUtil.parse("&8[&6CustomLootX&8] &c已刪除第 " + (waveIndex + 1) + " 輪！"));
+                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-sequence-select-mob-gui.handle-click.m1", "wave-index", (waveIndex + 1))));
                 } else {
                     wave.add("RANDOM");
-                    player.sendMessage(TextUtil.parse("&8[&6CustomLootX&8] &c生怪磚至少需保留 1 隻怪物！"));
+                    player.sendMessage(TextUtil.parse(Lang.t("text.spawner-sequence-select-mob-gui.handle-click.m2")));
                 }
             } else {
-                player.sendMessage(TextUtil.parse("&8[&6CustomLootX&8] &c已刪除該怪物格子！"));
+                player.sendMessage(TextUtil.parse(Lang.t("text.spawner-sequence-select-mob-gui.handle-click.m3")));
             }
             context.getPlugin().getConfigManager().playSound(player, "click");
             context.setTransitioning(true);

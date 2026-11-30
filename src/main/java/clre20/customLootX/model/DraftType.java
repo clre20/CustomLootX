@@ -1,9 +1,11 @@
 package clre20.customLootX.model;
 
+import clre20.customLootX.config.Lang;
+
 public enum DraftType {
-    SUSPICIOUS("suspicious", "可疑方塊"),
-    VAULT("vault", "試煉寶庫"),
-    SPAWNER("spawner", "試煉生怪磚");
+    SUSPICIOUS("suspicious", Lang.t("text.draft-type.misc.m1")),
+    VAULT("vault", Lang.t("text.draft-type.misc.m2")),
+    SPAWNER("spawner", Lang.t("text.draft-type.misc.m3"));
 
     private final String folderName;
     private final String displayName;

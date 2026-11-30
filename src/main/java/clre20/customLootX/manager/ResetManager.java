@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.LootTemplate;
 import org.bukkit.Bukkit;
@@ -149,7 +151,7 @@ public class ResetManager {
             try {
                 executeReset(session);
             } catch (Exception e) {
-                plugin.logWarn("&b[可疑方塊·重置]&c 執行方塊重置時發生錯誤: " + e.getMessage());
+                plugin.logWarn(Lang.t("text.reset-manager.tick-resets.m1", "message", e.getMessage()));
             }
         }
 
@@ -307,8 +309,8 @@ public class ResetManager {
             }
             String rolledDesc = clre20.customLootX.util.TextUtil.getItemDescription(rolled);
             String typeDesc = targetType == Material.SUSPICIOUS_SAND
-                    ? plugin.getConfigManager().getText("items.configured.type-sand", "可疑沙")
-                    : plugin.getConfigManager().getText("items.configured.type-gravel", "可疑礫石");
+                    ? plugin.getConfigManager().getText("items.configured.type-sand", null)
+                    : plugin.getConfigManager().getText("items.configured.type-gravel", null);
 
             plugin.getConfigManager().log("reset-executed",
                     "%world%", loc.getWorld() != null ? loc.getWorld().getName() : "world",
@@ -362,7 +364,7 @@ public class ResetManager {
         }
 
         if (restored > 0) {
-            plugin.logConsole("&b[可疑方塊·持久化]&7 成功還原 &a" + restored + " &7個待重置的考古方塊排程。");
+            plugin.logConsole(Lang.t("text.reset-manager.load-runtime-data.m1", "restored", restored));
         }
     }
 
@@ -388,7 +390,7 @@ public class ResetManager {
                 clre20.customLootX.util.AsyncIO.writeYamlAtomic(yaml, runtimeFile);
             } catch (IOException e) {
                 dirty = true;
-                plugin.logWarn("&b[可疑方塊·持久化]&c 儲存待重置排程失敗: " + e.getMessage());
+                plugin.logWarn(Lang.t("text.reset-manager.save-runtime-data.m1", "message", e.getMessage()));
             }
         };
 

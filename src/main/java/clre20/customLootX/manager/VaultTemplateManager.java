@@ -1,5 +1,7 @@
 package clre20.customLootX.manager;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.model.VaultCooldownMode;
@@ -82,7 +84,7 @@ public class VaultTemplateManager {
             vaultDir.mkdirs();
         }
         java.util.List<clre20.customLootX.util.TemplateFolders.Scanned> files = clre20.customLootX.util.TemplateFolders.scan(vaultDir,
-                msg -> plugin.logWarn("&6[試煉寶庫·載入]&c " + msg));
+                msg -> plugin.logWarn(Lang.t("text.vault-template-manager.load-all.m1", "msg", msg)));
         return clre20.customLootX.util.ParallelYamlLoader.load(files, plugin.getConfigManager().getTemplateLoadThreads());
     }
 
@@ -99,7 +101,7 @@ public class VaultTemplateManager {
             File file = l.source().file();
             String rel = file.getAbsolutePath().startsWith(baseAbs) ? file.getAbsolutePath().substring(baseAbs.length() + 1) : file.getName();
             if (l.yaml() == null) {
-                plugin.logWarn("&6[試煉寶庫·載入]&c 讀取試煉寶庫配置檔案失敗: &e" + rel + "&c - " + l.error());
+                plugin.logWarn(Lang.t("text.vault-template-manager.apply-loaded.m1", "rel", rel, "error", l.error()));
                 continue;
             }
             try {
@@ -109,7 +111,7 @@ public class VaultTemplateManager {
                 File existing = files.get(key);
                 if (existing != null) {
                     String existRel = existing.getAbsolutePath().substring(Math.min(existing.getAbsolutePath().length(), baseAbs.length() + 1));
-                    plugin.logWarn("&6[試煉寶庫·載入]&c 配置名稱重複: &e" + template.getName() + "&c (" + rel + ")，已保留 &e" + existRel + "&c，請改名或刪除其中一個。");
+                    plugin.logWarn(Lang.t("text.vault-template-manager.apply-loaded.m2", "template", template.getName(), "rel", rel, "exist-rel", existRel));
                     continue;
                 }
                 template.setFolder(l.source().folder());
@@ -118,13 +120,13 @@ public class VaultTemplateManager {
                 folders.put(key, l.source().folder());
                 files.put(key, file);
             } catch (Exception e) {
-                plugin.logWarn("&6[試煉寶庫·載入]&c 讀取試煉寶庫配置檔案失敗: &e" + rel + "&c - " + e.getMessage());
+                plugin.logWarn(Lang.t("text.vault-template-manager.apply-loaded.m3", "rel", rel, "message", e.getMessage()));
             }
         }
         templates.clear();
         templates.putAll(next);
         index.replaceAll(names, folders, files);
-        plugin.logConsole("&6[試煉寶庫·載入]&7 成功載入 &a" + templates.size() + "&7 個試煉寶庫配置 (&f" + index.folders().size() + "&7 個資料夾)。");
+        plugin.logConsole(Lang.t("text.vault-template-manager.apply-loaded.m4", "templates", templates.size(), "folders", index.folders().size()));
     }
 
     // 儲存 / 刪除次數：背景重載期間若有變動，套用時改為重新同步讀取，避免蓋掉剛存的配置
@@ -214,7 +216,7 @@ public class VaultTemplateManager {
         try {
             file = clre20.customLootX.util.TemplateFolders.fileFor(vaultDir, folder, safeName);
         } catch (IOException e) {
-            plugin.logError("&6[試煉寶庫·儲存]&c 配置路徑不合法: &e" + safeName + " &c- " + e.getMessage());
+            plugin.logError(Lang.t("text.vault-template-manager.save-template.m1", "safe-name", safeName, "message", e.getMessage()));
             return false;
         }
         File parent = file.getParentFile();
@@ -277,7 +279,7 @@ public class VaultTemplateManager {
             modCount++;
             return true;
         } catch (IOException e) {
-            plugin.logError("&6[試煉寶庫·儲存]&c 儲存試煉寶庫配置失敗: &e" + safeName + " &c- " + e.getMessage());
+            plugin.logError(Lang.t("text.vault-template-manager.save-template.m2", "safe-name", safeName, "message", e.getMessage()));
             return false;
         }
     }
@@ -845,7 +847,7 @@ public class VaultTemplateManager {
                 AsyncIO.writeYamlAtomic(yaml, runtimeFile);
             } catch (IOException e) {
                 dirty = true;
-                plugin.logWarn("&6[試煉寶庫·資料]&c 儲存試煉寶庫運行期資料失敗: " + e.getMessage());
+                plugin.logWarn(Lang.t("text.vault-template-manager.save-runtime-data.m1", "message", e.getMessage()));
             }
         };
 

@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.vault;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.LootItem;
 import clre20.customLootX.model.VaultCooldownMode;
@@ -27,7 +29,7 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
 
     public VaultWizardStep5ConfirmGui(VaultWizardContext context) {
         this.context = context;
-        this.inventory = Bukkit.createInventory(this, 36, context.getPlugin().getConfigManager().getComponent("gui.vault.step5.title", "&8[步驟 5/5] 設定確認與儲存"));
+        this.inventory = Bukkit.createInventory(this, 36, context.getPlugin().getConfigManager().getComponent("gui.vault.step5.title", null));
         render();
     }
 
@@ -36,7 +38,7 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
     }
 
     private void render() {
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 0; i < 36; i++) {
             inventory.setItem(i, filler);
@@ -45,28 +47,17 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
         VaultTemplate template = context.getTemplate();
 
         // 第一排 (步驟一): 寶庫材質與名稱
-        String typeDesc = template.isOminous() ? "&5不祥試煉寶庫" : "&6普通試煉寶庫";
-        String step1TypeName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step1-type-name", "&e【步驟一】寶庫類型: &f%type%", "%type%", typeDesc);
+        String typeDesc = template.isOminous() ? Lang.t("text.vault-wizard-step5-confirm-gui.render.m1") : Lang.t("text.vault-wizard-step5-confirm-gui.render.m2");
+        String step1TypeName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step1-type-name", null, "%type%", typeDesc);
         List<String> step1TypeLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step4.step1-type-lore",
-                List.of(
-                        "&7目前選擇的寶庫類型: &f%type%",
-                        "&7",
-                        "&e點擊可返回步驟一修改"
-                ),
+                "gui.vault.step4.step1-type-lore", null,
                 "%type%", typeDesc
         );
         inventory.setItem(3, createButton(template.isOminous() ? Material.OMINOUS_TRIAL_KEY : Material.TRIAL_KEY, step1TypeName, step1TypeLore));
 
-        String step1NameName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step1-name-name", "&e【步驟一】配置名稱: &a%name%", "%name%", template.getName());
+        String step1NameName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step1-name-name", null, "%name%", template.getName());
         List<String> step1NameLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step4.step1-name-lore",
-                List.of(
-                        "&7配置檔案路徑: &f/data/vault/%name%.yml",
-                        "&7遊戲內標題已自動同步為: &f%display%",
-                        "&7",
-                        "&e點擊可返回步驟一修改"
-                ),
+                "gui.vault.step4.step1-name-lore", null,
                 "%name%", clre20.customLootX.util.TemplateFolders.join(template.getFolder(), template.getName()),
                 "%path%", clre20.customLootX.util.TemplateFolders.join(template.getFolder(), template.getName()),
                 "%display%", template.getDisplayName()
@@ -77,48 +68,31 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
         ItemStack keyItem = template.getKeyItem();
         String keyName = (keyItem != null && keyItem.getItemMeta() != null && keyItem.getItemMeta().hasDisplayName())
                 ? TextUtil.toLegacyText(keyItem.getItemMeta().displayName())
-                : (template.isOminous() ? "不祥試煉鑰匙" : "試煉鑰匙");
+                : (template.isOminous() ? Lang.t("text.vault-wizard-step5-confirm-gui.render.m3") : Lang.t("text.vault-wizard-step5-confirm-gui.render.m4"));
         Material keyMat = (keyItem != null) ? keyItem.getType() : Material.TRIAL_KEY;
 
-        String step2KeyName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step2-key-name", "&6【步驟二】解鎖鑰匙: &e%key%", "%key%", keyName);
+        String step2KeyName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step2-key-name", null, "%key%", keyName);
         List<String> step2KeyLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step4.step2-key-lore",
-                List.of(
-                        "&7材質: &f%material%",
-                        "&7具備 NBT / PDC 防偽比對",
-                        "&7",
-                        "&e點擊可返回步驟二修改"
-                ),
+                "gui.vault.step4.step2-key-lore", null,
                 "%material%", keyMat.name()
         );
         inventory.setItem(11, createButton(keyMat, step2KeyName, step2KeyLore));
 
         String modeDesc = template.getCooldownMode().getDisplay();
         String timeDesc = (template.getCooldownMode() == VaultCooldownMode.ONCE_PER_PLAYER)
-                ? "&7(終生一次)"
-                : ("&a" + TextUtil.formatTimeSeconds(template.getCooldownSeconds()));
-        String step3ModeName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step3-mode-name", "&6【步驟三】冷卻機制: &e%mode%", "%mode%", modeDesc);
+                ? Lang.t("text.vault-wizard-step5-confirm-gui.render.m5")
+                : (Lang.t("text.vault-wizard-step5-confirm-gui.render.m6", "cooldown-seconds", TextUtil.formatTimeSeconds(template.getCooldownSeconds())));
+        String step3ModeName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step3-mode-name", null, "%mode%", modeDesc);
         List<String> step3ModeLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step4.step2-mode-lore",
-                List.of(
-                        "&7冷卻模式: &e%mode%",
-                        "&7間隔時間: %time%",
-                        "&7",
-                        "&e點擊可返回步驟三修改"
-                ),
+                "gui.vault.step4.step2-mode-lore", null,
                 "%mode%", modeDesc,
                 "%time%", timeDesc
         );
         inventory.setItem(13, createButton(Material.COMPASS, step3ModeName, step3ModeLore));
 
-        String step3RollName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step3-roll-name", "&6【步驟三】每次出貨: &a%rolls% &f件", "%rolls%", String.valueOf(template.getRollCount()));
+        String step3RollName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step3-roll-name", null, "%rolls%", String.valueOf(template.getRollCount()));
         List<String> step3RollLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step4.step2-roll-lore",
-                List.of(
-                        "&7開鎖成功時彈出的物品數量: &a%rolls% &7件",
-                        "&7",
-                        "&e點擊可返回步驟三修改"
-                ),
+                "gui.vault.step4.step2-roll-lore", null,
                 "%rolls%", String.valueOf(template.getRollCount())
         );
         inventory.setItem(15, createButton(Material.GOLD_INGOT, step3RollName, step3RollLore));
@@ -126,15 +100,15 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
         // 第三排 (步驟四): 掉落池物品展示 (Slot 18 ~ 26)
         List<LootItem> items = template.getItems();
         if (items.isEmpty()) {
-            String emptyName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step4-empty-name", "&c【步驟四】尚未設定任何掉落物");
-            List<String> emptyLore = context.getPlugin().getConfigManager().getStringList("gui.step4.step3-empty-lore", List.of("&e點擊此處返回步驟四添加物品"));
+            String emptyName = context.getPlugin().getConfigManager().getText("gui.vault.step5.step4-empty-name", null);
+            List<String> emptyLore = context.getPlugin().getConfigManager().getStringList("gui.step4.step3-empty-lore", null);
             inventory.setItem(22, createButton(Material.BARRIER, emptyName, emptyLore));
         } else {
             int displayCount = Math.min(items.size(), 9);
             boolean hasMore = items.size() > 9;
             int limit = hasMore ? 8 : displayCount;
 
-            String airName = context.getPlugin().getConfigManager().getText("gui.step4.step3-air-name", "&c[無掉落]");
+            String airName = context.getPlugin().getConfigManager().getText("gui.step4.step3-air-name", null);
 
             for (int i = 0; i < limit; i++) {
                 LootItem li = items.get(i);
@@ -143,12 +117,7 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
 
                 if (li.isAir() || li.getItem() == null) {
                     List<String> airLore = context.getPlugin().getConfigManager().getStringList(
-                            "gui.step4.step3-air-lore",
-                            List.of(
-                                    "&8------------------------",
-                                    "&e機率: &a%chance%",
-                                    "&7點擊可返回步驟四調整"
-                            ),
+                            "gui.step4.step3-air-lore", null,
                             "%chance%", chanceStr
                     );
                     it = createButton(Material.BARRIER, airName, airLore);
@@ -158,13 +127,7 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
                     if (meta != null) {
                         List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
                         List<Component> extra = context.getPlugin().getConfigManager().getComponentList(
-                                "gui.step4.step3-item-lore",
-                                List.of(
-                                        "",
-                                        "&8------------------------",
-                                        "&e機率: &a%chance%",
-                                        "&7點擊可返回步驟四調整"
-                                ),
+                                "gui.step4.step3-item-lore", null,
                                 "%chance%", chanceStr
                         );
                         lore.addAll(extra);
@@ -177,13 +140,9 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
 
             if (hasMore) {
                 int moreCount = items.size() - 8;
-                String moreName = context.getPlugin().getConfigManager().getText("gui.step4.step3-more-name", "&b...以及其他 %count% 項物品", "%count%", moreCount);
+                String moreName = context.getPlugin().getConfigManager().getText("gui.step4.step3-more-name", null, "%count%", moreCount);
                 List<String> moreLore = context.getPlugin().getConfigManager().getStringList(
-                        "gui.step4.step3-more-lore",
-                        List.of(
-                                "&7獎池共包含 &e%total% &7種掉落項目",
-                                "&e點擊此處返回步驟四查看完整清單"
-                        ),
+                        "gui.step4.step3-more-lore", null,
                         "%total%", items.size()
                 );
                 inventory.setItem(26, createButton(Material.CHEST, moreName, moreLore));
@@ -192,30 +151,23 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
 
         // 第四排: 底部導航
         // Slot 27 (左下角): 回步驟四
-        String backName = context.getPlugin().getConfigManager().getText("gui.vault.step5.back-to-step4-name", "&e⬅ 上一步 (掉落池)");
-        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.vault.step5.back-to-step4-lore", List.of("&7返回 [步驟 4/5] 調整物品與機率"));
+        String backName = context.getPlugin().getConfigManager().getText("gui.vault.step5.back-to-step4-name", null);
+        List<String> backLore = context.getPlugin().getConfigManager().getStringList("gui.vault.step5.back-to-step4-lore", null);
         inventory.setItem(27, createButton(Material.ARROW, backName, backLore));
 
         // Slot 31 (中間底部): 放棄變更/清除草稿
-        String abandonName = "&c✖ 放棄變更並關閉";
+        String abandonName = Lang.t("text.vault-wizard-step5-confirm-gui.render.m7");
         List<String> abandonLore = List.of(
-                "&7若有暫存草稿，將自動清除",
-                "&7手持物品將還原為原始狀態",
-                "&c點擊放棄本次所有編輯"
+                Lang.t("text.vault-wizard-step5-confirm-gui.render.m8"),
+                Lang.t("text.vault-wizard-step5-confirm-gui.render.m9"),
+                Lang.t("text.vault-wizard-step5-confirm-gui.render.m10")
         );
         inventory.setItem(31, createButton(Material.BARRIER, abandonName, abandonLore));
 
         // Slot 35 (右下角): 確認送出儲存
-        String confirmName = context.getPlugin().getConfigManager().getText("gui.step4.confirm-button-name", "&a✔ 確認送出並儲存");
+        String confirmName = context.getPlugin().getConfigManager().getText("gui.step4.confirm-button-name", null);
         List<String> confirmLore = context.getPlugin().getConfigManager().getStringList(
-                "gui.vault.step4.confirm-button-lore",
-                List.of(
-                        "&7確認所有設定無誤後點擊送出",
-                        "&a✔ 檔案將儲存至 /data/vault/%name%.yml",
-                        "&a✔ 手持的物品將立即更新所有屬性與外觀",
-                        "&a✔ 已放置於世界的方塊將同步更新",
-                        "&a✔ 儲存後即可直接放置於世界上"
-                ),
+                "gui.vault.step4.confirm-button-lore", null,
                 "%name%", clre20.customLootX.util.TemplateFolders.join(template.getFolder(), template.getName()),
                 "%path%", clre20.customLootX.util.TemplateFolders.join(template.getFolder(), template.getName())
         );

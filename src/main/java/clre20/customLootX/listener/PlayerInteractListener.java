@@ -1,5 +1,7 @@
 package clre20.customLootX.listener;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.CustomLootX;
 import clre20.customLootX.gui.wizard.WizardContext;
 import clre20.customLootX.model.LootTemplate;
@@ -252,8 +254,8 @@ public class PlayerInteractListener implements Listener {
 
         plugin.getConfigManager().log("gui-open",
                 "%player%", player.getName(),
-                "%mode%", isNew ? "新建草稿" : "現有配置",
-                "%name%", template.getName().isEmpty() ? "未命名" : template.getName()
+                "%mode%", isNew ? Lang.t("text.player-interact-listener.open-wizard-for-held-item.m1") : Lang.t("text.player-interact-listener.open-wizard-for-held-item.m2"),
+                "%name%", template.getName().isEmpty() ? Lang.t("text.player-interact-listener.open-wizard-for-held-item.m3") : template.getName()
         );
     }
 

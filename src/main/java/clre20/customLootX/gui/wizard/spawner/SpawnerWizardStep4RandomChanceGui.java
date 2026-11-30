@@ -1,5 +1,7 @@
 package clre20.customLootX.gui.wizard.spawner;
 
+import clre20.customLootX.config.Lang;
+
 import clre20.customLootX.gui.CustomGuiHolder;
 import clre20.customLootX.model.SpawnerMobEntry;
 import clre20.customLootX.model.SpawnerTemplate;
@@ -35,9 +37,7 @@ public class SpawnerWizardStep4RandomChanceGui extends CustomGuiHolder {
                 this,
                 54,
                 context.getPlugin().getConfigManager().getComponent(
-                        "gui.spawner.step4.chance-title",
-                        "&8[步驟 4-1-2/6] 隨機池機率設定"
-                )
+                        "gui.spawner.step4.chance-title", null)
         );
         render();
     }
@@ -60,17 +60,17 @@ public class SpawnerWizardStep4RandomChanceGui extends CustomGuiHolder {
             ItemStack displayItem = new ItemStack(mob.getIconMaterial());
             ItemMeta meta = displayItem.getItemMeta();
             if (meta != null) {
-                String title = (mob.isMythic() ? "&d[Mythic] &f" : "&a[原版] &f") + mob.getDisplayName();
+                String title = (mob.isMythic() ? Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m1") : Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m2")) + mob.getDisplayName();
                 meta.displayName(TextUtil.parse(title));
 
                 List<Component> lore = new ArrayList<>();
-                lore.add(TextUtil.parse("&8------------------------"));
-                lore.add(TextUtil.parse("&7內部代號: &f" + mob.getMobId()));
-                lore.add(TextUtil.parse("&7怪物類型: " + (mob.isMythic() ? "&dMythicMob 自訂怪物" : "&a原版生物")));
-                lore.add(TextUtil.parse("&e隨機抽取機率: &a" + TextUtil.formatPercent(mob.getChance())));
-                lore.add(TextUtil.parse("&7"));
-                lore.add(TextUtil.parse("&e[點擊] &f設定此怪物的抽取權重"));
-                lore.add(TextUtil.parse("&8------------------------"));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m3")));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m4", "mob-id", mob.getMobId())));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m5", "mythic", (mob.isMythic() ? Lang.t("text.spawner-wizard-step4-random-chance-gui.extra.render.m1") : Lang.t("text.spawner-wizard-step4-random-chance-gui.extra.render.m2")))));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m6", "chance", TextUtil.formatPercent(mob.getChance()))));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m7")));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m8")));
+                lore.add(TextUtil.parse(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m9")));
                 meta.lore(lore);
                 displayItem.setItemMeta(meta);
             }
@@ -78,7 +78,7 @@ public class SpawnerWizardStep4RandomChanceGui extends CustomGuiHolder {
         }
 
         // 工具列 (45 ~ 53)
-        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", " ");
+        String fillerName = context.getPlugin().getConfigManager().getText("gui.common.filler-name", null);
         ItemStack filler = createButton(Material.GRAY_STAINED_GLASS_PANE, fillerName, null);
         for (int i = 45; i < 54; i++) {
             inventory.setItem(i, filler);
@@ -87,18 +87,18 @@ public class SpawnerWizardStep4RandomChanceGui extends CustomGuiHolder {
         // Slot 45: ⬅ 上一步 (返回順序編排)
         inventory.setItem(45, createButton(
                 Material.ARROW,
-                "&e⬅ 上一步 &f(怪物生成順序)",
-                List.of("&7返回 [步驟 4/6] 順序看板修改生成順序")
+                Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m10"),
+                List.of(Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m11"))
         ));
 
         // Slot 48: ⚖ 自動均分機率
         inventory.setItem(48, createButton(
                 Material.HOPPER,
-                "&b⚖ 自動均分機率",
+                Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m12"),
                 List.of(
-                        "&7將目前隨機池中所有怪物的機率平均分配",
-                        "&7總和自動湊齊至 100.00%",
-                        "&e點擊自動均分"
+                        Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m13"),
+                        Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m14"),
+                        Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m15")
                 )
         ));
 
@@ -106,23 +106,23 @@ public class SpawnerWizardStep4RandomChanceGui extends CustomGuiHolder {
         double totalChance = template.getTotalMobChance();
         boolean isValid = Math.abs(totalChance - 100.0) < 0.0001;
         String totalTitle = isValid
-                ? "&a✔ 隨機池總機率: 100.00%"
-                : "&c✖ 隨機池總機率: " + String.format("%.2f%%", totalChance);
+                ? Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m16")
+                : Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m17", "total-chance", String.format("%.2f%%", totalChance));
         List<String> totalLore;
         if (isValid) {
             totalLore = List.of(
-                    "&7機率總和完全符合 100.00%",
-                    "&a可前往下一步進行冷卻設定！"
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m18"),
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m19")
             );
         } else {
             double diff = 100.0 - totalChance;
-            String diffStr = (diff > 0 ? ("&e尚缺: &a+" + TextUtil.formatPercent(diff)) : ("&c超出: &4-" + TextUtil.formatPercent(Math.abs(diff))));
+            String diffStr = (diff > 0 ? (Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m20", "diff", TextUtil.formatPercent(diff))) : (Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m21", "diff", TextUtil.formatPercent(Math.abs(diff)))));
             totalLore = List.of(
-                    "&7因順序中含有【隨機】格子",
-                    "&7所有怪物的機率總和必須恰好為 100.00%:",
-                    "&f" + TextUtil.formatPercent(totalChance),
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m22"),
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m23"),
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m24", "total-chance", TextUtil.formatPercent(totalChance)),
                     diffStr,
-                    "&e可使用【自動均分】或點擊單個怪物調整"
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m25")
             );
         }
         inventory.setItem(49, createButton(isValid ? Material.EMERALD : Material.REDSTONE, totalTitle, totalLore));
@@ -131,20 +131,20 @@ public class SpawnerWizardStep4RandomChanceGui extends CustomGuiHolder {
         if (isValid) {
             inventory.setItem(53, createButton(
                     Material.LIME_CONCRETE,
-                    "&a下一步 ➜ &f(冷卻與出貨設定)",
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m26"),
                     List.of(
-                            "&7前往 [步驟 4-2/6] 設定生怪磚冷卻模式與出貨數量",
-                            "&a點擊前往下一步"
+                            Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m27"),
+                            Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m28")
                     )
             ));
         } else {
             inventory.setItem(53, createButton(
                     Material.RED_CONCRETE,
-                    "&c下一步 ➜ &7(機率非 100%)",
+                    Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m29"),
                     List.of(
-                            "&c隨機池所有怪物機率總和必須恰好為 100.00%",
-                            "&7目前總和為 &f" + TextUtil.formatPercent(totalChance),
-                            "&e請先點擊【自動均分】或調整單隻怪物機率"
+                            Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m30"),
+                            Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m31", "total-chance", TextUtil.formatPercent(totalChance)),
+                            Lang.t("text.spawner-wizard-step4-random-chance-gui.render.m32")
                     )
             ));
         }

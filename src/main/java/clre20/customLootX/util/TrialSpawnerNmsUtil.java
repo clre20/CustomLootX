@@ -1,5 +1,7 @@
 package clre20.customLootX.util;
 
+import clre20.customLootX.config.Lang;
+
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -138,9 +140,9 @@ public class TrialSpawnerNmsUtil {
             sendPacketMethod = listenerClass.getMethod("send", packetClass);
 
             initialized = true;
-            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse("&8[&6CustomLootX&8] &5[試煉生怪磚·驅動]&a 試煉生怪磚 NMS 反射驅動器初始化成功！"));
+            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t("text.trial-spawner-nms-util.init.m1")));
         } catch (Throwable t) {
-            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse("&8[&6CustomLootX&8] &5[試煉生怪磚·驅動]&c 試煉生怪磚 NMS 反射初始化失敗: " + t.getMessage()));
+            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t("text.trial-spawner-nms-util.init.m2", "message", t.getMessage())));
         }
     }
 
@@ -194,7 +196,7 @@ public class TrialSpawnerNmsUtil {
                     Object blockPos = blockPosConstructor.newInstance(block.getX(), block.getY(), block.getZ());
                     realBlockEntity = levelGetBlockEntityMethod.invoke(level, blockPos);
                 } catch (Throwable t) {
-                    org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse("&8[&6CustomLootX&8] &5[試煉生怪磚·NMS]&c 從世界獲取 BlockEntity 異常: " + t.getMessage()));
+                    org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t("text.trial-spawner-nms-util.set-spawner-mob.m1", "message", t.getMessage())));
                 }
             }
             if (realBlockEntity == null && state != null && getBlockEntityMethod != null) {
@@ -250,7 +252,7 @@ public class TrialSpawnerNmsUtil {
                         updatePacket = getUpdatePacketMethod.invoke(realBlockEntity);
                     }
                 } catch (Throwable t) {
-                    org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse("&8[&6CustomLootX&8] &5[試煉生怪磚·NMS]&c NMS 設定 nextSpawnData 異常: " + t.getMessage()));
+                    org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t("text.trial-spawner-nms-util.mark-updated.m1", "message", t.getMessage())));
                 }
             }
 
@@ -290,7 +292,7 @@ public class TrialSpawnerNmsUtil {
 
             return true;
         } catch (Throwable t) {
-            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse("&8[&6CustomLootX&8] &5[試煉生怪磚·預覽]&c 更新試煉生怪磚預覽實體失敗: " + t.getMessage()));
+            org.bukkit.Bukkit.getConsoleSender().sendMessage(clre20.customLootX.util.TextUtil.parse(Lang.t("text.trial-spawner-nms-util.mark-updated.m2", "message", t.getMessage())));
             return false;
         }
     }
