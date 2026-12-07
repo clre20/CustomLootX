@@ -34,7 +34,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ResetManager {
 
     private final CustomLootX plugin;
-    private final File runtimeFile;
     private final Map<String, ResetSession> pendingResets = new ConcurrentHashMap<>();
     private final Map<String, Location> locationCache = new ConcurrentHashMap<>();
     private BukkitTask tickerTask;
@@ -69,7 +68,6 @@ public class ResetManager {
 
     public ResetManager(CustomLootX plugin) {
         this.plugin = plugin;
-        this.runtimeFile = new File(plugin.getDataFolder(), "data/archaeology_runtime.yml");
         loadRuntimeData();
     }
 
@@ -340,8 +338,8 @@ public class ResetManager {
     // ==========================================
 
     public void loadRuntimeData() {
-        if (!runtimeFile.exists()) return;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(runtimeFile);
+        if (!clre20.customLootX.storage.Storage.store().exists(clre20.customLootX.storage.StorageIds.ARCHAEOLOGY)) return;
+        YamlConfiguration yaml = clre20.customLootX.storage.Storage.store().load(clre20.customLootX.storage.StorageIds.ARCHAEOLOGY);
 
         long now = System.currentTimeMillis();
         org.bukkit.configuration.ConfigurationSection sec = yaml.getConfigurationSection("resets");
@@ -369,7 +367,7 @@ public class ResetManager {
     }
 
     public void saveRuntimeData(boolean sync) {
-        if (!dirty && runtimeFile.exists()) {
+        if (!dirty) {
             return;
         }
 
@@ -387,7 +385,7 @@ public class ResetManager {
                 yaml.set("resets." + locKey + ".trigger-time", session.triggerTimeMillis);
             }
             try {
-                clre20.customLootX.util.AsyncIO.writeYamlAtomic(yaml, runtimeFile);
+                clre20.customLootX.storage.Storage.store().save(clre20.customLootX.storage.StorageIds.ARCHAEOLOGY, yaml);
             } catch (IOException e) {
                 dirty = true;
                 plugin.logWarn(Lang.t("text.reset-manager.save-runtime-data.m1", "message", e.getMessage()));

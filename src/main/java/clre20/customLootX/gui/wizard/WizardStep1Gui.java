@@ -139,7 +139,7 @@ public class WizardStep1Gui extends CustomGuiHolder {
                             String origName = context.getOriginalName();
                             clre20.customLootX.util.TemplateFolders.NameInput in = NameInputHelper.validate(
                                     context.getPlugin(), player, input, NameInputHelper.NAME_WITH_DASH,
-                                    n -> context.getPlugin().getTemplateManager().getTemplate(n) != null
+                                    n -> context.getPlugin().getTemplateManager().getIndex().contains(n)
                                             && (origName == null || !origName.equalsIgnoreCase(n)));
                             if (in != null) {
                                 template.setName(in.name());

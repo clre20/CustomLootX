@@ -127,6 +127,7 @@ public class DraftManager {
         if (templateData instanceof LootTemplate lt) folder = lt.getFolder();
         else if (templateData instanceof VaultTemplate vt) folder = vt.getFolder();
         else if (templateData instanceof SpawnerTemplate st) folder = st.getFolder();
+        else if (templateData instanceof clre20.customLootX.model.ChestTemplate ct) folder = ct.getFolder();
         String n = clre20.customLootX.util.TemplateFolders.normalize(folder);
         return n == null ? "" : n;
     }
@@ -145,8 +146,16 @@ public class DraftManager {
     /**
      * 儲存或更新草稿
      */
+    /** 草稿 id 只允許 generateDraftId() 產生的格式，避免偽造物品的 PDC 組出資料夾外的路徑 */
+    public static boolean isValidDraftId(String draftId) {
+        return draftId != null && DRAFT_ID.matcher(draftId).matches();
+    }
+
+    private static final java.util.regex.Pattern DRAFT_ID = java.util.regex.Pattern.compile("^d_[0-9a-f]{8}$");
+
     public DraftSession saveDraft(DraftType type, String draftId, String originalName, Object templateData) {
         if (type == null || templateData == null) return null;
+        if (draftId != null && !draftId.isBlank() && !isValidDraftId(draftId)) draftId = null;
         if (draftId == null || draftId.trim().isEmpty()) {
             if (originalName != null && !originalName.trim().isEmpty()) {
                 DraftSession existing = findDraftByOriginalName(type, originalName);
@@ -179,6 +188,8 @@ public class DraftManager {
             serializeVaultTemplate(yaml, vt);
         } else if (templateData instanceof SpawnerTemplate st) {
             serializeSpawnerTemplate(yaml, st);
+        } else if (templateData instanceof clre20.customLootX.model.ChestTemplate ct) {
+            ChestTemplateManager.write(yaml.createSection("chest"), ct);
         }
         String folder = folderOf(templateData);
         if (!folder.isEmpty()) {
@@ -201,7 +212,7 @@ public class DraftManager {
      * 讀取草稿
      */
     public DraftSession loadDraft(DraftType type, String draftId) {
-        if (type == null || draftId == null || draftId.trim().isEmpty()) return null;
+        if (type == null || !isValidDraftId(draftId)) return null;
 
         File file = new File(getDraftDir(type), draftId + ".yml");
         if (!file.exists()) return null;
@@ -218,6 +229,9 @@ public class DraftManager {
             templateData = deserializeVaultTemplate(yaml);
         } else if (type == DraftType.SPAWNER) {
             templateData = deserializeSpawnerTemplate(yaml);
+        } else if (type == DraftType.CHEST) {
+            org.bukkit.configuration.ConfigurationSection sec = yaml.getConfigurationSection("chest");
+            templateData = sec == null ? null : ChestTemplateManager.read(sec, "unnamed");
         }
 
         if (templateData == null) return null;
@@ -226,6 +240,7 @@ public class DraftManager {
         if (templateData instanceof LootTemplate lt) lt.setFolder(folder);
         else if (templateData instanceof VaultTemplate vt) vt.setFolder(folder);
         else if (templateData instanceof SpawnerTemplate st) st.setFolder(folder);
+        else if (templateData instanceof clre20.customLootX.model.ChestTemplate ct) ct.setFolder(folder);
 
         return new DraftSession(draftId, type, originalName, createdTime, expireTime, templateData);
     }
@@ -278,7 +293,7 @@ public class DraftManager {
      * 刪除指定草稿
      */
     public boolean deleteDraft(DraftType type, String draftId) {
-        if (type == null || draftId == null || draftId.trim().isEmpty()) return false;
+        if (type == null || !isValidDraftId(draftId)) return false;
         activeDraftKeys.remove(toDraftKey(type, draftId));
         draftMeta.remove(toDraftKey(type, draftId));
         File file = new File(getDraftDir(type), draftId + ".yml");

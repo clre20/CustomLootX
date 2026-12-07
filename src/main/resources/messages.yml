@@ -64,31 +64,31 @@ messages:
   empty-block-warning: "&c此方塊尚未完成設定！"
 
   # /clx give 給予成功提示
-  give-success: "&a已給予玩家 &e%player% &f%amount% 個 &e[%name%] &a自訂可疑方塊！"
+  give-success: "&a已給予玩家 &e%player% &f%amount% 個 &e[%name%] &a自訂方塊！"
 
   # /clx give 目標玩家收到方塊時的提示
-  receive-success: "&a你收到了 &f%amount% 個 &e[%name%] &a自訂可疑方塊！"
+  receive-success: "&a你收到了 &f%amount% 個 &e[%name%] &a自訂方塊！"
 
   # /clx give 給予自己時的補充操作提示
   give-self-tip: "&7(手持對空氣右鍵可重新編輯此配置，對地面右鍵可直接放置)"
 
   # /clx create 語法錯誤提示
-  create-usage: "&c用法: /%label% create <suspicious|vault|spawner>"
+  create-usage: "&c用法: /%label% create <suspicious|vault|spawner|chest>"
 
   # /clx give 語法錯誤提示
-  give-usage: "&c用法: /%label% give <suspicious|vault|spawner> [資料夾] <名稱> [給誰] [數量]"
+  give-usage: "&c用法: /%label% give <suspicious|vault|spawner|chest> [資料夾] <名稱> [給誰] [數量]"
 
   # 主控台執行 /clx give 未填寫目標玩家時的錯誤
-  give-console-target-required: "&c主控台執行時必須指定目標玩家！用法: /%label% give <suspicious|vault|spawner> [資料夾] <名稱> <給誰> [數量]"
+  give-console-target-required: "&c主控台執行時必須指定目標玩家！用法: /%label% give <suspicious|vault|spawner|chest> [資料夾] <名稱> <給誰> [數量]"
 
   # 找不到指定的目標玩家
   player-not-found: "&c找不到目標玩家: %player%"
 
   # /clx edit 語法錯誤提示
-  edit-usage: "&c用法: /%label% edit <suspicious|vault|spawner> [資料夾] <名稱>"
+  edit-usage: "&c用法: /%label% edit <suspicious|vault|spawner|chest> [資料夾] <名稱>"
 
   # /clx delete 語法錯誤提示
-  delete-usage: "&c用法: /%label% delete <suspicious|vault|spawner> [資料夾] <名稱>"
+  delete-usage: "&c用法: /%label% delete <suspicious|vault|spawner|chest> [資料夾] <名稱>"
 
   # /clx reload 重載成功提示
   # %ms%: 總耗時, %read_ms%: 背景讀檔耗時, %apply_ms%: 主執行緒套用耗時
@@ -206,7 +206,7 @@ messages:
   key-copy-empty: "&c請先用滑鼠手持物品後再點擊此格以複製外觀！"
 
   # /clx key 語法提示
-  cmd-key-usage: "&c用法: /%label% key [資料夾] <寶庫名稱> [玩家] [數量]"
+  cmd-key-usage: "&c用法: /%label% key [chest] [資料夾] <寶庫或箱子名稱> [玩家] [數量]"
 
   # 給予鑰匙成功提示
   cmd-key-give: "&a已給予玩家 &e%player% &f%amount% 把 &e[%name%] &a專屬防偽鑰匙！"
@@ -223,15 +223,16 @@ messages:
 commands:
   help:
     header: "&8============ &6CustomLootX 指令清單 &8============"
-    create: "&e/%label% create <suspicious|vault|spawner> [ominous|normal] &7- 創建全新空白可疑方塊、試煉寶庫或生怪磚"
-    give: "&e/%label% give <suspicious|vault|spawner> [資料夾] <名稱> [給誰] [數量] &7- 取得或給予已設定好的方塊"
-    key: "&e/%label% key [資料夾] <寶庫名稱> [給誰] [數量] &7- 發放指定寶庫的專屬防偽鑰匙"
-    edit: "&e/%label% edit <suspicious|vault|spawner> [資料夾] <名稱> &7- 直接開啟指定配置的步驟引導介面"
-    list: "&e/%label% list [suspicious|vault|spawner] [資料夾] &7- 依資料夾列出已儲存的配置"
-    delete: "&e/%label% delete <suspicious|vault|spawner> [資料夾] <名稱> &7- 刪除指定的配置檔案"
+    create: "&e/%label% create <suspicious|vault|spawner|chest> [ominous|normal] &7- 創建全新空白可疑方塊、試煉寶庫、生怪磚或自訂箱子"
+    give: "&e/%label% give <suspicious|vault|spawner|chest> [資料夾] <名稱> [給誰] [數量] &7- 取得或給予已設定好的方塊"
+    key: "&e/%label% key [chest] [資料夾] <名稱> [給誰] [數量] &7- 發放寶庫或自訂箱子的鑰匙"
+    edit: "&e/%label% edit <suspicious|vault|spawner|chest> [資料夾] <名稱> &7- 直接開啟指定配置的步驟引導介面"
+    list: "&e/%label% list [suspicious|vault|spawner|chest] [資料夾] &7- 依資料夾列出已儲存的配置"
+    delete: "&e/%label% delete <suspicious|vault|spawner|chest> [資料夾] <名稱> &7- 刪除指定的配置檔案"
     reload: "&e/%label% reload &7- 重新讀取設定與資料檔"
     checklimit: "&e/%label% checklimit [玩家|all] &7- 查詢今日物品已出貨累計次數"
     resetlimit: "&e/%label% resetlimit <玩家|all> [daily|total|all] [物品] &7- 重設每日或終生出貨上限紀錄"
+    chestreset: "&e/%label% chestreset [資料夾] <箱子名稱> [玩家] &7- 強制自訂箱子補貨 (指定玩家只重置他的那一份)"
     footer: "&8=============================================="
 
   list:
@@ -245,10 +246,11 @@ commands:
     reset-on: "&b[重置: %time%]"
     reset-off: "&8[無重置]"
     # 資料夾分類顯示 (%type%: 類型標題, %count%: 數量, %folders%: 資料夾數, %folder%: 資料夾, %location%: 目前位置, %key%: 類型代號)
-    usage: "&c用法: /%label% list [suspicious|vault|spawner] [資料夾]"
+    usage: "&c用法: /%label% list [suspicious|vault|spawner|chest] [資料夾]"
     title-suspicious: "&e【可疑方塊配置】"
     title-vault: "&6【試煉寶庫配置】"
     title-spawner: "&5【試煉生怪磚配置】"
+    title-chest: "&a【自訂箱子配置】"
     type-summary: "%type% &7共 &f%count% &7個配置、&f%folders% &7個資料夾 &8(/%label% list %key% [資料夾])"
     type-header: "%type% &7- &f%location%"
     root: "根目錄"
@@ -1045,7 +1047,18 @@ logs:
   cmd-delete: "&c[管理指令·刪除]&7 &f%sender%&7 執行 &e/%label% delete&7 成功刪除了配置 &8[&c%name%&8]"
   cmd-delete-vault: "&c[管理指令·刪除]&7 &f%sender%&7 執行 &e/%label% delete vault&7 刪除了寶庫配置 &8[&c%name%&8]"
   cmd-delete-spawner: "&c[管理指令·刪除]&7 &f%sender%&7 執行 &e/%label% delete spawner&7 刪除了生怪磚配置 &8[&c%name%&8]"
+  cmd-create-chest: "&b[管理指令·創建]&7 玩家 &f%player%&7 執行 &e/%label% create chest&7 創建了全新自訂箱子草稿物品"
+  cmd-edit-chest: "&b[管理指令·編輯]&7 玩家 &f%player%&7 執行 &e/%label% edit chest&7 開啟了箱子配置 &8[&e%name%&8]&7 的引導介面"
+  cmd-delete-chest: "&c[管理指令·刪除]&7 &f%sender%&7 執行 &e/%label% delete chest&7 刪除了箱子配置 &8[&c%name%&8]"
+  cmd-chestreset: "&b[管理指令·補貨]&7 &f%sender%&7 強制補貨箱子配置 &8[&e%name%&8]&7 (對象: &f%target%&7, 箱子數: &f%count%&7)"
   cmd-reload: "&a[管理指令·重載]&7 &f%sender%&7 執行 &e/%label% reload&7 重新載入了設定檔與所有自訂方塊配置"
+
+  # ================= 自訂箱子系列 (翠綠色) =================
+  chest-placed: "&2[自訂箱子·放置]&7 玩家 &f%player%&7 於 &b(%world%, %x%, %y%, %z%)&7 放置了箱子 &8[&e%name%&8]"
+  chest-broken: "&c[自訂箱子·破壞]&7 玩家 &f%player%&7 於 &b(%world%, %x%, %y%, %z%)&7 拆除了箱子 &8[&e%name%&8]"
+  # 每次補貨都會輸出，人多時建議留空關閉
+  chest-loot: "&a[自訂箱子·補貨]&7 玩家 &f%player%&7 於 &b(%world%, %x%, %y%, %z%)&7 打開箱子 &8[&e%name%&8]&7，產生 &a%count% 件&7: &e%items%"
+  chest-save: "&e[自訂箱子·儲存]&7 玩家 &f%player%&7 成功儲存箱子配置 &8[&e%name%&8] &8(&7模式: &f%mode%&8)"
 
   # ================= 步驟編輯精靈 (引導鮮綠色) =================
   gui-open: "&a[介面引導]&7 玩家 &f%player%&7 開啟了步驟精靈介面 &8(&7模式: &f%mode%&7, 配置: &e%name%&8)"
@@ -1057,6 +1070,7 @@ broadcast:
   default: "&6[大獎通告]&e 恭喜玩家 &f%player%&e 於 &8[&e%name%&8]&e 幸運獲得稀有獎勵: &r%item%&e！"
   suspicious: "&6[可疑方塊·通告]&e 恭喜玩家 &f%player%&e 於 &8[&e%name%&8]&e 刷出了稀有戰利品: &r%item%&e！"
   vault: "&6[試煉寶庫·通告]&e 恭喜玩家 &f%player%&e 成功解鎖寶庫 &8[&e%name%&8]&e，幸運獲得稀有戰利品: &r%item%&e！"
+  chest: "&6[自訂箱子·通告]&e 恭喜玩家 &f%player%&e 打開箱子 &8[&e%name%&8]&e，幸運獲得稀有戰利品: &r%item%&e！"
   spawner: "&6[試煉生怪磚·通告]&e 恭喜玩家 &f%player%&e 征服試煉生怪磚 &8[&e%name%&8]&e，勇奪戰利品大獎: &r%item%&e！"
 
 settings:
@@ -2994,3 +3008,427 @@ text:
     mark-updated:
       m1: "&8[&6CustomLootX&8] &5[試煉生怪磚·NMS]&c NMS 設定 nextSpawnData 異常: {message}"
       m2: "&8[&6CustomLootX&8] &5[試煉生怪磚·預覽]&c 更新試煉生怪磚預覽實體失敗: {message}"
+
+# ------------------------------------------------------------------------------
+# 運行資料儲存 (主控台訊息)
+# ------------------------------------------------------------------------------
+storage:
+  using: "&7運行資料儲存方式: &f{type}"
+  connect-failed: "&c無法建立 {type} 儲存: {error}"
+  fallback-yaml: "&e已暫時改用 YAML 檔案儲存，請檢查 config.yml 的 storage 設定後重新啟動伺服器"
+  unknown-type: "&e未知的 storage.type: {value}，改用 sqlite"
+  invalid-server-id: "&estorage.server-id 只能使用英文、數字、底線與減號 (1~64 字)，已改用 default: {value}"
+  invalid-table-prefix: "&estorage.table-prefix 只能使用英文、數字與底線 (最多 32 字)，已改用 clx_: {value}"
+  invalid-sqlite-file: "&estorage.sqlite-file 必須在插件資料夾內，已改用 data/storage.db: {value}"
+  imported: "&a已把 {count} 份舊的 YAML 運行資料匯入 {type}（失敗 {failed} 份），原檔案已搬到 {folder}"
+  import-failed: "&c匯入 {id} 失敗: {error}"
+  sql-error: "&c運行資料 {action} {id} 失敗: {error}"
+
+# ------------------------------------------------------------------------------
+# 自訂箱子
+# 變數用 {名稱} 表示；顏色支援 & 色碼
+# ------------------------------------------------------------------------------
+chest:
+  draft-type: "自訂箱子"
+  # 開箱介面標題 (全服共用模式也會用來命名方塊)
+  inventory-title: "&8{name}"
+  # /clx list chest 的每一行
+  list-line: "&f- &e{name} &7({container}&7, {size} 格, {distribution}&7, {refill}&7) - &f{count} &7件物品"
+
+  enum:
+    distribution:
+      per_player: "&b每人一份"
+      shared: "&6全服共用"
+    fill:
+      random: "&e隨機抽獎"
+      fixed: "&d固定擺放"
+    refill:
+      player-cooldown: "&a個人冷卻"
+      global-cooldown: "&6全服冷卻"
+      timed: "&b定時重置"
+      manual-player: "&c每人一次 (不自動重置)"
+      manual-shared: "&c不自動重置"
+
+  item:
+    blank-name: "&a[自訂箱子] &f未設定"
+    blank-lore:
+      - "&7手持對空氣右鍵開啟設定精靈"
+      - "&7設定完成前無法放置"
+    name: "&a[自訂箱子] &f{name}"
+    lore:
+      - "&7配置: &e{name}"
+      - "&7容量: &f{size} 格"
+      - "&7分配: {distribution}"
+      - "&7補貨: {refill}"
+      - "&7戰利品: {loot}"
+      - "&7鑰匙: &f{key}"
+      - ""
+      - "&8手持對空氣右鍵可重新編輯，對地面右鍵放置"
+    refill-time: "&7 ({time})"
+    loot-random: "&e每次 {min}~{max} 件 &7(獎池 {count} 項)"
+    loot-fixed: "&d固定 {count} 格"
+    no-key: "不需要"
+
+  msg:
+    created: "&a已創建全新自訂箱子！手持對空氣右鍵開始設定。"
+    saved: "&a已成功儲存自訂箱子配置: &e{name}&a！"
+    protected: "&c這個箱子受到保護，無法破壞！"
+    no-room: "&c旁邊沒有空間放大箱子的另一半！"
+    key-required: "&c需要鑰匙 &e{key} &c才能打開這一輪的戰利品！請把鑰匙拿在主手。"
+    empty-refill-in: "&7箱子是空的，&e{time} &7後補貨"
+    empty-no-refill: "&7箱子是空的，不會自動補貨"
+    reset-usage: "&c用法: /{label} chestreset [資料夾] <箱子名稱> [玩家]"
+    reset-all: "&a已重置箱子配置 &e{name}&a（{count} 個箱子），下次打開時重新產生戰利品。"
+    reset-player: "&a已重置 &e{player} &a在箱子配置 &e{name} &a的那一份（{count} 個箱子）。"
+    reset-player-shared: "&c全服共用的箱子沒有個人份，請不要指定玩家。"
+
+  wizard:
+    unset-name: "<未設定>"
+
+  log:
+    loaded: "&a已載入 {templates} 個自訂箱子配置 ({folders} 個資料夾)"
+    load-failed: "&c讀取箱子配置 {file} 失敗: {error}"
+    duplicate: "&e箱子配置名稱重複: {name} ({file})，已略過"
+    folder-warning: "&e箱子資料夾: {msg}"
+    save-failed: "&c儲存箱子配置 {name} 失敗: {error}"
+    runtime-save-failed: "&c儲存箱子運行資料失敗: {error}"
+
+  gui:
+    common:
+      filler:
+        name: " "
+      enabled: "&a開啟"
+      disabled: "&c關閉"
+      air: "&7落空 (什麼都不給)"
+      not-set: "&c未設定"
+      broadcast-tag: "&6✦ 全服通告"
+      limit-tag: "&c✦ 有出貨上限"
+      back:
+        name: "&e← 上一步"
+      close:
+        name: "&c關閉"
+        lore:
+          - "&7關閉後自動存成草稿"
+      next:
+        name: "&a下一步 →"
+      prev:
+        name: "&e上一頁"
+        lore:
+          - "&7前往第 {page} 頁"
+      next-page:
+        name: "&e下一頁"
+        lore:
+          - "&7前往第 {page} 頁"
+
+    step1:
+      title: "&8自訂箱子 [1/4] 基本設定"
+      name:
+        name: "&e配置名稱"
+        lore:
+          - "&7目前: &f{name}"
+          - ""
+          - "&a左鍵在聊天室輸入名稱"
+          - "&7可寫成 資料夾/名稱 分類"
+      name-prompt: "&e請在聊天室輸入箱子配置名稱 (英文字母、數字與底線)，輸入 &ccancel &e取消："
+      container:
+        name: "&e容器方塊"
+        lore:
+          - "&7目前: &f{container}"
+          - ""
+          - "&a左鍵選擇其他容器"
+      size:
+        name: "&e大小"
+        lore:
+          - "&7目前: &f{size}"
+          - ""
+          - "&a左鍵切換小箱子 / 大箱子"
+          - "&7大箱子放下時會自動在旁邊補上另一半"
+      size-small: "小箱子 (27 格)"
+      size-large: "大箱子 (54 格)"
+      size-locked:
+        name: "&7大小: 27 格"
+        lore:
+          - "&7木桶與界伏盒只有 27 格"
+      distribution:
+        name: "&e戰利品分配"
+        lore:
+          - "&7目前: {mode}"
+          - ""
+          - "&b每人一份&7: 每位玩家打開都是自己的內容"
+          - "&6全服共用&7: 只有一份，先拿先得"
+          - ""
+          - "&a左鍵切換"
+      next-locked:
+        name: "&c請先設定名稱"
+
+    container:
+      title: "&8選擇容器方塊"
+      option:
+        name: "&f{container}"
+        lore:
+          - "&7可做大箱子: {large}"
+          - "&a左鍵選擇"
+      selected:
+        name: "&a✔ {container}"
+        lore:
+          - "&7可做大箱子: {large}"
+          - "&a目前選擇"
+
+    step2:
+      title: "&8自訂箱子 [2/4] 補貨與保護"
+      refill:
+        name: "&e補貨方式"
+        lore:
+          - "&7目前: {mode}"
+          - ""
+          - "&a個人冷卻&7: 自己那份產生後經過設定時間再補"
+          - "&6全服冷卻&7: 補貨後第一次被打開開始計時"
+          - "&b定時重置&7: 每隔固定時間全部重新產生"
+          - "&c不自動重置&7: 只能用 /clx chestreset 補貨"
+          - ""
+          - "&a左鍵切換"
+      time:
+        name: "&e補貨時間: &f{time}"
+        lore:
+          - "&a左鍵調整"
+      time-unused:
+        name: "&7補貨時間"
+        lore:
+          - "&7目前的補貨方式不需要時間"
+      fill:
+        name: "&e戰利品擺放"
+        lore:
+          - "&7目前: {mode}"
+          - ""
+          - "&e隨機抽獎&7: 依機率抽 N~M 件放在隨機格子"
+          - "&d固定擺放&7: 照你擺的格子放，每格可設機率"
+          - ""
+          - "&a左鍵切換"
+      deposit:
+        name: "&e玩家可放入物品: {state}"
+        lore:
+          - "&7關閉時玩家只能拿，不能放"
+          - "&7(每人一份 + 開啟 = 每個箱子都是私人倉庫)"
+          - "&a左鍵切換"
+      clear:
+        name: "&e關閉時清空未拿走的: {state}"
+        lore:
+          - "&7開啟後沒拿走的物品在關箱時消失"
+          - "&a左鍵切換"
+      break:
+        name: "&e禁止玩家破壞: {state}"
+        lore:
+          - "&7開啟後只有管理員能拆，爆炸也炸不掉"
+          - "&7允許破壞時只掉普通方塊"
+          - "&a左鍵切換"
+      automation:
+        name: "&e禁止自動搬運: {state}"
+        lore:
+          - "&7漏斗、漏斗礦車、投擲器、銅傀儡"
+          - "&a左鍵切換"
+      automation-locked:
+        name: "&7禁止自動搬運: 一律開啟"
+        lore:
+          - "&7每人一份的方塊本身不放物品，"
+          - "&7所有自動搬運都會被擋下"
+      key:
+        name: "&e需要鑰匙: {state}"
+        lore:
+          - "&7目前鑰匙: &f{key}"
+          - "&7鑰匙只在產生新一輪戰利品時扣 1 個"
+          - "&a左鍵切換"
+      key-setup:
+        name: "&e設定鑰匙"
+        lore:
+          - "&a左鍵開啟"
+
+    time:
+      title: "&8補貨時間"
+      current:
+        name: "&e目前: &f{time}"
+      m1d:
+        name: "&c-1 天"
+      m1h:
+        name: "&c-1 小時"
+      m10m:
+        name: "&c-10 分鐘"
+      m1m:
+        name: "&c-1 分鐘"
+      p1m:
+        name: "&a+1 分鐘"
+      p10m:
+        name: "&a+10 分鐘"
+      p1h:
+        name: "&a+1 小時"
+      p1d:
+        name: "&a+1 天"
+      input:
+        name: "&e聊天室輸入秒數"
+        lore:
+          - "&7範圍 1 ~ 31536000 秒"
+      prompt: "&e請在聊天室輸入補貨秒數 (1 ~ 31536000)，輸入 &ccancel &e取消："
+      invalid: "&c請輸入 1 ~ 31536000 的整數！"
+
+    key:
+      title: "&8箱子鑰匙設定"
+      help:
+        name: "&e如何設定鑰匙"
+        lore:
+          - "&7拿著任何物品左鍵中間格，"
+          - "&7就會複製一份當作鑰匙 (不會拿走你的物品)"
+          - "&7比對材質、名稱、說明、模型與附魔"
+      slot-lore:
+        - ""
+        - "&a拿著物品左鍵換成新的鑰匙"
+      reset:
+        name: "&e還原為試煉鑰匙"
+      give:
+        name: "&e給我一把鑰匙"
+      given: "&a已給你一把鑰匙。"
+
+    pool:
+      title: "&8自訂箱子 [3/4] 隨機獎池"
+      item-lore:
+        - ""
+        - "&7權重: &e{chance}"
+        - "&a空手左鍵設定機率 / 上限 / 通告"
+        - "&a拿著物品左鍵替換"
+      add-air:
+        name: "&7新增落空項目"
+      distribute:
+        name: "&e平均分配機率"
+      total-ok:
+        name: "&a總機率 {total}"
+      total-bad:
+        name: "&c總機率 {total}"
+        lore:
+          - "&7必須剛好 100%"
+      rolls:
+        name: "&e每次抽 {min} ~ {max} 件"
+        lore:
+          - "&a左鍵調整"
+      next-locked:
+        name: "&c總機率必須是 100%"
+      invalid: "&c隨機獎池的總機率必須剛好 100% 且至少一項！"
+
+    fixed:
+      title: "&8自訂箱子 [3/4] 固定擺放"
+      item-lore:
+        - ""
+        - "&7出現機率: &e{chance}"
+        - "&a空手左鍵設定機率 / 上限 / 通告 / 移除"
+        - "&a拿著物品左鍵替換"
+      outside:
+        name: "&8(超出箱子容量)"
+      info:
+        name: "&e已擺放 {count} / {size} 格"
+        lore:
+          - "&7拿著物品左鍵空格放入 (預設 100% 出現)"
+      next-locked:
+        name: "&c至少擺一格"
+      empty: "&c固定擺放至少要擺一格物品！"
+
+    rolls:
+      title: "&8每次抽出件數"
+      min:
+        name: "&e最少 {value} 件"
+      max:
+        name: "&e最多 {value} 件"
+      min-minus:
+        name: "&c最少 -1"
+      min-plus:
+        name: "&a最少 +1"
+      max-minus:
+        name: "&c最多 -1"
+      max-plus:
+        name: "&a最多 +1"
+
+    chance:
+      title: "&8物品設定"
+      m10:
+        name: "&c-10%"
+      m1:
+        name: "&c-1%"
+      m01:
+        name: "&c-0.1%"
+      m001:
+        name: "&c-0.01%"
+      p001:
+        name: "&a+0.01%"
+      p01:
+        name: "&a+0.1%"
+      p1:
+        name: "&a+1%"
+      p10:
+        name: "&a+10%"
+      input:
+        name: "&e聊天室輸入機率"
+        lore:
+          - "&7範圍 0.00001 ~ 100"
+      prompt: "&e請在聊天室輸入機率 (0.00001 ~ 100)，輸入 &ccancel &e取消："
+      fill:
+        name: "&6補足到 100%"
+        lore:
+          - "&7設為 {need}"
+      remove:
+        name: "&c移除這個物品"
+      broadcast:
+        name: "&e全服通告: {state}"
+        lore:
+          - "&7抽中時向全服廣播"
+      unlimited: "無限制"
+      limit-server-daily:
+        name: "&e全服每日上限: &f{value}"
+        lore:
+          - "&a左鍵輸入 (0 = 無限制)"
+      limit-server-monthly:
+        name: "&e全服每月上限: &f{value}"
+        lore:
+          - "&a左鍵輸入 (0 = 無限制)"
+      limit-player-daily:
+        name: "&e個人每日上限: &f{value}"
+        lore:
+          - "&a左鍵輸入 (0 = 無限制)"
+      limit-player-total:
+        name: "&e個人終生上限: &f{value}"
+        lore:
+          - "&a左鍵輸入 (0 = 無限制)"
+      limit-prompt: "&e請在聊天室輸入「{label}」(0 = 無限制)，輸入 &ccancel &e取消："
+      limit-invalid: "&c請輸入 0 ~ 1000000 的整數！"
+
+    confirm:
+      title: "&8自訂箱子 [4/4] 確認儲存"
+      basic:
+        name: "&e基本設定"
+        lore:
+          - "&7名稱: &f{name}"
+          - "&7容器: &f{container} &7({size} 格)"
+          - "&7分配: {distribution}"
+          - "&a左鍵返回修改"
+      refill:
+        name: "&e補貨"
+        lore:
+          - "&7{refill}"
+          - "&a左鍵返回修改"
+      loot:
+        name: "&e戰利品"
+        lore:
+          - "&7{loot}"
+          - "&a左鍵返回修改"
+      options:
+        name: "&e保護與限制"
+        lore:
+          - "&7可放入物品: {deposit}"
+          - "&7關閉時清空: {clear}"
+          - "&7禁止破壞: {break}"
+          - "&7禁止自動搬運: {automation}"
+          - "&7鑰匙: &f{key}"
+          - "&a左鍵返回修改"
+      abandon:
+        name: "&c放棄變更"
+        lore:
+          - "&7刪除草稿並還原"
+      save:
+        name: "&a確認儲存"
+        lore:
+          - "&7儲存為 &e{name}"

@@ -130,7 +130,7 @@ public class VaultWizardStep1Gui extends CustomGuiHolder {
                         String origName = context.getOriginalName();
                         clre20.customLootX.util.TemplateFolders.NameInput in = clre20.customLootX.gui.wizard.NameInputHelper.validate(
                                 context.getPlugin(), player, input, clre20.customLootX.gui.wizard.NameInputHelper.NAME_BASIC,
-                                n -> context.getPlugin().getVaultTemplateManager().getTemplate(n) != null
+                                n -> context.getPlugin().getVaultTemplateManager().getIndex().contains(n)
                                         && (!context.isEditingExisting() || (origName != null && !origName.equalsIgnoreCase(n))));
                         if (in != null) {
                             context.getTemplate().setName(in.name());

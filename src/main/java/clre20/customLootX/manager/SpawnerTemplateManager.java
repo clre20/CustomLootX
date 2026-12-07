@@ -42,7 +42,6 @@ public class SpawnerTemplateManager {
     private final File spawnerDir;
     // 資料夾索引：名稱 -> 子資料夾 / 檔案 (支援 /data 內以資料夾分類)
     private final clre20.customLootX.util.TemplateIndex index = new clre20.customLootX.util.TemplateIndex();
-    private final File runtimeFile;
     private final Map<String, SpawnerTemplate> templates = new ConcurrentHashMap<>();
 
     // 運行期冷卻與紀錄：locationKey = "world:x:y:z"
@@ -76,7 +75,6 @@ public class SpawnerTemplateManager {
         if (!spawnerDir.exists()) {
             spawnerDir.mkdirs();
         }
-        this.runtimeFile = new File(plugin.getDataFolder(), "data/spawner_runtime.yml");
         loadAll();
         loadRuntimeData();
     }
@@ -430,7 +428,10 @@ public class SpawnerTemplateManager {
 
     public SpawnerTemplate getTemplate(String name) {
         if (name == null) return null;
-        return templates.get(name.toLowerCase());
+        SpawnerTemplate t = templates.get(name.toLowerCase());
+        if (t != null) return t;
+        String alias = clre20.customLootX.util.RenameAliases.resolve("spawner", name);
+        return alias == null ? null : templates.get(alias);
     }
 
     public Collection<SpawnerTemplate> getAllTemplates() {
@@ -1214,8 +1215,8 @@ public class SpawnerTemplateManager {
     // ==========================================
 
     public void loadRuntimeData() {
-        if (!runtimeFile.exists()) return;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(runtimeFile);
+        if (!clre20.customLootX.storage.Storage.store().exists(clre20.customLootX.storage.StorageIds.SPAWNER)) return;
+        YamlConfiguration yaml = clre20.customLootX.storage.Storage.store().load(clre20.customLootX.storage.StorageIds.SPAWNER);
 
         // 載入已放置生怪磚
         placedSpawners.clear();
@@ -1333,7 +1334,7 @@ public class SpawnerTemplateManager {
             }
 
             try {
-                AsyncIO.writeYamlAtomic(yaml, runtimeFile);
+                clre20.customLootX.storage.Storage.store().save(clre20.customLootX.storage.StorageIds.SPAWNER, yaml);
             } catch (IOException e) {
                 dirty = true;
                 plugin.logWarn(Lang.t("text.spawner-template-manager.save-runtime-data.m1", "message", e.getMessage()));

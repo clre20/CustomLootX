@@ -33,7 +33,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LootLimitManager {
 
     private final CustomLootX plugin;
-    private final File dataFile;
 
     // date -> (fullKey -> serverCount)
     private final Map<String, Map<String, Integer>> dailyServerCounts = new ConcurrentHashMap<>();
@@ -46,7 +45,6 @@ public class LootLimitManager {
 
     public LootLimitManager(CustomLootX plugin) {
         this.plugin = plugin;
-        this.dataFile = new File(plugin.getDataFolder(), "data/loot_limits.yml");
         load();
         startAutoSaveTask();
     }
@@ -298,11 +296,11 @@ public class LootLimitManager {
      * 從磁碟讀取上限紀錄
      */
     public synchronized void load() {
-        if (!dataFile.exists()) {
+        if (!clre20.customLootX.storage.Storage.store().exists(clre20.customLootX.storage.StorageIds.LOOT_LIMITS)) {
             return;
         }
 
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(dataFile);
+        YamlConfiguration yaml = clre20.customLootX.storage.Storage.store().load(clre20.customLootX.storage.StorageIds.LOOT_LIMITS);
 
         // 讀取日紀錄
         ConfigurationSection datesSec = yaml.getConfigurationSection("dates");
@@ -587,7 +585,7 @@ public class LootLimitManager {
      * 計數器皆為 ConcurrentHashMap，可安全地在背景執行緒走訪；先清除 dirty 旗標再序列化，期間的新變動會留待下一輪存檔，不會遺失。
      */
     public void save(boolean sync) {
-        if (!dirty && dataFile.exists()) {
+        if (!dirty) {
             return;
         }
         dirty = false;
@@ -652,7 +650,7 @@ public class LootLimitManager {
         }
 
         try {
-            AsyncIO.writeYamlAtomic(yaml, dataFile);
+            clre20.customLootX.storage.Storage.store().save(clre20.customLootX.storage.StorageIds.LOOT_LIMITS, yaml);
         } catch (IOException e) {
             dirty = true; // 下一輪重試
             plugin.logError(Lang.t("text.loot-limit-manager.write-to-disk.m1", "message", e.getMessage()));

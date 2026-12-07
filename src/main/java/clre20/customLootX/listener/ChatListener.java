@@ -25,4 +25,10 @@ public class ChatListener implements Listener {
             plugin.getChatInputManager().handleChat(player, plainMessage);
         }
     }
+
+    /** 離線時取消等待中的聊天輸入，避免逾時回呼對離線玩家開介面 */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        plugin.getChatInputManager().cancelInput(event.getPlayer());
+    }
 }

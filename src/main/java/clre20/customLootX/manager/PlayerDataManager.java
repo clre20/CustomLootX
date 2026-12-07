@@ -15,11 +15,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.LinkedHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -39,17 +39,12 @@ public class PlayerDataManager implements Listener {
     private static final long IDLE_EVICT_MILLIS = 5L * 60L * 1000L;
 
     private final CustomLootX plugin;
-    private final File playerdataFolder;
     private final Map<UUID, PlayerData> dataCache = new ConcurrentHashMap<>();
     // 最近一次被存取的時間 (用於回收離線玩家快取)
     private final Map<UUID, Long> lastAccess = new ConcurrentHashMap<>();
 
     public PlayerDataManager(CustomLootX plugin) {
         this.plugin = plugin;
-        this.playerdataFolder = new File(plugin.getDataFolder(), "playerdata");
-        if (!playerdataFolder.exists()) {
-            playerdataFolder.mkdirs();
-        }
 
         // 註冊玩家進出監聽器，即時預載與安全儲存釋放記憶體
         Bukkit.getPluginManager().registerEvents(this, plugin);
@@ -104,7 +99,8 @@ public class PlayerDataManager implements Listener {
      * 從磁碟載入指定玩家的 YML 設定檔
      */
     public PlayerData loadFromFile(UUID uuid) {
-        File file = new File(playerdataFolder, uuid.toString() + ".yml");
+        String docId = clre20.customLootX.storage.StorageIds.player(uuid);
+        clre20.customLootX.storage.DocumentStore store = clre20.customLootX.storage.Storage.store();
         String playerName = "Unknown";
         Player p = Bukkit.getPlayer(uuid);
         if (p != null) {
@@ -113,13 +109,12 @@ public class PlayerDataManager implements Listener {
 
         PlayerData data = new PlayerData(uuid, playerName);
 
-        if (!file.exists()) {
-            data.setDirty(true);
-            return data;
-        }
-
         try {
-            YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+            YamlConfiguration yaml = store.load(docId);
+            if (yaml.getKeys(false).isEmpty()) {
+                data.setDirty(true);
+                return data;
+            }
             String storedName = yaml.getString("name", playerName);
             data.setName(p != null ? playerName : storedName);
 
@@ -183,6 +178,20 @@ public class PlayerDataManager implements Listener {
                 }
             }
 
+            // 讀取自訂箱子 (每人一份) 內容；已不存在的箱子直接略過，避免資料無限增長
+            ChestTemplateManager chests = plugin.getChestTemplateManager();
+            for (Map<?, ?> m : yaml.getMapList("chests")) {
+                Object loc = m.get("loc");
+                if (loc == null) continue;
+                String locKey = String.valueOf(loc);
+                if (chests != null && !chests.isPrimaryPlaced(locKey)) continue;
+                String d = m.get("data") == null ? null : String.valueOf(m.get("data"));
+                long gen = (m.get("generated") instanceof Number n) ? n.longValue() : 0L;
+                long cyc = (m.get("cycle") instanceof Number n) ? n.longValue() : 0L;
+                int tok = (m.get("token") instanceof Number n) ? n.intValue() : 0;
+                data.putChestInstance(locKey, new clre20.customLootX.model.ChestInstance(d, gen, 0L, cyc, tok));
+            }
+
             data.setDirty(false);
         } catch (Throwable t) {
             plugin.logWarn(Lang.t("text.player-data-manager.load-from-file.m1", "uuid", uuid, "message", t.getMessage()));
@@ -202,7 +211,8 @@ public class PlayerDataManager implements Listener {
     private record Snapshot(UUID uuid, String name, long lastSeen,
                             List<String> openedVaults, Map<String, Long> vaultCds,
                             List<String> completedSpawners, Map<String, Long> spawnerCds,
-                            Map<String, Integer> lootTotals, Map<String, Map<String, Integer>> lootDailies) {
+                            Map<String, Integer> lootTotals, Map<String, Map<String, Integer>> lootDailies,
+                            Map<String, clre20.customLootX.model.ChestInstance> chests) {
     }
 
     private Snapshot snapshot(PlayerData data) {
@@ -223,12 +233,20 @@ public class PlayerDataManager implements Listener {
                 new ArrayList<>(data.getCompletedSpawners()),
                 new HashMap<>(data.getSpawnerCooldowns()),
                 new HashMap<>(data.getLootTotalCounts()),
-                lootDailies
+                lootDailies,
+                copyChests(data)
         );
     }
 
+    private static Map<String, clre20.customLootX.model.ChestInstance> copyChests(PlayerData data) {
+        Map<String, clre20.customLootX.model.ChestInstance> out = new HashMap<>();
+        for (Map.Entry<String, clre20.customLootX.model.ChestInstance> e : data.getChestInstances().entrySet()) {
+            out.put(e.getKey(), e.getValue().copy());
+        }
+        return out;
+    }
+
     private void writeSnapshot(Snapshot s) {
-        File file = new File(playerdataFolder, s.uuid().toString() + ".yml");
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("uuid", s.uuid().toString());
         yaml.set("name", s.name());
@@ -272,8 +290,24 @@ public class PlayerDataManager implements Listener {
             }
         }
 
+        // 自訂箱子 (每人一份) 內容
+        if (!s.chests().isEmpty()) {
+            List<Map<String, Object>> list = new ArrayList<>(s.chests().size());
+            for (Map.Entry<String, clre20.customLootX.model.ChestInstance> e : s.chests().entrySet()) {
+                clre20.customLootX.model.ChestInstance ci = e.getValue();
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("loc", e.getKey());
+                m.put("generated", ci.getGeneratedAt());
+                if (ci.getCycle() != 0) m.put("cycle", ci.getCycle());
+                if (ci.getToken() != 0) m.put("token", ci.getToken());
+                if (ci.getData() != null) m.put("data", ci.getData());
+                list.add(m);
+            }
+            yaml.set("chests", list);
+        }
+
         try {
-            AsyncIO.writeYamlAtomic(yaml, file);
+            clre20.customLootX.storage.Storage.store().save(clre20.customLootX.storage.StorageIds.player(s.uuid()), yaml);
         } catch (IOException e) {
             plugin.logWarn(Lang.t("text.player-data-manager.write-snapshot.m1", "uuid", s.uuid(), "message", e.getMessage()));
         }
@@ -430,12 +464,10 @@ public class PlayerDataManager implements Listener {
 
         // 2. 於 I/O 佇列中掃描磁碟 playerdata/*.yml 處理離線玩家檔案 (排在上述存檔之後)
         AsyncIO.submit(() -> {
-            File[] files = playerdataFolder.listFiles((dir, name) -> name.endsWith(".yml"));
-            if (files == null || files.length == 0) return;
-
-            for (File file : files) {
-                String fileName = file.getName();
-                String uuidStr = fileName.substring(0, fileName.length() - 4);
+            clre20.customLootX.storage.DocumentStore store = clre20.customLootX.storage.Storage.store();
+            for (String docId : store.list(clre20.customLootX.storage.StorageIds.PLAYER_PREFIX)) {
+                String fileName = docId;
+                String uuidStr = docId.substring(clre20.customLootX.storage.StorageIds.PLAYER_PREFIX.length());
                 try {
                     UUID u = UUID.fromString(uuidStr);
                     if (cachedUuids.contains(u) || dataCache.containsKey(u)) {
@@ -445,7 +477,7 @@ public class PlayerDataManager implements Listener {
                 } catch (Exception ignored) {}
 
                 try {
-                    YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+                    YamlConfiguration yaml = store.load(docId);
                     boolean modified = false;
 
                     if (resetTotal) {
@@ -501,7 +533,7 @@ public class PlayerDataManager implements Listener {
                     }
 
                     if (modified) {
-                        AsyncIO.writeYamlAtomic(yaml, file);
+                        store.save(docId, yaml);
                     }
                 } catch (Exception e) {
                     plugin.logWarn(Lang.t("text.player-data-manager.reset-all-players-limits.m1", "file-name", fileName, "message", e.getMessage()));

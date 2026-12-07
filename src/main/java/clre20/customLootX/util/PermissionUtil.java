@@ -117,7 +117,9 @@ public final class PermissionUtil {
         } catch (Throwable ignored) {
         }
 
-        // 方式三：若玩家為 OP 且前述機制皆無法檢測（極罕見情況），原版預設 OP 等級為 4
-        return 4;
+        // 方式三：前述機制皆無法檢測時視為等級 1 (不給管理權限)。
+        // 3.9.1 以前這裡回傳 4，偵測失敗時等級 1 的 OP 也能使用所有管理功能；改為保守處理，
+        // 需要時請用權限插件給予 customlootx.admin。
+        return 1;
     }
 }

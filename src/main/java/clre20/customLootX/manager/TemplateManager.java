@@ -253,7 +253,10 @@ public class TemplateManager {
 
     public LootTemplate getTemplate(String name) {
         if (name == null) return null;
-        return templates.get(name.toLowerCase());
+        LootTemplate t = templates.get(name.toLowerCase());
+        if (t != null) return t;
+        String alias = clre20.customLootX.util.RenameAliases.resolve("suspicious", name);
+        return alias == null ? null : templates.get(alias);
     }
 
     public boolean hasTemplate(String name) {

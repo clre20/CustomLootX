@@ -1,12 +1,12 @@
 # CustomLootX
 
-![Release](https://img.shields.io/badge/Release-v3.9.1-orange.svg)
-![Version](https://img.shields.io/badge/Minecraft-1.21.x%20%7C%2026.x-brightgreen.svg)
+![Release](https://img.shields.io/badge/Release-v3.10.0-orange.svg)
+![Version](https://img.shields.io/badge/Minecraft-26.3%2B-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/Platform-Paper%20%7C%20Purpur-blue.svg)
 
-**CustomLootX** 是專為 **Minecraft 1.21.x ~ 26.x** 伺服器設計的進階戰利品與試煉機制管理插件。
+**CustomLootX** 是專為 **Minecraft 26.3 以上** 伺服器設計的進階戰利品與試煉機制管理插件。
 
-整合 **自訂可疑方塊（可疑沙／可疑礫石）**、**自訂試煉寶庫** 與 **自訂試煉生怪磚**，全程使用視覺化的 **設定精靈 GUI**，不用手動編輯 YML，就能打造副本、解謎、探索與戰鬥獎勵。
+整合 **自訂可疑方塊（可疑沙／可疑礫石）**、**自訂試煉寶庫**、**自訂試煉生怪磚** 與 **自訂箱子**，全程使用視覺化的 **設定精靈 GUI**，不用手動編輯 YML，就能打造副本、解謎、探索與戰鬥獎勵。
 
 > **版本檢查提示**：若伺服器有安裝 [HttpHub](https://github.com/clre20/HttpHub)，本插件自動由 HttpHub 集中處理版本檢查與管理員登入通知，避免各插件自開連線與背景執行緒。
 
@@ -61,11 +61,25 @@
 * 有新版本時，具備 `customlootx.version` 權限的玩家登入 3 秒後收到提醒；`config.yml` 的 `update-checker` 可關閉。
 
 ### 8. 資料夾分類（大量配置）
-* `/data/suspicious`、`/data/vault`、`/data/spawner` 內可用子資料夾分類，最多 5 層（例如 `data/spawner/dungeon1/floor2/boss.yml`）。資料夾名稱只能用英文字母、數字、底線與減號。
+* `/data/suspicious`、`/data/vault`、`/data/spawner`、`/data/chest` 內可用子資料夾分類，最多 5 層（例如 `data/spawner/dungeon1/floor2/boss.yml`）。資料夾名稱只能用英文字母、數字、底線與減號。
 * 配置名稱（檔名）在同一類型內仍是唯一識別，資料夾只負責整理：直接在後台把檔案搬進資料夾後 `/clx reload` 即可，世界上已放置的方塊與手上的物品不受影響。
 * 指令在名稱前多一個資料夾欄位，例如 `/clx give spawner dungeon1 boss`；放在根目錄的配置不用填資料夾。也接受 `dungeon1/boss` 寫法，或只打名稱。
 * 精靈輸入名稱時可寫 `資料夾/名稱` 放進資料夾、`/名稱` 放回根目錄；只寫名稱則維持原本位置。
 * 同名檔案出現在不同資料夾時，保留較淺層的那一個並在後台警告。
+
+### 9. 自訂箱子（3.10.0 新增）
+* **容器**：箱子、陷阱箱、木桶、銅箱（四種氧化階段與上蠟版本）、界伏盒（17 色）。箱子、陷阱箱與銅箱可選大箱子（54 格），放下時自動在旁邊補上另一半。
+* **分配方式**：**每人一份**（每位玩家打開看到自己的內容，互不搶）或 **全服共用**（只有一份，先拿先得）。
+* **戰利品擺放**：**隨機抽獎**（依機率抽 N～M 件放在隨機格子）或 **固定擺放**（照你擺的格子放，每格各自設出現機率）。
+* **補貨方式**：個人冷卻、全服冷卻、定時重置、不自動重置；任何模式都可用 `/clx chestreset` 強制補貨，也能只重置某位玩家的那一份。
+* **可選保護**（每個配置各自開關）：禁止玩家破壞（爆炸、凋零也打不掉）、禁止漏斗／礦車／投擲器／銅傀儡搬運、需要鑰匙（只在產生新一輪戰利品時扣 1 個）、關閉時清空未拿走的物品、是否允許玩家放入物品。
+* 允許破壞時只掉普通方塊；出貨上限、全服通告、資料夾分類、草稿保護與改名後舊物品仍可用，和其他類型一致。
+
+### 10. 運行資料儲存（3.10.0 新增）
+* 冷卻、出貨紀錄、玩家資料、每人一份的箱子內容可存成 **YAML**、**SQLite**（預設）或 **MySQL**（`config.yml` 的 `storage`）。
+* 配置檔永遠是 `data/` 資料夾裡的 YAML，照樣可以直接修改後 `/clx reload`。
+* 第一次改用 SQLite／MySQL 時，舊的 YAML 運行資料自動匯入，原檔搬到 `data/legacy-backup/` 保留。
+* 多台伺服器共用同一個 MySQL 時，玩家個人資料共用，方塊冷卻與全服上限依 `storage.server-id` 分開。
 
 ## 指令與權限
 
@@ -73,14 +87,15 @@
 
 | 指令 | 說明 | 執行端 | 權限節點 | 預設 |
 | :--- | :--- | :--- | :--- | :--- |
-| `/clx create <suspicious\|vault\|spawner> [ominous\|normal]` | 建立新的樣板物品（手持對空氣右鍵進入精靈） | 玩家 | `customlootx.admin` | OP 2 級以上 |
-| `/clx give <suspicious\|vault\|spawner> [資料夾] <名稱> [玩家] [數量]` | 給予已設定好的樣板方塊（控制台必須填玩家） | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
-| `/clx key [資料夾] <寶庫名稱> [玩家] [數量]` | 發放指定寶庫的專屬鑰匙 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
-| `/clx edit <suspicious\|vault\|spawner> [資料夾] <名稱>` | 開啟現有配置的精靈修改（不留草稿） | 玩家 | `customlootx.admin` | OP 2 級以上 |
-| `/clx list [suspicious\|vault\|spawner] [資料夾]` | 不帶參數顯示各類型數量與資料夾；指定類型（與資料夾）時列出該層內容 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
-| `/clx delete <suspicious\|vault\|spawner> [資料夾] <名稱>` | 刪除配置並清除相關草稿 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
+| `/clx create <suspicious\|vault\|spawner\|chest> [ominous\|normal]` | 建立新的樣板物品（手持對空氣右鍵進入精靈） | 玩家 | `customlootx.admin` | OP 2 級以上 |
+| `/clx give <suspicious\|vault\|spawner\|chest> [資料夾] <名稱> [玩家] [數量]` | 給予已設定好的樣板方塊（控制台必須填玩家） | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
+| `/clx key [chest] [資料夾] <名稱> [玩家] [數量]` | 發放寶庫或自訂箱子的鑰匙 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
+| `/clx edit <suspicious\|vault\|spawner\|chest> [資料夾] <名稱>` | 開啟現有配置的精靈修改（不留草稿） | 玩家 | `customlootx.admin` | OP 2 級以上 |
+| `/clx list [suspicious\|vault\|spawner\|chest] [資料夾]` | 不帶參數顯示各類型數量與資料夾；指定類型（與資料夾）時列出該層內容 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
+| `/clx delete <suspicious\|vault\|spawner\|chest> [資料夾] <名稱>` | 刪除配置並清除相關草稿 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
 | `/clx checklimit [玩家\|all]` | 查詢今日與終生的出貨累計 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
 | `/clx resetlimit <玩家\|all> [daily\|total\|all] [物品關鍵字]` | 重設出貨額度（`daily` 每日、`total` 終生、`all` 全部，可用關鍵字篩選物品） | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
+| `/clx chestreset [資料夾] <箱子名稱> [玩家]` | 強制自訂箱子補貨；指定玩家時只重置他的那一份 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
 | `/clx reload` | 重新載入 `config.yml`、`messages.yml` 與所有配置（在背景平行讀取） | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
 | `/clx version` | 查看版本並檢查 GitHub 更新 | 玩家／控制台 | `customlootx.version` | OP |
 | `/clx help` | 顯示完整的指令清單與用法 | 玩家／控制台 | `customlootx.admin` | OP 2 級以上 |
@@ -95,11 +110,14 @@
 | 項目 | 說明 |
 | :--- | :--- |
 | `update-checker.check-on-startup`、`update-checker.notify-on-join` | 版本檢查 |
+| `storage.type` | 運行資料儲存：`yaml`／`sqlite`（預設）／`mysql`（只在啟動時套用） |
+| `storage.sqlite-file`、`storage.mysql.*` | SQLite 檔案位置與 MySQL 連線 |
+| `storage.server-id`、`storage.table-prefix` | 多台伺服器共用資料庫時的伺服器名稱與資料表前綴 |
 | `sound.*` | 點擊、成功、錯誤、儲存、方塊重置的音效 |
 | `performance.async-console-log` | 後台日誌改由背景執行緒輸出 |
 | `performance.verbose-limit-logs` | 出貨上限的詳細計數日誌（除錯用） |
 | `performance.player-daily-retention-days` | 個人每日出貨紀錄保留天數 |
-| `performance.runtime-save-interval-seconds` | 寶庫／生怪磚／重置資料的自動存檔間隔 |
+| `performance.runtime-save-interval-seconds` | 寶庫／生怪磚／箱子／重置資料的自動存檔間隔 |
 | `performance.template-load-threads` | 讀取配置檔的平行執行緒數 |
 | `performance.chunk-sync-per-tick` | 區塊載入時每 tick 最多同步幾個方塊 |
 | `settings.spawner.victory-sound.*` | 試煉完成音效 |
@@ -110,8 +128,8 @@
 
 ## 系統環境與相依性
 
-* **支援核心**：Paper / Purpur 1.21.x ~ 26.x 或更高版本
-* **Java 版本**：Java 21 以上
+* **支援核心**：Paper / Purpur 26.3 或更新版本（3.10.0 起不再支援 1.21.x）
+* **Java 版本**：Java 25 以上
 * **相容插件**：
   * [MythicMobs](https://mythiccraft.io/)：試煉生怪磚可召喚 MythicMobs 生物，並自動取得展示用的基底模型
 
@@ -119,13 +137,13 @@
 
 # CustomLootX
 
-![Release](https://img.shields.io/badge/Release-v3.9.1-orange.svg)
-![Version](https://img.shields.io/badge/Minecraft-1.21.x%20%7C%2026.x-brightgreen.svg)
+![Release](https://img.shields.io/badge/Release-v3.10.0-orange.svg)
+![Version](https://img.shields.io/badge/Minecraft-26.3%2B-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/Platform-Paper%20%7C%20Purpur-blue.svg)
 
-**CustomLootX** is an advanced loot and trial mechanics plugin for **Minecraft 1.21.x ~ 26.x** servers.
+**CustomLootX** is an advanced loot and trial mechanics plugin for **Minecraft 26.3+** servers.
 
-It brings together **Custom Suspicious Blocks** (suspicious sand / gravel), **Custom Trial Vaults** and **Custom Trial Spawners**, all set up through a visual **Setup Wizard GUI**, so you can build dungeons, puzzles, exploration rewards and combat encounters without editing YAML by hand.
+It brings together **Custom Suspicious Blocks** (suspicious sand / gravel), **Custom Trial Vaults**, **Custom Trial Spawners** and **Custom Loot Chests**, all set up through a visual **Setup Wizard GUI**, so you can build dungeons, puzzles, exploration rewards and combat encounters without editing YAML by hand.
 
 > **Update Checker**: When [HttpHub](https://github.com/clre20/HttpHub) is installed, update checks and admin join notices are handled centrally by HttpHub, so each plugin doesn't open its own connections and background threads.
 
@@ -180,11 +198,25 @@ It brings together **Custom Suspicious Blocks** (suspicious sand / gravel), **Cu
 * Players with `customlootx.version` get a notice 3 seconds after joining when a new version is out; turn it off under `update-checker` in `config.yml`.
 
 ### 8. Folder Organization (Large Setups)
-* Templates under `/data/suspicious`, `/data/vault` and `/data/spawner` can be grouped into sub-folders, up to 5 levels deep (e.g. `data/spawner/dungeon1/floor2/boss.yml`). Folder names may use letters, digits, `_` and `-`.
+* Templates under `/data/suspicious`, `/data/vault`, `/data/spawner` and `/data/chest` can be grouped into sub-folders, up to 5 levels deep (e.g. `data/spawner/dungeon1/floor2/boss.yml`). Folder names may use letters, digits, `_` and `-`.
 * The template name (file name) stays the unique ID within its type; folders are only for organizing. Move files into folders and run `/clx reload` — placed blocks and items keep working.
 * Commands take an optional folder before the name, e.g. `/clx give spawner dungeon1 boss`; templates in the root need no folder. `dungeon1/boss` or just the name also work.
 * In the wizard, type `folder/name` to save into a folder, `/name` to move back to the root, or just the name to keep the current folder.
 * If the same name exists in two folders, the shallower one is kept and a warning is logged.
+
+### 9. Custom Loot Chests (new in 3.10.0)
+* **Containers**: chest, trapped chest, barrel, copper chests (all oxidation stages and waxed) and shulker boxes (17 colors). Chests, trapped chests and copper chests can be large (54 slots); the second half is placed automatically.
+* **Distribution**: **per player** (everyone sees their own loot) or **shared** (one copy, first come first served).
+* **Loot layout**: **random** (roll N–M items by chance into random slots) or **fixed** (items in the slots you choose, each slot with its own chance).
+* **Refill**: per-player cooldown, server-wide cooldown, timed reset or no automatic refill; `/clx chestreset` forces a refill for everyone or for one player.
+* **Optional protections** (per template): unbreakable by players (and explosions / withers), block hoppers / minecarts / droppers / copper golems, require a key (consumed only when a new round of loot is rolled), clear leftovers on close, allow or deny putting items in.
+* Breakable chests drop only a plain block. Loot limits, broadcasts, folders, drafts and rename handling work like the other types.
+
+### 10. Runtime Data Storage (new in 3.10.0)
+* Cooldowns, loot records, player data and per-player chest contents can be stored in **YAML**, **SQLite** (default) or **MySQL** (`storage` in `config.yml`).
+* Templates are always YAML files under `data/`; edit them and run `/clx reload` as before.
+* When switching to SQLite / MySQL for the first time, existing YAML runtime data is imported and the old files are moved to `data/legacy-backup/`.
+* With several servers on one MySQL database, player data is shared while block cooldowns and server-wide limits are separated by `storage.server-id`.
 
 ## Commands & Permissions
 
@@ -192,14 +224,15 @@ Main command: `/clx` (alias `/customlootx`).
 
 | Command | Description | Executor | Permission Node | Default |
 | :--- | :--- | :--- | :--- | :--- |
-| `/clx create <suspicious\|vault\|spawner> [ominous\|normal]` | Create a new template item (right-click air while holding it to open the wizard) | Player | `customlootx.admin` | OP level 2+ |
-| `/clx give <suspicious\|vault\|spawner> [folder] <name> [player] [amount]` | Give a configured template block (the console must name a player) | Player / Console | `customlootx.admin` | OP level 2+ |
-| `/clx key [folder] <vault_name> [player] [amount]` | Give the key for a vault | Player / Console | `customlootx.admin` | OP level 2+ |
-| `/clx edit <suspicious\|vault\|spawner> [folder] <name>` | Open the wizard for an existing template (no draft) | Player | `customlootx.admin` | OP level 2+ |
-| `/clx list [suspicious\|vault\|spawner] [folder]` | Without arguments: counts and folders per type; with a type (and folder): what's at that level | Player / Console | `customlootx.admin` | OP level 2+ |
-| `/clx delete <suspicious\|vault\|spawner> [folder] <name>` | Delete a template and its drafts | Player / Console | `customlootx.admin` | OP level 2+ |
+| `/clx create <suspicious\|vault\|spawner\|chest> [ominous\|normal]` | Create a new template item (right-click air while holding it to open the wizard) | Player | `customlootx.admin` | OP level 2+ |
+| `/clx give <suspicious\|vault\|spawner\|chest> [folder] <name> [player] [amount]` | Give a configured template block (the console must name a player) | Player / Console | `customlootx.admin` | OP level 2+ |
+| `/clx key [chest] [folder] <name> [player] [amount]` | Give the key for a vault or loot chest | Player / Console | `customlootx.admin` | OP level 2+ |
+| `/clx edit <suspicious\|vault\|spawner\|chest> [folder] <name>` | Open the wizard for an existing template (no draft) | Player | `customlootx.admin` | OP level 2+ |
+| `/clx list [suspicious\|vault\|spawner\|chest] [folder]` | Without arguments: counts and folders per type; with a type (and folder): what's at that level | Player / Console | `customlootx.admin` | OP level 2+ |
+| `/clx delete <suspicious\|vault\|spawner\|chest> [folder] <name>` | Delete a template and its drafts | Player / Console | `customlootx.admin` | OP level 2+ |
 | `/clx checklimit [player\|all]` | Show today's and lifetime claim counts | Player / Console | `customlootx.admin` | OP level 2+ |
 | `/clx resetlimit <player\|all> [daily\|total\|all] [item_keyword]` | Reset quotas (`daily`, `total` lifetime or `all`, optionally filtered by item keyword) | Player / Console | `customlootx.admin` | OP level 2+ |
+| `/clx chestreset [folder] <chest_name> [player]` | Force a loot chest refill; with a player, only that player's copy is reset | Player / Console | `customlootx.admin` | OP level 2+ |
 | `/clx reload` | Reload `config.yml`, `messages.yml` and all templates (read in parallel in the background) | Player / Console | `customlootx.admin` | OP level 2+ |
 | `/clx version` | Show the version and check GitHub for updates | Player / Console | `customlootx.version` | OP |
 | `/clx help` | Show the full command list and usage | Player / Console | `customlootx.admin` | OP level 2+ |
@@ -214,11 +247,14 @@ Main `config.yml` options:
 | Option | Description |
 | :--- | :--- |
 | `update-checker.check-on-startup`, `update-checker.notify-on-join` | Update checks |
+| `storage.type` | Runtime data storage: `yaml` / `sqlite` (default) / `mysql` (applied on startup only) |
+| `storage.sqlite-file`, `storage.mysql.*` | SQLite file and MySQL connection |
+| `storage.server-id`, `storage.table-prefix` | Server name and table prefix when several servers share a database |
 | `sound.*` | Sounds for click, success, error, save and block reset |
 | `performance.async-console-log` | Print console logs from a background thread |
 | `performance.verbose-limit-logs` | Detailed loot limit logs (for debugging) |
 | `performance.player-daily-retention-days` | Days to keep per-player daily records |
-| `performance.runtime-save-interval-seconds` | Auto-save interval for vault / spawner / reset data |
+| `performance.runtime-save-interval-seconds` | Auto-save interval for vault / spawner / chest / reset data |
 | `performance.template-load-threads` | Threads used to read template files |
 | `performance.chunk-sync-per-tick` | Max blocks synced per tick when chunks load |
 | `settings.spawner.victory-sound.*` | Trial completion sound |
@@ -229,7 +265,7 @@ All text is in `messages.yml`; missing keys are added on startup and `/clx reloa
 
 ## Environment & Dependencies
 
-* **Supported platforms**: Paper / Purpur 1.21.x ~ 26.x or newer
-* **Java**: Java 21+
+* **Supported platforms**: Paper / Purpur 26.3 or newer (1.21.x is no longer supported since 3.10.0)
+* **Java**: Java 25+
 * **Optional**:
   * [MythicMobs](https://mythiccraft.io/): trial spawners can summon MythicMobs mobs and use their base models for the preview

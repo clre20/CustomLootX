@@ -43,6 +43,10 @@ public class ItemManager {
     public final NamespacedKey KEY_SPAWNER_MOB;
     public final NamespacedKey KEY_SPAWNER_LOC;
 
+    public final NamespacedKey KEY_CUSTOM_CHEST;
+    public final NamespacedKey KEY_CHEST_TEMPLATE_NAME;
+    public final NamespacedKey KEY_IS_BLANK_CHEST;
+
     public final NamespacedKey KEY_IS_DRAFT;
     public final NamespacedKey KEY_DRAFT_ID;
     public final NamespacedKey KEY_DRAFT_TYPE;
@@ -69,6 +73,10 @@ public class ItemManager {
         this.KEY_IS_BLANK_SPAWNER = new NamespacedKey(plugin, "is_blank_spawner");
         this.KEY_SPAWNER_MOB = new NamespacedKey(plugin, "spawner_mob");
         this.KEY_SPAWNER_LOC = new NamespacedKey(plugin, "spawner_loc");
+
+        this.KEY_CUSTOM_CHEST = new NamespacedKey(plugin, "is_custom_chest");
+        this.KEY_CHEST_TEMPLATE_NAME = new NamespacedKey(plugin, "chest_template_name");
+        this.KEY_IS_BLANK_CHEST = new NamespacedKey(plugin, "is_blank_chest");
 
         this.KEY_IS_DRAFT = new NamespacedKey(plugin, "is_draft");
         this.KEY_DRAFT_ID = new NamespacedKey(plugin, "draft_id");
@@ -424,6 +432,12 @@ public class ItemManager {
             if (!heldPdc.has(key)) {
                 return false;
             }
+            // 本插件寫入的字串標籤 (例如鑰匙所屬配置) 必須完全相同，避免 A 寶庫的鑰匙打開同材質同名稱的 B 寶庫
+            if (key.getNamespace().equals(KEY_KEY_TEMPLATE_NAME.getNamespace())
+                    && targetPdc.has(key, PersistentDataType.STRING)
+                    && !Objects.equals(targetPdc.get(key, PersistentDataType.STRING), heldPdc.get(key, PersistentDataType.STRING))) {
+                return false;
+            }
         }
 
         return true;
@@ -673,13 +687,109 @@ public class ItemManager {
     }
 
     // ==========================================
+    // 自訂箱子物品
+    // ==========================================
+
+    public ItemStack createBlankChestItem() {
+        ItemStack item = new ItemStack(Material.CHEST);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(TextUtil.parse(Lang.t("chest.item.blank-name")));
+            List<Component> lore = new ArrayList<>();
+            for (String line : Lang.lines("chest.item.blank-lore")) lore.add(TextUtil.parse(line));
+            meta.lore(lore);
+            PersistentDataContainer pdc = meta.getPersistentDataContainer();
+            pdc.set(KEY_CUSTOM_CHEST, PersistentDataType.BYTE, (byte) 1);
+            pdc.set(KEY_IS_BLANK_CHEST, PersistentDataType.BYTE, (byte) 1);
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    public ItemStack createTemplateChestItem(clre20.customLootX.model.ChestTemplate t, int amount) {
+        if (t == null) return createBlankChestItem();
+        ItemStack item = new ItemStack(t.getMaterial(), Math.max(1, amount));
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.displayName(TextUtil.parse(Lang.t("chest.item.name", "name", t.getDisplayName())));
+            String refill = t.getRefillMode().getDisplay(t.getDistribution())
+                    + (t.getRefillMode().usesTime() ? Lang.t("chest.item.refill-time", "time", TextUtil.formatTimeSeconds(t.getRefillSeconds())) : "");
+            String loot = t.getFillMode() == clre20.customLootX.model.ChestFillMode.FIXED
+                    ? Lang.t("chest.item.loot-fixed", "count", t.getSlots().size())
+                    : Lang.t("chest.item.loot-random", "min", t.getRollMin(), "max", t.getRollMax(), "count", t.getItems().size());
+            List<Component> lore = new ArrayList<>();
+            for (String line : Lang.lines("chest.item.lore",
+                    "name", t.getName(),
+                    "size", t.getSize(),
+                    "distribution", t.getDistribution().getDisplay(),
+                    "refill", refill,
+                    "loot", loot,
+                    "key", t.isRequireKey() ? TextUtil.getItemName(t.getKeyItem()) : Lang.t("chest.item.no-key"))) {
+                lore.add(TextUtil.parse(line));
+            }
+            meta.lore(lore);
+            PersistentDataContainer pdc = meta.getPersistentDataContainer();
+            pdc.set(KEY_CUSTOM_CHEST, PersistentDataType.BYTE, (byte) 1);
+            pdc.set(KEY_CHEST_TEMPLATE_NAME, PersistentDataType.STRING, t.getName().toLowerCase());
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    public boolean isCustomChestItem(ItemStack item) {
+        if (item == null || !clre20.customLootX.model.ChestTemplate.isContainer(item.getType()) || !item.hasItemMeta()) {
+            return false;
+        }
+        return item.getPersistentDataContainer().has(KEY_CUSTOM_CHEST, PersistentDataType.BYTE);
+    }
+
+    public boolean isBlankChestItem(ItemStack item) {
+        return isCustomChestItem(item) && item.getPersistentDataContainer().has(KEY_IS_BLANK_CHEST, PersistentDataType.BYTE);
+    }
+
+    public String getChestTemplateName(ItemStack item) {
+        if (!isCustomChestItem(item)) return null;
+        return item.getPersistentDataContainer().get(KEY_CHEST_TEMPLATE_NAME, PersistentDataType.STRING);
+    }
+
+    public void updatePlayerHeldChestItem(Player player, clre20.customLootX.model.ChestTemplate t) {
+        if (player == null || t == null) return;
+        ItemStack held = player.getInventory().getItemInMainHand();
+        if (isCustomChestItem(held)) {
+            player.getInventory().setItemInMainHand(createTemplateChestItem(t, held.getAmount()));
+        }
+    }
+
+    public void updateAllOnlinePlayersChestItems(clre20.customLootX.model.ChestTemplate t) {
+        if (t == null || t.getName() == null) return;
+        String target = t.getName();
+        for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
+            ItemStack[] contents = p.getInventory().getContents();
+            boolean changed = false;
+            for (int i = 0; i < contents.length; i++) {
+                ItemStack item = contents[i];
+                if (isCustomChestItem(item) && !isDraftItem(item) && target.equalsIgnoreCase(getChestTemplateName(item))) {
+                    contents[i] = createTemplateChestItem(t, item.getAmount());
+                    changed = true;
+                }
+            }
+            if (changed) p.getInventory().setContents(contents);
+            ItemStack cursor = p.getItemOnCursor();
+            if (isCustomChestItem(cursor) && !isDraftItem(cursor) && target.equalsIgnoreCase(getChestTemplateName(cursor))) {
+                p.setItemOnCursor(createTemplateChestItem(t, cursor.getAmount()));
+            }
+        }
+    }
+
+    // ==========================================
     // Draft (草稿暫存) 管理方法
     // ==========================================
 
     public boolean isDraftItem(ItemStack item) {
         if (item == null || item.getType() == Material.AIR) return false;
         Material mat = item.getType();
-        if (mat != Material.SUSPICIOUS_SAND && mat != Material.SUSPICIOUS_GRAVEL && mat != Material.VAULT && mat != Material.TRIAL_SPAWNER) {
+        if (mat != Material.SUSPICIOUS_SAND && mat != Material.SUSPICIOUS_GRAVEL && mat != Material.VAULT && mat != Material.TRIAL_SPAWNER
+                && !clre20.customLootX.model.ChestTemplate.isContainer(mat)) {
             return false;
         }
         if (!item.hasItemMeta()) return false;

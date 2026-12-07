@@ -72,6 +72,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             case "reload" -> handleReload(sender, label);
             case "checklimit" -> handleCheckLimit(sender, label, args);
             case "resetlimit" -> handleResetLimit(sender, label, args);
+            case "chestreset" -> handleChestReset(sender, label, args);
             default -> sendHelp(sender, label);
         }
 
@@ -89,6 +90,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.reload", null, "%label%", label));
         sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.checklimit", null, "%label%", label));
         sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.resetlimit", null, "%label%", label));
+        sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.chestreset", null, "%label%", label));
         sender.sendMessage(plugin.getConfigManager().getComponent("commands.help.footer", null));
     }
 
@@ -107,7 +109,12 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         }
 
         String category = args[1].toLowerCase();
-        if (category.equals("spawner")) {
+        if (category.equals("chest")) {
+            giveOrDrop(player, plugin.getItemManager().createBlankChestItem());
+            plugin.getConfigManager().sendRaw(player, Lang.t("chest.msg.created"));
+            plugin.getConfigManager().playSound(player, "success");
+            plugin.getConfigManager().log("cmd-create-chest", "%player%", player.getName(), "%label%", label);
+        } else if (category.equals("spawner")) {
             boolean ominous = (args.length >= 3 && args[2].equalsIgnoreCase("ominous"));
             ItemStack item = plugin.getItemManager().createBlankSpawnerItem(ominous);
             player.getInventory().addItem(item);
@@ -160,8 +167,17 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             case "suspicious" -> plugin.getTemplateManager().getIndex();
             case "vault" -> plugin.getVaultTemplateManager().getIndex();
             case "spawner" -> plugin.getSpawnerTemplateManager().getIndex();
+            case "chest" -> plugin.getChestTemplateManager().getIndex();
             default -> null;
         };
+    }
+
+    private static final String[] CATEGORIES = {"suspicious", "vault", "spawner", "chest"};
+
+    /** 放進背包，滿了掉在腳邊 (原本放不下的部分會直接消失) */
+    private static void giveOrDrop(Player target, ItemStack item) {
+        target.getInventory().addItem(item).values()
+                .forEach(left -> target.getWorld().dropItemNaturally(target.getLocation(), left));
     }
 
     /**
@@ -275,7 +291,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         int nameIndex = 2;
         if (idx == null) {
             // 容錯機制：未輸入分類時，依序嘗試比對各類型的配置名稱
-            for (String c : new String[]{"suspicious", "vault", "spawner"}) {
+            for (String c : CATEGORIES) {
                 if (resolve(indexFor(c), args, 1) != null) {
                     category = c;
                     idx = indexFor(c);
@@ -302,6 +318,14 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
 
         ItemStack item;
         switch (category) {
+            case "chest" -> {
+                clre20.customLootX.model.ChestTemplate template = plugin.getChestTemplateManager().getTemplate(name);
+                if (template == null) {
+                    plugin.getConfigManager().send(sender, "template-not-found", "%name%", name);
+                    return;
+                }
+                item = plugin.getItemManager().createTemplateChestItem(template, amount);
+            }
             case "spawner" -> {
                 SpawnerTemplate template = plugin.getSpawnerTemplateManager().getTemplate(name);
                 if (template == null) {
@@ -328,7 +352,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             }
         }
 
-        target.getInventory().addItem(item);
+        giveOrDrop(target, item);
         String path = idx.pathOf(name);
 
         plugin.getConfigManager().send(sender, "give-success", "%player%", target.getName(), "%amount%", amount, "%name%", path);
@@ -348,6 +372,39 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
     private void handleKey(CommandSender sender, String label, String[] args) {
         if (args.length < 2) {
             plugin.getConfigManager().send(sender, "cmd-key-usage", "%label%", label);
+            return;
+        }
+
+        // /clx key chest [資料夾] <箱子名稱> [給誰] [數量]
+        if (args[1].equalsIgnoreCase("chest") && args.length >= 3) {
+            TemplateIndex cIdx = plugin.getChestTemplateManager().getIndex();
+            Resolved cr = resolve(cIdx, args, 2);
+            clre20.customLootX.model.ChestTemplate ct = cr == null ? null : plugin.getChestTemplateManager().getTemplate(cr.name());
+            if (ct == null) {
+                plugin.getConfigManager().send(sender, "template-not-found", "%name%", describeInput(cIdx, args, 2));
+                return;
+            }
+            Object[] cta = parseTargetAndAmount(sender, label, args, 2 + cr.consumed(), "give-console-target-required");
+            if (cta == null) return;
+            Player ctarget = (Player) cta[0];
+            int camount = (Integer) cta[1];
+            ItemStack ckey = ct.getKeyItem();
+            ckey.setAmount(1);
+            camount = Math.min(camount, Math.max(1, ckey.getMaxStackSize()) * 36);
+            for (int left = camount; left > 0; ) {
+                ItemStack part = ckey.clone();
+                int n = Math.min(left, Math.max(1, part.getMaxStackSize()));
+                part.setAmount(n);
+                giveOrDrop(ctarget, part);
+                left -= n;
+            }
+            String cname = cIdx.pathOf(cr.name());
+            plugin.getConfigManager().send(sender, "cmd-key-give", "%player%", ctarget.getName(), "%amount%", camount, "%name%", cname);
+            if (!sender.equals(ctarget)) {
+                plugin.getConfigManager().send(ctarget, "cmd-key-receive", "%amount%", camount, "%name%", cname);
+            }
+            plugin.getConfigManager().playSound(ctarget, "success");
+            plugin.getConfigManager().log("cmd-key", "%sender%", sender.getName(), "%label%", label, "%target%", ctarget.getName(), "%name%", cname, "%amount%", camount);
             return;
         }
 
@@ -372,9 +429,15 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         if (key == null) {
             key = new ItemStack(template.isOminous() ? Material.OMINOUS_TRIAL_KEY : Material.TRIAL_KEY);
         }
-        ItemStack toGive = key.clone();
-        toGive.setAmount(amount);
-        target.getInventory().addItem(toGive);
+        // 依最大堆疊分批給予，放不下的掉在腳邊 (最多一整個背包，避免不可堆疊的鑰匙掉出上千個實體)
+        amount = Math.min(amount, Math.max(1, key.getMaxStackSize()) * 36);
+        for (int left = amount; left > 0; ) {
+            ItemStack part = key.clone();
+            int n = Math.min(left, Math.max(1, part.getMaxStackSize()));
+            part.setAmount(n);
+            giveOrDrop(target, part);
+            left -= n;
+        }
 
         plugin.getConfigManager().send(sender, "cmd-key-give", "%player%", target.getName(), "%amount%", amount, "%name%", name);
         if (!sender.equals(target)) {
@@ -404,7 +467,25 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         // 找不到時保留原輸入，交由下方各類型分支顯示「找不到配置」
         String name = editResolved != null ? editResolved.name() : describeInput(editIdx, args, 2).toLowerCase();
 
-        if (category.equals("spawner")) {
+        if (category.equals("chest")) {
+            clre20.customLootX.model.ChestTemplate template = plugin.getChestTemplateManager().getTemplate(name);
+            if (template == null) {
+                plugin.getConfigManager().send(player, "template-not-found", "%name%", name);
+                plugin.getConfigManager().playSound(player, "error");
+                return;
+            }
+            clre20.customLootX.model.DraftSession draft = plugin.getDraftManager().findDraftByOriginalName(clre20.customLootX.model.DraftType.CHEST, template.getName());
+            clre20.customLootX.gui.wizard.chest.ChestWizardContext ctx;
+            if (draft != null && draft.getTemplateData() instanceof clre20.customLootX.model.ChestTemplate dt) {
+                ctx = new clre20.customLootX.gui.wizard.chest.ChestWizardContext(plugin, player, dt, null, true, template.getName(), draft.getDraftId(), true);
+                plugin.getConfigManager().send(player, "draft-loaded");
+            } else {
+                ctx = new clre20.customLootX.gui.wizard.chest.ChestWizardContext(plugin, player, template.cloneTemplate(), null, true, template.getName(), null, false);
+            }
+            new clre20.customLootX.gui.wizard.chest.ChestWizardStep1Gui(ctx).open();
+            plugin.getConfigManager().playSound(player, "click");
+            plugin.getConfigManager().log("cmd-edit-chest", "%player%", player.getName(), "%label%", label, "%name%", template.getName());
+        } else if (category.equals("spawner")) {
             SpawnerTemplate template = plugin.getSpawnerTemplateManager().getTemplate(name);
             if (template == null) {
                 plugin.getConfigManager().send(player, "template-not-found", "%name%", name);
@@ -484,7 +565,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(plugin.getConfigManager().getComponent("commands.list.header", null));
 
         if (idx == null) {
-            for (String c : new String[]{"suspicious", "vault", "spawner"}) {
+            for (String c : CATEGORIES) {
                 TemplateIndex ti = indexFor(c);
                 sender.sendMessage(TextUtil.parse(plugin.getConfigManager().getText("commands.list.type-summary", null,
                         "%type%", typeTitle(c), "%count%", ti.size(), "%folders%", ti.folders().size(), "%label%", label, "%key%", c)));
@@ -531,12 +612,32 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         return switch (category) {
             case "suspicious" -> plugin.getConfigManager().getText("commands.list.title-suspicious", null);
             case "vault" -> plugin.getConfigManager().getText("commands.list.title-vault", null);
+            case "chest" -> plugin.getConfigManager().getText("commands.list.title-chest", null);
             default -> plugin.getConfigManager().getText("commands.list.title-spawner", null);
         };
     }
 
     private String describeTemplate(String category, String name) {
+        try {
+            return describeTemplateUnsafe(category, name);
+        } catch (java.util.IllegalFormatException e) {
+            // messages.yml 被改成不合法的格式字串時不讓指令整個失敗
+            return name;
+        }
+    }
+
+    private String describeTemplateUnsafe(String category, String name) {
         switch (category) {
+            case "chest" -> {
+                clre20.customLootX.model.ChestTemplate ct = plugin.getChestTemplateManager().getTemplate(name);
+                if (ct == null) return null;
+                return Lang.t("chest.list-line", "name", ct.getName(),
+                        "container", TextUtil.getItemName(new ItemStack(ct.getMaterial())),
+                        "size", ct.getSize(),
+                        "distribution", ct.getDistribution().getDisplay(),
+                        "refill", ct.getRefillMode().getDisplay(ct.getDistribution()),
+                        "count", ct.getAllLoot().size());
+            }
             case "suspicious" -> {
                 LootTemplate t = plugin.getTemplateManager().getTemplate(name);
                 if (t == null) return null;
@@ -601,6 +702,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         boolean ok = switch (category) {
             case "spawner" -> plugin.getSpawnerTemplateManager().deleteTemplate(name);
             case "vault" -> plugin.getVaultTemplateManager().deleteTemplate(name);
+            case "chest" -> plugin.getChestTemplateManager().deleteTemplate(name);
             default -> plugin.getTemplateManager().deleteTemplate(name);
         };
         if (ok) {
@@ -608,6 +710,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
             String logKey = switch (category) {
                 case "spawner" -> "cmd-delete-spawner";
                 case "vault" -> "cmd-delete-vault";
+                case "chest" -> "cmd-delete-chest";
                 default -> "cmd-delete";
             };
             plugin.getConfigManager().log(logKey, "%sender%", sender.getName(), "%label%", label, "%name%", path);
@@ -635,23 +738,27 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         final int modSus = plugin.getTemplateManager().getModCount();
         final int modVault = plugin.getVaultTemplateManager().getModCount();
         final int modSpawner = plugin.getSpawnerTemplateManager().getModCount();
+        final int modChest = plugin.getChestTemplateManager().getModCount();
         try {
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 java.util.List<clre20.customLootX.util.ParallelYamlLoader.Loaded> suspicious = null;
                 java.util.List<clre20.customLootX.util.ParallelYamlLoader.Loaded> vault = null;
                 java.util.List<clre20.customLootX.util.ParallelYamlLoader.Loaded> spawner = null;
+                java.util.List<clre20.customLootX.util.ParallelYamlLoader.Loaded> chest = null;
                 Throwable error = null;
                 long readStart = System.nanoTime();
                 try {
                     suspicious = plugin.getTemplateManager().readAll();
                     vault = plugin.getVaultTemplateManager().readAll();
                     spawner = plugin.getSpawnerTemplateManager().readAll();
+                    chest = plugin.getChestTemplateManager().readAll();
                 } catch (Throwable t) {
                     error = t;
                 }
                 final var fSus = suspicious;
                 final var fVault = vault;
                 final var fSpawner = spawner;
+                final var fChest = chest;
                 final Throwable fError = error;
                 final long readMs = (System.nanoTime() - readStart) / 1_000_000L;
                 if (!plugin.isEnabled()) {
@@ -673,6 +780,8 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
                         else plugin.getVaultTemplateManager().loadAll();
                         if (plugin.getSpawnerTemplateManager().getModCount() == modSpawner) plugin.getSpawnerTemplateManager().applyLoaded(fSpawner);
                         else plugin.getSpawnerTemplateManager().loadAll();
+                        if (plugin.getChestTemplateManager().getModCount() == modChest) plugin.getChestTemplateManager().applyLoaded(fChest);
+                        else plugin.getChestTemplateManager().loadAll();
                         long applyMs = (System.nanoTime() - applyStart) / 1_000_000L;
                         plugin.getConfigManager().send(sender, "reload-success",
                                 "%ms%", System.currentTimeMillis() - start,
@@ -824,6 +933,47 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(TextUtil.parse(Lang.t("text.clx-command.show-all-players-limits.m5")));
     }
 
+    /**
+     * /clx chestreset [資料夾] <箱子名稱> [玩家]
+     */
+    private void handleChestReset(CommandSender sender, String label, String[] args) {
+        if (args.length < 2) {
+            plugin.getConfigManager().sendRaw(sender, Lang.t("chest.msg.reset-usage", "label", label));
+            return;
+        }
+        TemplateIndex idx = plugin.getChestTemplateManager().getIndex();
+        Resolved r = resolve(idx, args, 1);
+        clre20.customLootX.model.ChestTemplate t = r == null ? null : plugin.getChestTemplateManager().getTemplate(r.name());
+        if (t == null) {
+            plugin.getConfigManager().send(sender, "template-not-found", "%name%", describeInput(idx, args, 1));
+            return;
+        }
+        int pi = 1 + r.consumed();
+        UUID target = null;
+        String targetName = null;
+        if (pi < args.length) {
+            org.bukkit.OfflinePlayer op = findPlayerNoLookup(args[pi]);
+            if (op == null) {
+                plugin.getConfigManager().send(sender, "player-not-found", "%player%", args[pi]);
+                return;
+            }
+            if (t.getDistribution() != clre20.customLootX.model.ChestDistribution.PER_PLAYER) {
+                plugin.getConfigManager().sendRaw(sender, Lang.t("chest.msg.reset-player-shared"));
+                return;
+            }
+            target = op.getUniqueId();
+            targetName = op.getName() != null ? op.getName() : args[pi];
+        }
+        int count = plugin.getChestTemplateManager().reset(t.getName(), target);
+        if (target == null) {
+            plugin.getConfigManager().sendRaw(sender, Lang.t("chest.msg.reset-all", "name", t.getName(), "count", count));
+        } else {
+            plugin.getConfigManager().sendRaw(sender, Lang.t("chest.msg.reset-player", "name", t.getName(), "count", count, "player", targetName));
+        }
+        plugin.getConfigManager().log("cmd-chestreset", "%sender%", sender.getName(), "%name%", t.getName(),
+                "%target%", targetName == null ? "ALL" : targetName, "%count%", count);
+    }
+
     private void handleVersion(CommandSender sender) {
         if (!sender.hasPermission("customlootx.version")) {
             plugin.getConfigManager().send(sender, "no-permission");
@@ -851,7 +1001,7 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         if (last.length() > 64) return Collections.emptyList();
 
         if (args.length == 1) {
-            List<String> subs = new ArrayList<>(Arrays.asList("help", "create", "give", "key", "edit", "list", "delete", "reload", "checklimit", "resetlimit"));
+            List<String> subs = new ArrayList<>(Arrays.asList("help", "create", "give", "key", "edit", "list", "delete", "reload", "checklimit", "resetlimit", "chestreset"));
             if (sender.hasPermission("customlootx.version")) subs.add("version");
             return filter(subs, args[0]);
         }
@@ -866,10 +1016,15 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
                 return filter(suggestions, args[1]);
             }
             if (sub.equals("key")) {
-                return filter(folderAndRootNames(plugin.getVaultTemplateManager().getIndex()), args[1]);
+                List<String> s = new ArrayList<>(folderAndRootNames(plugin.getVaultTemplateManager().getIndex()));
+                s.add("chest");
+                return filter(s, args[1]);
+            }
+            if (sub.equals("chestreset")) {
+                return filter(folderAndRootNames(plugin.getChestTemplateManager().getIndex()), args[1]);
             }
             if (sub.equals("create") || sub.equals("give") || sub.equals("edit") || sub.equals("delete") || sub.equals("list")) {
-                return filter(Arrays.asList("suspicious", "vault", "spawner"), args[1]);
+                return filter(Arrays.asList(CATEGORIES), args[1]);
             }
             return Collections.emptyList();
         }
@@ -907,8 +1062,28 @@ public class ClxCommand implements CommandExecutor, TabCompleter {
         }
 
         if (sub.equals("key")) {
+            // /clx key chest [資料夾] <名稱> [給誰] [數量]
+            if (args[1].equalsIgnoreCase("chest")) {
+                return completeNameThenTarget(plugin.getChestTemplateManager().getIndex(), args, 2, true);
+            }
             // /clx key [資料夾] <名稱> [給誰] [數量]
             return completeNameThenTarget(plugin.getVaultTemplateManager().getIndex(), args, 1, true);
+        }
+
+        if (sub.equals("chestreset")) {
+            // /clx chestreset [資料夾] <名稱> [玩家]
+            TemplateIndex cIdx = plugin.getChestTemplateManager().getIndex();
+            int pos = args.length - 1;
+            if (pos == 2 && cIdx.isFolder(args[1])) {
+                List<String> s = new ArrayList<>(cIdx.namesIn(cIdx.canonicalFolder(args[1])));
+                if (cIdx.contains(args[1])) s.addAll(onlineNames());
+                return filter(s, args[2]);
+            }
+            Resolved cr = resolve(cIdx, args, 1);
+            if (cr != null && pos == 1 + cr.consumed()) {
+                return filter(onlineNames(), args[pos]);
+            }
+            return Collections.emptyList();
         }
 
         if (sub.equals("give") || sub.equals("edit") || sub.equals("delete")) {

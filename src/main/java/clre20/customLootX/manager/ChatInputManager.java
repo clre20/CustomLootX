@@ -47,7 +47,7 @@ public class ChatInputManager {
 
         BukkitTask timeoutTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
             InputSession session = waitingPlayers.remove(player.getUniqueId());
-            if (session != null) {
+            if (session != null && player.isOnline()) {
                 player.sendMessage(TextUtil.parse(Lang.t("text.chat-input-manager.request-input.m1", "prefix", plugin.getConfigManager().getPrefix())));
                 if (session.onCancel != null) {
                     session.onCancel.run();

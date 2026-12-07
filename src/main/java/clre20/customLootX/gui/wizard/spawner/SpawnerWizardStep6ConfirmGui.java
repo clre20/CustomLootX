@@ -326,6 +326,12 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
             }
 
             boolean saved = context.getPlugin().getSpawnerTemplateManager().saveTemplate(template);
+            // 改名時刪除舊配置 (3.9.1 以前改名後舊檔會留著，變成兩份配置) 並記錄舊名對照
+            String renamedFrom = context.getOriginalName();
+            if (saved && renamedFrom != null && !renamedFrom.equalsIgnoreCase(template.getName())) {
+                context.getPlugin().getSpawnerTemplateManager().deleteTemplate(renamedFrom);
+                clre20.customLootX.util.RenameAliases.record("spawner", renamedFrom, template.getName());
+            }
             if (saved) {
                 context.setSavedSuccessfully(true);
                 // 刪除草稿檔案

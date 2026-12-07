@@ -1,17 +1,17 @@
 name: CustomLootX
 version: '${version}'
 main: clre20.customLootX.CustomLootX
-api-version: '1.21'
+api-version: '26.3'
 load: POSTWORLD
 authors: [Clre20]
-description: 自訂可疑沙與可疑礫石掉落物與機率設定插件
+description: 自訂可疑方塊、試煉寶庫、試煉生怪磚與自訂箱子的戰利品插件
 softdepend: [ MythicMobs, HttpHub ]
 
 commands:
   clx:
     description: CustomLootX 主指令
     aliases: [customlootx]
-    usage: /<command> [help|create|give|key|edit|list|delete|reload|checklimit|resetlimit|version]
+    usage: /<command> [help|create|give|key|edit|list|delete|reload|checklimit|resetlimit|chestreset|version]
 
 permissions:
   customlootx.admin:

@@ -90,27 +90,30 @@ public class ConfigManager {
     }
 
     /**
-     * 比對預設設定檔，把使用者 config.yml 缺少的項目補上並寫回 (保留使用者原有設定值)
+     * 使用者沒改過的舊版預設文字自動換成新版 (例如用法說明加入新的類型)。
+     * 舊版預設值記錄在插件內建的 message-upgrades.yml (不會複製到伺服器)，改過的文字保持原樣。
+     * <p>
+     * 3.10.0 修正：原本這份對照表在類別載入時就讀取 messages.yml，當時尚未載入任何文字，
+     * 實際比對的是空的路徑字串，所以舊預設文字從來沒有被更新。
      */
-    /**
-     * 3.8.0 更新了說明文字的預設值 (加入資料夾欄位)：使用者沒改過的舊預設文字自動換成新版，改過的保持原樣
-     */
-    private static final Map<String, String> UPGRADED_DEFAULTS = new LinkedHashMap<>();
-
-    static {
-        UPGRADED_DEFAULTS.put("messages.give-usage", Lang.t("text.config-manager.load.m1"));
-        UPGRADED_DEFAULTS.put("messages.give-console-target-required", Lang.t("text.config-manager.load.m2"));
-        UPGRADED_DEFAULTS.put("messages.edit-usage", Lang.t("text.config-manager.load.m3"));
-        UPGRADED_DEFAULTS.put("messages.delete-usage", Lang.t("text.config-manager.load.m4"));
-        UPGRADED_DEFAULTS.put("messages.reload-success", Lang.t("text.config-manager.load.m5"));
-        UPGRADED_DEFAULTS.put("messages.cmd-key-usage", Lang.t("text.config-manager.load.m6"));
-        UPGRADED_DEFAULTS.put("messages.name-prompt", Lang.t("text.config-manager.load.m7"));
-        UPGRADED_DEFAULTS.put("commands.help.create", Lang.t("text.config-manager.load.m8"));
-        UPGRADED_DEFAULTS.put("commands.help.give", Lang.t("text.config-manager.load.m9"));
-        UPGRADED_DEFAULTS.put("commands.help.key", Lang.t("text.config-manager.load.m10"));
-        UPGRADED_DEFAULTS.put("commands.help.edit", Lang.t("text.config-manager.load.m11"));
-        UPGRADED_DEFAULTS.put("commands.help.list", Lang.t("text.config-manager.load.m12"));
-        UPGRADED_DEFAULTS.put("commands.help.delete", Lang.t("text.config-manager.load.m13"));
+    private Map<String, List<String>> loadUpgrades() {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        try (java.io.InputStream in = plugin.getResource("message-upgrades.yml")) {
+            if (in == null) return out;
+            org.bukkit.configuration.file.YamlConfiguration y = new org.bukkit.configuration.file.YamlConfiguration();
+            y.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+            for (Map<?, ?> m : y.getMapList("upgrades")) {
+                Object key = m.get("key");
+                Object old = m.get("old");
+                if (key == null || !(old instanceof List<?> list)) continue;
+                List<String> olds = new ArrayList<>();
+                for (Object o : list) olds.add(String.valueOf(o));
+                out.put(String.valueOf(key), olds);
+            }
+        } catch (Exception e) {
+            plugin.getLogger().warning("message-upgrades.yml: " + e.getMessage());
+        }
+        return out;
     }
 
     /** 舊版放在 config.yml 的文字（3.9.0 起搬到 messages.yml）。 */
@@ -160,9 +163,10 @@ public class ConfigManager {
             }
         }
         // 使用者沒改過的舊預設文字換成新版
-        for (Map.Entry<String, String> e : UPGRADED_DEFAULTS.entrySet()) {
+        for (Map.Entry<String, List<String>> e : loadUpgrades().entrySet()) {
             String current = user.getString(e.getKey(), null);
-            if (current != null && current.equals(e.getValue()) && defaults.isString(e.getKey())) {
+            if (current != null && e.getValue().contains(current) && defaults.isString(e.getKey())
+                    && !current.equals(defaults.getString(e.getKey()))) {
                 user.set(e.getKey(), defaults.getString(e.getKey()));
                 changed++;
             }

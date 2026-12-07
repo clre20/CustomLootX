@@ -12,6 +12,31 @@ update-checker:
   notify-on-join: true
 
 # ------------------------------------------------------------------------------
+# 運行資料儲存 (冷卻、出貨上限紀錄、玩家資料、自訂箱子內容)
+# 配置檔 (data/suspicious、vault、spawner、chest 資料夾) 永遠是 YAML，可直接修改後 /clx reload
+# 這一段只在伺服器啟動時套用，修改後請重新啟動
+# ------------------------------------------------------------------------------
+storage:
+  # yaml / sqlite / mysql
+  # 第一次從 yaml 改成 sqlite 或 mysql 時，舊的 YAML 運行資料會自動匯入，原檔搬到 data/legacy-backup/
+  type: sqlite
+  # SQLite 檔案位置 (相對於插件資料夾，不能放在資料夾外)
+  sqlite-file: "data/storage.db"
+  # 多台伺服器共用同一個 MySQL 時，每台設定不同的名稱
+  # 玩家個人資料 (個人冷卻、個人上限、每人一份的箱子內容) 共用；方塊冷卻與全服上限依此名稱分開
+  server-id: "default"
+  # 資料表名稱前綴
+  table-prefix: "clx_"
+  mysql:
+    host: "localhost"
+    port: 3306
+    database: "minecraft"
+    username: "root"
+    password: ""
+    # 額外連線參數
+    properties: "useSSL=false&characterEncoding=utf8"
+
+# ------------------------------------------------------------------------------
 # 音效設定
 # 支援原版 Minecraft 音效名稱，若無效則使用預設音效
 # ------------------------------------------------------------------------------

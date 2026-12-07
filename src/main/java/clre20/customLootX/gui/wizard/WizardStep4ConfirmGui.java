@@ -276,13 +276,13 @@ public class WizardStep4ConfirmGui extends CustomGuiHolder {
                 return;
             }
 
-            // If renamed from an old name, remove the old file
+            // 改名：先存新配置，成功後才刪除舊配置並記錄舊名對照 (原本先刪後存，存檔失敗會兩個都不見)
             String origName = context.getOriginalName();
-            if (origName != null && !origName.equalsIgnoreCase(template.getName())) {
-                context.getPlugin().getTemplateManager().deleteTemplate(origName);
-            }
-
             boolean saved = context.getPlugin().getTemplateManager().saveTemplate(template);
+            if (saved && origName != null && !origName.equalsIgnoreCase(template.getName())) {
+                context.getPlugin().getTemplateManager().deleteTemplate(origName);
+                clre20.customLootX.util.RenameAliases.record("suspicious", origName, template.getName());
+            }
             if (saved) {
                 context.setSavedSuccessfully(true);
                 // 刪除草稿檔案

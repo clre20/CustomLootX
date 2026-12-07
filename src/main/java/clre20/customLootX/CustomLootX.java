@@ -22,6 +22,7 @@ public final class CustomLootX extends JavaPlugin {
     private TemplateManager templateManager;
     private clre20.customLootX.manager.VaultTemplateManager vaultTemplateManager;
     private clre20.customLootX.manager.SpawnerTemplateManager spawnerTemplateManager;
+    private clre20.customLootX.manager.ChestTemplateManager chestTemplateManager;
     private clre20.customLootX.manager.DraftManager draftManager;
     private clre20.customLootX.manager.LootLimitManager lootLimitManager;
     private clre20.customLootX.manager.PlayerDataManager playerDataManager;
@@ -54,6 +55,9 @@ public final class CustomLootX extends JavaPlugin {
 
         // Initialize managers
         this.configManager = new ConfigManager(this);
+        // 運行資料儲存 (YAML / SQLite / MySQL)：必須在所有會讀取運行資料的管理器之前建立
+        clre20.customLootX.storage.Storage.init(this);
+        clre20.customLootX.util.RenameAliases.load(this::logWarn);
         this.playerDataManager = new clre20.customLootX.manager.PlayerDataManager(this);
         this.lootLimitManager = new clre20.customLootX.manager.LootLimitManager(this);
         this.itemManager = new ItemManager(this);
@@ -61,6 +65,7 @@ public final class CustomLootX extends JavaPlugin {
         this.templateManager = new TemplateManager(this);
         this.vaultTemplateManager = new clre20.customLootX.manager.VaultTemplateManager(this);
         this.spawnerTemplateManager = new clre20.customLootX.manager.SpawnerTemplateManager(this);
+        this.chestTemplateManager = new clre20.customLootX.manager.ChestTemplateManager(this);
         this.resetManager = new ResetManager(this);
         this.chatInputManager = new ChatInputManager(this);
         this.guiManager = new GuiManager(this);
@@ -80,6 +85,7 @@ public final class CustomLootX extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new BlockEventListener(this), this);
         getServer().getPluginManager().registerEvents(new clre20.customLootX.listener.VaultBlockListener(this), this);
         getServer().getPluginManager().registerEvents(new clre20.customLootX.listener.SpawnerBlockListener(this), this);
+        getServer().getPluginManager().registerEvents(new clre20.customLootX.listener.ChestBlockListener(this), this);
         getServer().getPluginManager().registerEvents(new ChatListener(this), this);
         getServer().getPluginManager().registerEvents(new clre20.customLootX.listener.DraftItemListener(this), this);
 
@@ -106,6 +112,9 @@ public final class CustomLootX extends JavaPlugin {
         if (spawnerTemplateManager != null) {
             spawnerTemplateManager.startTicker();
         }
+        if (chestTemplateManager != null) {
+            chestTemplateManager.startTicker();
+        }
 
         // 檢查更新：有 HttpHub 時由它統一檢查與提醒，否則自己在背景查一次
         updateChecker = new clre20.customLootX.update.UpdateChecker(this);
@@ -126,6 +135,17 @@ public final class CustomLootX extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // 先關閉所有「每人一份」箱子介面，讓剩下的內容寫回玩家資料再存檔
+        if (chestTemplateManager != null) {
+            chestTemplateManager.closeAllViewers();
+            chestTemplateManager.stopTicker();
+            chestTemplateManager.saveRuntimeData(true);
+        }
+        if (chatInputManager != null) {
+            for (org.bukkit.entity.Player p : getServer().getOnlinePlayers()) {
+                chatInputManager.cancelInput(p);
+            }
+        }
         if (resetManager != null) {
             resetManager.stopTicker();
         }
@@ -145,6 +165,7 @@ public final class CustomLootX extends JavaPlugin {
         }
         // 等候背景佇列中所有存檔寫入完成
         clre20.customLootX.util.AsyncIO.shutdown(15000L);
+        clre20.customLootX.storage.Storage.shutdown();
         logConsole(Lang.t("text.custom-loot-x.on-disable.m1"));
         java.util.concurrent.ExecutorService ex = this.logExecutor;
         this.logExecutor = null;
@@ -209,6 +230,10 @@ public final class CustomLootX extends JavaPlugin {
 
     public ConfigManager getConfigManager() {
         return configManager;
+    }
+
+    public clre20.customLootX.manager.ChestTemplateManager getChestTemplateManager() {
+        return chestTemplateManager;
     }
 
     public TemplateManager getTemplateManager() {

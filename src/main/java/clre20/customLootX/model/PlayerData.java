@@ -377,4 +377,32 @@ public class PlayerData {
         lootDailyCounts.clear();
         this.dirty = true;
     }
+
+    // ==========================================
+    // 自訂箱子 (每人一份) 內容：主方塊座標 key -> 內容
+    // ==========================================
+
+    private final Map<String, ChestInstance> chestInstances = new ConcurrentHashMap<>();
+
+    public ChestInstance getChestInstance(String locKey) {
+        return locKey == null ? null : chestInstances.get(locKey);
+    }
+
+    public void putChestInstance(String locKey, ChestInstance instance) {
+        if (locKey == null || instance == null) return;
+        chestInstances.put(locKey, instance);
+        this.dirty = true;
+    }
+
+    public boolean removeChestInstance(String locKey) {
+        if (locKey != null && chestInstances.remove(locKey) != null) {
+            this.dirty = true;
+            return true;
+        }
+        return false;
+    }
+
+    public Map<String, ChestInstance> getChestInstances() {
+        return Collections.unmodifiableMap(chestInstances);
+    }
 }

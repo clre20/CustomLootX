@@ -283,14 +283,13 @@ public class VaultWizardStep5ConfirmGui extends CustomGuiHolder {
                 return;
             }
 
-            // 3. 若有更名且為舊配置，刪除舊的配置檔
+            // 3. 儲存至 /data/vault/[name].yml；改名時成功後才刪除舊配置並記錄舊名對照
             String origName = context.getOriginalName();
-            if (origName != null && !origName.equalsIgnoreCase(template.getName())) {
-                context.getPlugin().getVaultTemplateManager().deleteTemplate(origName);
-            }
-
-            // 4. 儲存至 /data/vault/[name].yml
             boolean success = context.getPlugin().getVaultTemplateManager().saveTemplate(template);
+            if (success && origName != null && !origName.equalsIgnoreCase(template.getName())) {
+                context.getPlugin().getVaultTemplateManager().deleteTemplate(origName);
+                clre20.customLootX.util.RenameAliases.record("vault", origName, template.getName());
+            }
             if (success) {
                 context.setSavedSuccessfully(true);
                 // 刪除草稿檔案

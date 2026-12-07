@@ -1,0 +1,65 @@
+# 舊版預設文字對照 (只放在插件內，不會複製到伺服器)。
+# 使用者 messages.yml 裡的值若和這裡的舊預設完全相同，啟動時自動換成新版預設；改過的文字不會動。
+upgrades:
+  - key: "messages.create-usage"
+    old:
+      - "&c用法: /%label% create <suspicious|vault|spawner>"
+  - key: "messages.give-usage"
+    old:
+      - "&c用法: /%label% give <suspicious|vault|spawner> [資料夾] <名稱> [給誰] [數量]"
+      - "&c用法: /%label% give <suspicious|vault|spawner> <名稱> [給誰] [數量]"
+  - key: "messages.give-console-target-required"
+    old:
+      - "&c主控台執行時必須指定目標玩家！用法: /%label% give <suspicious|vault|spawner> [資料夾] <名稱> <給誰> [數量]"
+      - "&c主控台執行時必須指定目標玩家！用法: /%label% give <suspicious|vault|spawner> <名稱> <給誰> [數量]"
+  - key: "messages.edit-usage"
+    old:
+      - "&c用法: /%label% edit <suspicious|vault|spawner> [資料夾] <名稱>"
+      - "&c用法: /%label% edit <suspicious|vault|spawner> <名稱>"
+  - key: "messages.delete-usage"
+    old:
+      - "&c用法: /%label% delete <suspicious|vault|spawner> [資料夾] <名稱>"
+      - "&c用法: /%label% delete <suspicious|vault|spawner> <名稱>"
+  - key: "messages.cmd-key-usage"
+    old:
+      - "&c用法: /%label% key [資料夾] <寶庫名稱> [玩家] [數量]"
+      - "&c用法: /%label% key <寶庫名稱> [玩家] [數量]"
+  - key: "commands.help.create"
+    old:
+      - "&e/%label% create <suspicious|vault|spawner> [ominous|normal] &7- 創建全新空白可疑方塊、試煉寶庫或生怪磚"
+      - "&e/%label% create <suspicious|vault> &7- 創建全新空白可疑方塊或試煉寶庫"
+  - key: "commands.help.give"
+    old:
+      - "&e/%label% give <suspicious|vault|spawner> [資料夾] <名稱> [給誰] [數量] &7- 取得或給予已設定好的方塊"
+      - "&e/%label% give <suspicious|vault> <名稱> [給誰] [數量] &7- 取得或給予已設定好的方塊"
+  - key: "commands.help.key"
+    old:
+      - "&e/%label% key [資料夾] <寶庫名稱> [給誰] [數量] &7- 發放指定寶庫的專屬防偽鑰匙"
+      - "&e/%label% key <寶庫名稱> [給誰] [數量] &7- 發放指定寶庫的專屬防偽鑰匙"
+  - key: "commands.help.edit"
+    old:
+      - "&e/%label% edit <suspicious|vault|spawner> [資料夾] <名稱> &7- 直接開啟指定配置的步驟引導介面"
+      - "&e/%label% edit <suspicious|vault> <名稱> &7- 直接開啟指定配置的步驟引導介面"
+  - key: "commands.help.list"
+    old:
+      - "&e/%label% list [suspicious|vault|spawner] [資料夾] &7- 依資料夾列出已儲存的配置"
+      - "&e/%label% list &7- 列出所有已儲存的可疑方塊配置"
+  - key: "commands.help.delete"
+    old:
+      - "&e/%label% delete <suspicious|vault|spawner> [資料夾] <名稱> &7- 刪除指定的配置檔案"
+      - "&e/%label% delete <名稱> &7- 刪除指定的配置檔案"
+  - key: "commands.list.usage"
+    old:
+      - "&c用法: /%label% list [suspicious|vault|spawner] [資料夾]"
+  - key: "messages.reload-success"
+    old:
+      - "&aCustomLootX 設定與所有資料重載完成！"
+  - key: "messages.name-prompt"
+    old:
+      - "&e請在聊天室輸入配置識別名稱 (英文字母、數字與底線)，輸入 &ccancel &e取消："
+  - key: "messages.give-success"
+    old:
+      - "&a已給予玩家 &e%player% &f%amount% 個 &e[%name%] &a自訂可疑方塊！"
+  - key: "messages.receive-success"
+    old:
+      - "&a你收到了 &f%amount% 個 &e[%name%] &a自訂可疑方塊！"

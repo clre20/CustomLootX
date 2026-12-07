@@ -34,7 +34,6 @@ public class VaultTemplateManager {
     private final File vaultDir;
     // 資料夾索引：名稱 -> 子資料夾 / 檔案 (支援 /data 內以資料夾分類)
     private final clre20.customLootX.util.TemplateIndex index = new clre20.customLootX.util.TemplateIndex();
-    private final File runtimeFile;
     private final Map<String, VaultTemplate> templates = new ConcurrentHashMap<>();
 
     // 運行期冷卻與紀錄：locationKey = "world:x:y:z"
@@ -64,7 +63,6 @@ public class VaultTemplateManager {
         if (!vaultDir.exists()) {
             vaultDir.mkdirs();
         }
-        this.runtimeFile = new File(plugin.getDataFolder(), "data/vault_runtime.yml");
         loadAll();
         loadRuntimeData();
     }
@@ -299,7 +297,10 @@ public class VaultTemplateManager {
 
     public VaultTemplate getTemplate(String name) {
         if (name == null) return null;
-        return templates.get(name.toLowerCase());
+        VaultTemplate t = templates.get(name.toLowerCase());
+        if (t != null) return t;
+        String alias = clre20.customLootX.util.RenameAliases.resolve("vault", name);
+        return alias == null ? null : templates.get(alias);
     }
 
     public Collection<VaultTemplate> getAllTemplates() {
@@ -844,7 +845,7 @@ public class VaultTemplateManager {
             }
 
             try {
-                AsyncIO.writeYamlAtomic(yaml, runtimeFile);
+                clre20.customLootX.storage.Storage.store().save(clre20.customLootX.storage.StorageIds.VAULT, yaml);
             } catch (IOException e) {
                 dirty = true;
                 plugin.logWarn(Lang.t("text.vault-template-manager.save-runtime-data.m1", "message", e.getMessage()));
@@ -855,8 +856,8 @@ public class VaultTemplateManager {
     }
 
     public void loadRuntimeData() {
-        if (!runtimeFile.exists()) return;
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(runtimeFile);
+        if (!clre20.customLootX.storage.Storage.store().exists(clre20.customLootX.storage.StorageIds.VAULT)) return;
+        YamlConfiguration yaml = clre20.customLootX.storage.Storage.store().load(clre20.customLootX.storage.StorageIds.VAULT);
         long now = System.currentTimeMillis();
 
         globalCooldowns.clear();
