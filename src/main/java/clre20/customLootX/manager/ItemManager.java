@@ -42,6 +42,7 @@ public class ItemManager {
     public final NamespacedKey KEY_IS_BLANK_SPAWNER;
     public final NamespacedKey KEY_SPAWNER_MOB;
     public final NamespacedKey KEY_SPAWNER_LOC;
+    public final NamespacedKey KEY_SPAWNER_SESSION;
 
     public final NamespacedKey KEY_CUSTOM_CHEST;
     public final NamespacedKey KEY_CHEST_TEMPLATE_NAME;
@@ -73,6 +74,7 @@ public class ItemManager {
         this.KEY_IS_BLANK_SPAWNER = new NamespacedKey(plugin, "is_blank_spawner");
         this.KEY_SPAWNER_MOB = new NamespacedKey(plugin, "spawner_mob");
         this.KEY_SPAWNER_LOC = new NamespacedKey(plugin, "spawner_loc");
+        this.KEY_SPAWNER_SESSION = new NamespacedKey(plugin, "spawner_session");
 
         this.KEY_CUSTOM_CHEST = new NamespacedKey(plugin, "is_custom_chest");
         this.KEY_CHEST_TEMPLATE_NAME = new NamespacedKey(plugin, "chest_template_name");

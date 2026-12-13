@@ -132,6 +132,9 @@ public class SpawnerWizardStep6ConfirmGui extends CustomGuiHolder {
                 Lang.t("text.spawner-wizard-step6-confirm-gui.render.m34", "mode-desc", modeDesc),
                 Lang.t("text.spawner-wizard-step6-confirm-gui.render.m35", "time-desc", timeDesc),
                 Lang.t("text.spawner-wizard-step6-confirm-gui.render.m36", "roll-count", template.getRollCount()),
+                Lang.t("text.spawner-wizard-step6-confirm-gui.render.m59", "abandon-rule", template.getAbandonGraceKills() < 0
+                        ? Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m7")
+                        : Lang.t("text.spawner-wizard-step6-confirm-gui.extra.render.m8", "count", template.getAbandonGraceKills())),
                 Lang.t("text.spawner-wizard-step6-confirm-gui.render.m37"),
                 Lang.t("text.spawner-wizard-step6-confirm-gui.render.m38")
         );

@@ -89,6 +89,38 @@ public class SpawnerWizardStep4CooldownGui extends CustomGuiHolder {
         );
         inventory.setItem(15, createButton(Material.GOLD_INGOT, rollBtnTitle, rollLore));
 
+        // Slot 21: 撤銷規則切換 (直接進冷卻 / 擊殺 N 隻以內可撤銷)
+        int grace = template.getAbandonGraceKills();
+        String ruleDesc = grace < 0
+                ? Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m13")
+                : Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m14", "count", grace);
+        List<String> ruleLore = List.of(
+                ruleDesc,
+                Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m5"),
+                Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m15"),
+                Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m16"),
+                Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m17"),
+                Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m5"),
+                Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m18")
+        );
+        inventory.setItem(21, createButton(grace < 0 ? Material.IRON_DOOR : Material.OAK_DOOR,
+                Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m12"), ruleLore));
+
+        // Slot 23: 免冷卻擊殺上限 (直接進冷卻時反灰)
+        if (grace >= 0) {
+            inventory.setItem(23, createButton(Material.SHIELD,
+                    Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m19", "count", grace),
+                    List.of(
+                            Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m20"),
+                            Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m5"),
+                            Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m21")
+                    )));
+        } else {
+            inventory.setItem(23, createButton(Material.GRAY_DYE,
+                    Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m22"),
+                    List.of(Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m23"))));
+        }
+
         // Slot 18: 上一步
         boolean hasRandom = template.hasRandomInSequence();
         String backName = hasRandom ? Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m8") : Lang.t("text.spawner-wizard-step4-cooldown-gui.render.m9");
@@ -147,6 +179,22 @@ public class SpawnerWizardStep4CooldownGui extends CustomGuiHolder {
             context.setTransitioning(true);
             new SpawnerCountAdjustGui(context, SpawnerCountAdjustGui.TargetSetting.ROLL_COUNT).open();
             context.setTransitioning(false);
+        } else if (slot == 21) {
+            // 切換撤銷規則：直接進冷卻 <-> 擊殺 N 隻以內可撤銷 (預設 N = 0)
+            SpawnerTemplate template = context.getTemplate();
+            template.setAbandonGraceKills(template.getAbandonGraceKills() < 0 ? 0 : -1);
+            context.getPlugin().getConfigManager().playSound(player, "click");
+            render();
+        } else if (slot == 23) {
+            // 調整免冷卻擊殺上限 (僅在可撤銷規則下)
+            if (context.getTemplate().getAbandonGraceKills() >= 0) {
+                context.getPlugin().getConfigManager().playSound(player, "click");
+                context.setTransitioning(true);
+                new SpawnerCountAdjustGui(context, SpawnerCountAdjustGui.TargetSetting.ABANDON_GRACE_KILLS).open();
+                context.setTransitioning(false);
+            } else {
+                context.getPlugin().getConfigManager().playSound(player, "error");
+            }
         } else if (slot == 18) {
             // 上一步 (智慧返回：若有隨機格返回隨機池機率，否則返回順序看板)
             context.getPlugin().getConfigManager().playSound(player, "click");

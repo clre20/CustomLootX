@@ -1614,6 +1614,8 @@ text:
       m8: "格"
       m9: "獲勝出貨數量"
       m10: "件"
+      m11: "免冷卻擊殺上限"
+      m12: "隻"
     spawner-count-adjust-gui:
       m1: "&8{title} 數值調整"
     render:
@@ -2328,6 +2330,18 @@ text:
       m9: "&e⬅ 上一步 &f(怪物生成順序)"
       m10: "&7返回 [步驟 4-1-2/6] 調整隨機池機率"
       m11: "&7返回 [步驟 4/6] 調整怪物生成順序"
+      m12: "&6撤銷規則"
+      m13: "&7目前規則: &c直接進冷卻"
+      m14: "&7目前規則: &a擊殺 {count} 隻以內可撤銷"
+      m15: "&7玩家中途離開、關服或重載使試煉撤銷時："
+      m16: "&7・直接進冷卻：撤銷一律依冷卻模式進入冷卻"
+      m17: "&7・擊殺 N 隻以內可撤銷：本場擊殺數 ≤ N 不進冷卻"
+      m18: "&e點擊 &f切換規則"
+      m19: "&6免冷卻擊殺上限: &a{count} &f隻"
+      m20: "&7擊殺數超過此數量後撤銷，將進入冷卻"
+      m21: "&e點擊 &f開啟數值調整介面"
+      m22: "&8免冷卻擊殺上限 (無須設定)"
+      m23: "&7目前規則為直接進冷卻，切換規則後才可調整"
   spawner-wizard-step4-random-chance-gui:
     render:
       m1: "&d[Mythic] &f"
@@ -2564,6 +2578,7 @@ text:
       m56: "&c【步驟四】隨機池總機率: &e{total-mob-chance} &7(必須為 100.00%)"
       m57: "&c【步驟五】獎勵池總機率: &e{total-chance} &7(必須為 100.00%)"
       m58: "&7請點擊對應步驟使用【自動均分】或調整"
+      m59: "&7撤銷規則: {abandon-rule}"
     extra:
       render:
         m1: "&a✔ 是 (全滅才下一輪)"
@@ -2572,6 +2587,8 @@ text:
         m4: "&c✖ 關閉"
         m5: "&a✔ 開啟 ({victory-sound})"
         m6: "&c✖ 關閉"
+        m7: "&c直接進冷卻"
+        m8: "&a擊殺 {count} 隻以內可撤銷"
   vault-item-chance-gui:
     vault-item-chance-gui:
       m1: "&c落空"
@@ -2908,6 +2925,8 @@ text:
       m1: "無玩家"
     cancel:
       m1: "&c[CustomLootX] {reason}"
+      m2: "&c[CustomLootX] 試煉中途撤銷 (已擊殺 {killed} 隻)，生怪磚進入冷卻 {time}。"
+      m3: "&c[CustomLootX] 試煉中途撤銷 (已擊殺 {killed} 隻)，你在此生怪磚進入冷卻 {time}。"
   spawner-template-manager:
     load-all:
       m1: "&5[試煉生怪磚·載入]&c {msg}"

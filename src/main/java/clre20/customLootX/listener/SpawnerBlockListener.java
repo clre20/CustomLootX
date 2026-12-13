@@ -237,6 +237,23 @@ public class SpawnerBlockListener implements Listener {
     }
 
     /**
+     * 區塊實體載入時清除已結束場次遺留的試煉怪物 (撤銷時位於未載入區塊、或伺服器重啟前殘留)
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent event) {
+        org.bukkit.NamespacedKey mobKey = plugin.getItemManager().KEY_SPAWNER_MOB;
+        for (Entity entity : event.getEntities()) {
+            PersistentDataContainer pdc = entity.getPersistentDataContainer();
+            if (!pdc.has(mobKey, PersistentDataType.BYTE)) continue;
+            String locKey = pdc.get(plugin.getItemManager().KEY_SPAWNER_LOC, PersistentDataType.STRING);
+            String sessionId = pdc.get(plugin.getItemManager().KEY_SPAWNER_SESSION, PersistentDataType.STRING);
+            if (plugin.getSpawnerTemplateManager().isOrphanSpawnerMob(locKey, sessionId)) {
+                entity.remove();
+            }
+        }
+    }
+
+    /**
      * 攔截原版試煉生怪磚的自身自動生怪行為，確保完全由 CustomLootX 波次系統主導
      */
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)

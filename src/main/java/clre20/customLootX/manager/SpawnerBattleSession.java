@@ -39,6 +39,10 @@ public class SpawnerBattleSession {
 
     private final Set<UUID> participatingPlayers = ConcurrentHashMap.newKeySet();
     private final Set<UUID> activeMobUuids = ConcurrentHashMap.newKeySet();
+    // 場次唯一編號 (寫入怪物 PDC，用於辨識已結束場次遺留的怪物)
+    private final String sessionId = UUID.randomUUID().toString();
+    // 怪物最後已知所在區塊 (只存區塊鍵值，不持有實體參考)
+    private final Map<UUID, Long> mobChunkKeys = new ConcurrentHashMap<>();
 
     private int mobsSpawnedCount = 0;
     private int mobsKilledCount = 0;
@@ -180,19 +184,27 @@ public class SpawnerBattleSession {
         } else {
             // 超過 45 秒沒有任何玩家在場，判定放棄並重置戰鬥
             if (now - lastPlayerSeenTimeMs > 45000L) {
-                cancel(Lang.t("text.spawner-battle-session.tick.m1"));
+                cancel(Lang.t("text.spawner-battle-session.tick.m1"), true);
                 return;
             }
         }
 
         // 2. 清理無效或已死亡但未觸發事件的實體 UUID (改用區域 world.getEntity 消除跨界全伺服器搜尋)
+        //    怪物所在區塊未載入時 getEntity 會回傳 null，此時保留追蹤，避免誤判為已清除而提前通關或撤銷時漏清
         Iterator<UUID> it = activeMobUuids.iterator();
         while (it.hasNext()) {
             UUID id = it.next();
             Entity e = world.getEntity(id);
-            if (e == null || !e.isValid() || e.isDead()) {
-                it.remove();
+            if (e != null && e.isValid() && !e.isDead()) {
+                Location el = e.getLocation();
+                mobChunkKeys.put(id, chunkKey(el.getBlockX() >> 4, el.getBlockZ() >> 4));
+                continue;
             }
+            if (e == null && !isLastChunkEntitiesLoaded(world, id)) {
+                continue; // 區塊未載入：怪物仍存在於世界存檔中，繼續追蹤
+            }
+            it.remove();
+            mobChunkKeys.remove(id);
         }
 
         List<List<String>> waves = template.getWaves();
@@ -298,6 +310,7 @@ public class SpawnerBattleSession {
                 // 標記自訂生怪磚 PDC
                 entity.getPersistentDataContainer().set(plugin.getItemManager().KEY_SPAWNER_MOB, PersistentDataType.BYTE, (byte) 1);
                 entity.getPersistentDataContainer().set(plugin.getItemManager().KEY_SPAWNER_LOC, PersistentDataType.STRING, locKey);
+                entity.getPersistentDataContainer().set(plugin.getItemManager().KEY_SPAWNER_SESSION, PersistentDataType.STRING, sessionId);
 
                 // 播放生成特效與音效
                 world.playSound(spawnLoc, Sound.BLOCK_TRIAL_SPAWNER_SPAWN_MOB, 1.0f, 1.0f);
@@ -308,6 +321,8 @@ public class SpawnerBattleSession {
                 );
 
                 activeMobUuids.add(entity.getUniqueId());
+                Location el = entity.getLocation();
+                mobChunkKeys.put(entity.getUniqueId(), chunkKey(el.getBlockX() >> 4, el.getBlockZ() >> 4));
                 mobsSpawnedCount++;
             } catch (Exception e) {
                 plugin.logWarn(Lang.t("text.spawner-battle-session.spawn-current-wave.m1", "display-name", chosenEntry.getDisplayName(), "message", e.getMessage()));
@@ -377,6 +392,7 @@ public class SpawnerBattleSession {
         if (finished || ejecting) return;
 
         if (activeMobUuids.remove(mobUuid)) {
+            mobChunkKeys.remove(mobUuid);
             mobsKilledCount++;
 
             // 檢查是否完成所有怪物討伐
@@ -666,9 +682,19 @@ public class SpawnerBattleSession {
     }
 
     /**
-     * 強制中斷戰鬥
+     * 強制中斷戰鬥 (不套用撤銷冷卻)
      */
     public void cancel(String reason) {
+        cancel(reason, false);
+    }
+
+    /**
+     * 強制中斷戰鬥
+     * @param applyAbandonRule true = 依模板撤銷規則判斷是否進入冷卻 (玩家放棄、關服)；false = 僅中止 (管理員拆除)
+     */
+    public void cancel(String reason, boolean applyAbandonRule) {
+        if (finished) return;
+        boolean wasEjecting = this.ejecting;
         this.finished = true;
         this.ejecting = false;
         if (visualKeeper != null) {
@@ -676,7 +702,19 @@ public class SpawnerBattleSession {
             visualKeeper = null;
         }
 
-        // 清除場上存活的怪物
+        // 判斷撤銷後是否進入冷卻：正在吐獎勵時中斷視同已完成；否則依擊殺數與模板撤銷規則決定
+        boolean applyCooldown = false;
+        if (applyAbandonRule) {
+            if (wasEjecting) {
+                manager.recordCompletion(spawnerLocation, participatingPlayers, template);
+                applyCooldown = true;
+            } else if (template.shouldCooldownOnAbandon(mobsKilledCount)) {
+                manager.recordAbandonCooldown(spawnerLocation, participatingPlayers, template);
+                applyCooldown = true;
+            }
+        }
+
+        // 清除場上存活的怪物 (未載入區塊中的怪物於載入時由 EntitiesLoadEvent 依場次編號清除)
         for (UUID id : activeMobUuids) {
             Entity e = Bukkit.getEntity(id);
             if (e != null && e.isValid()) {
@@ -684,34 +722,71 @@ public class SpawnerBattleSession {
             }
         }
         activeMobUuids.clear();
+        mobChunkKeys.clear();
 
-        // 停止追蹤玩家並恢復方塊狀態為等待玩家
+        // 停止追蹤玩家；進入冷卻時方塊切換為冷卻狀態，否則恢復為等待玩家
+        World world = spawnerLocation.getWorld();
+        long cooldownTicks = (long) template.getCooldownSeconds() * 20L;
         Block block = spawnerLocation.getBlock();
         if (block.getState() instanceof org.bukkit.block.TrialSpawner tsState) {
             tsState.setOminous(template.isOminous());
             for (Player p : new ArrayList<>(tsState.getTrackedPlayers())) {
                 tsState.stopTrackingPlayer(p);
             }
-            tsState.setCooldownEnd(0);
+            if (applyCooldown && world != null) {
+                tsState.setCooldownLength((int) Math.min(Integer.MAX_VALUE, cooldownTicks));
+                tsState.setCooldownEnd(world.getGameTime() + cooldownTicks);
+            } else {
+                tsState.setCooldownEnd(0);
+            }
             tsState.update(true, false);
         }
 
         if (block.getBlockData() instanceof TrialSpawner trialSpawnerData) {
             trialSpawnerData.setOminous(template.isOminous());
-            trialSpawnerData.setTrialSpawnerState(TrialSpawner.State.WAITING_FOR_PLAYERS);
+            trialSpawnerData.setTrialSpawnerState(applyCooldown ? TrialSpawner.State.COOLDOWN : TrialSpawner.State.WAITING_FOR_PLAYERS);
             block.setBlockData(trialSpawnerData, true);
         }
 
-        if (reason != null && !reason.isEmpty()) {
+        String msg = null;
+        if (applyCooldown && !wasEjecting) {
+            String time = TextUtil.formatTimeSeconds(template.getCooldownSeconds());
+            String path = template.getCooldownMode() == clre20.customLootX.model.VaultCooldownMode.GLOBAL_COOLDOWN
+                    ? "text.spawner-battle-session.cancel.m2" : "text.spawner-battle-session.cancel.m3";
+            msg = Lang.t(path, "killed", mobsKilledCount, "time", time);
+        } else if (reason != null && !reason.isEmpty()) {
+            msg = Lang.t("text.spawner-battle-session.cancel.m1", "reason", reason);
+        }
+        if (msg != null) {
             for (UUID uuid : participatingPlayers) {
                 Player p = Bukkit.getPlayer(uuid);
                 if (p != null && p.isOnline()) {
-                    p.sendMessage(TextUtil.parse(Lang.t("text.spawner-battle-session.cancel.m1", "reason", reason)));
+                    p.sendMessage(TextUtil.parse(msg));
                 }
             }
         }
 
         manager.endBattleSession(locKey);
+    }
+
+    private static long chunkKey(int cx, int cz) {
+        return ((long) cx & 0xFFFFFFFFL) | (((long) cz & 0xFFFFFFFFL) << 32);
+    }
+
+    /**
+     * 怪物最後已知區塊是否已載入且實體已就緒 (未知時視為已載入，交由原邏輯清理)
+     */
+    private boolean isLastChunkEntitiesLoaded(World world, UUID id) {
+        Long key = mobChunkKeys.get(id);
+        if (key == null) return true;
+        int cx = (int) (key & 0xFFFFFFFFL);
+        int cz = (int) (key >>> 32);
+        if (!world.isChunkLoaded(cx, cz)) return false;
+        return world.getChunkAt(cx, cz).isEntitiesLoaded();
+    }
+
+    public String getSessionId() {
+        return sessionId;
     }
 
     public boolean isFinished() {

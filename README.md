@@ -1,6 +1,6 @@
 # CustomLootX
 
-![Release](https://img.shields.io/badge/Release-v3.10.0-orange.svg)
+![Release](https://img.shields.io/badge/Release-v3.10.1-orange.svg)
 ![Version](https://img.shields.io/badge/Minecraft-26.3%2B-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/Platform-Paper%20%7C%20Purpur-blue.svg)
 
@@ -29,6 +29,7 @@
 
 ### 3. 自訂試煉生怪磚
 * **戰鬥與波次**：可設定生成間隔、感應範圍、快捷欄上方即時戰況，以及「**等全滅才下一輪**」開關。
+* **中途撤銷規則（3.10.1 新增）**：玩家離開、關服使試煉中途撤銷時，可選「**直接進冷卻**」（預設）或「**擊殺 N 隻以內可撤銷**」，超過 N 隻依冷卻模式進入冷卻，防止只打首領就離開反覆重開；撤銷時未載入區塊中殘留的試煉怪，會在區塊載入時自動清除。
 * **波次與出怪順序看板**：
   * 每一輪可以設計不同的出怪數量。
   * 每輪末端有 `[增加格子]` 按鈕擴充隻數；看板末端有 `[新增波次]` 按鈕增加輪次。
@@ -137,7 +138,7 @@
 
 # CustomLootX
 
-![Release](https://img.shields.io/badge/Release-v3.10.0-orange.svg)
+![Release](https://img.shields.io/badge/Release-v3.10.1-orange.svg)
 ![Version](https://img.shields.io/badge/Minecraft-26.3%2B-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/Platform-Paper%20%7C%20Purpur-blue.svg)
 
@@ -166,6 +167,7 @@ It brings together **Custom Suspicious Blocks** (suspicious sand / gravel), **Cu
 
 ### 3. Custom Trial Spawners
 * **Battle & waves**: spawn interval, detection range, a live status line above the hotbar, and a "**wait until the wave is cleared**" toggle.
+* **Abandon rule (new in 3.10.1)**: when a trial is cancelled midway (players leave or the server stops), choose "**go on cooldown**" (default) or "**free cancel within N kills**"; beyond N kills the spawner follows its cooldown mode, stopping players from killing only the boss and restarting. Leftover trial mobs in unloaded chunks are removed when those chunks load.
 * **Wave & sequence board**:
   * Each wave can have its own monster count.
   * An `[Add Slot]` button at the end of each wave adds monsters; an `[Add Wave]` button adds waves.

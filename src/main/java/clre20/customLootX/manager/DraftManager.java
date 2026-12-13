@@ -559,6 +559,7 @@ public class DraftManager {
         yaml.set("cooldown.seconds", template.getCooldownSeconds());
         yaml.set("cooldown.minutes", template.getCooldownMinutes());
         yaml.set("roll-count", template.getRollCount());
+        yaml.set("abandon.grace-kills", template.getAbandonGraceKills());
         if (template.getBroadcastMessage() != null && !template.getBroadcastMessage().trim().isEmpty()) {
             yaml.set("broadcast-message", template.getBroadcastMessage());
         }
@@ -711,6 +712,7 @@ public class DraftManager {
                 showActionBar, victorySoundEnabled, victorySound, victorySoundVolume, victorySoundPitch,
                 mode, Math.max(1, (int) Math.ceil((double) cooldownSeconds / 60.0)), rollCount, items, broadcastMessage);
         st.setCooldownSeconds(cooldownSeconds);
+        st.setAbandonGraceKills(yaml.getInt("abandon.grace-kills", -1));
         return st;
     }
 }

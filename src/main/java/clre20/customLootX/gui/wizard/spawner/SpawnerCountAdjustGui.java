@@ -25,7 +25,8 @@ public class SpawnerCountAdjustGui extends CustomGuiHolder {
         SIMULTANEOUS_MOBS(Lang.t("text.spawner-count-adjust-gui.misc.m3"), 1, 16, Lang.t("text.spawner-count-adjust-gui.misc.m4"), Material.ARMOR_STAND),
         SPAWN_DELAY(Lang.t("text.spawner-count-adjust-gui.misc.m5"), 1, 60, Lang.t("text.spawner-count-adjust-gui.misc.m6"), Material.CLOCK),
         PLAYER_RANGE(Lang.t("text.spawner-count-adjust-gui.misc.m7"), 4, 48, Lang.t("text.spawner-count-adjust-gui.misc.m8"), Material.COMPASS),
-        ROLL_COUNT(Lang.t("text.spawner-count-adjust-gui.misc.m9"), 1, 16, Lang.t("text.spawner-count-adjust-gui.misc.m10"), Material.GOLD_INGOT);
+        ROLL_COUNT(Lang.t("text.spawner-count-adjust-gui.misc.m9"), 1, 16, Lang.t("text.spawner-count-adjust-gui.misc.m10"), Material.GOLD_INGOT),
+        ABANDON_GRACE_KILLS(Lang.t("text.spawner-count-adjust-gui.misc.m11"), 0, clre20.customLootX.model.SpawnerTemplate.ABANDON_GRACE_MAX, Lang.t("text.spawner-count-adjust-gui.misc.m12"), Material.SHIELD);
 
         private final String title;
         private final int min;
@@ -83,6 +84,7 @@ public class SpawnerCountAdjustGui extends CustomGuiHolder {
             case SPAWN_DELAY -> context.getTemplate().getSpawnDelaySeconds();
             case PLAYER_RANGE -> context.getTemplate().getPlayerRange();
             case ROLL_COUNT -> context.getTemplate().getRollCount();
+            case ABANDON_GRACE_KILLS -> Math.max(0, context.getTemplate().getAbandonGraceKills());
         };
     }
 
@@ -94,6 +96,7 @@ public class SpawnerCountAdjustGui extends CustomGuiHolder {
             case SPAWN_DELAY -> context.getTemplate().setSpawnDelaySeconds(clamped);
             case PLAYER_RANGE -> context.getTemplate().setPlayerRange(clamped);
             case ROLL_COUNT -> context.getTemplate().setRollCount(clamped);
+            case ABANDON_GRACE_KILLS -> context.getTemplate().setAbandonGraceKills(clamped);
         }
     }
 
@@ -200,7 +203,7 @@ public class SpawnerCountAdjustGui extends CustomGuiHolder {
             case 18, 26 -> {
                 context.getPlugin().getConfigManager().playSound(player, "click");
                 context.setTransitioning(true);
-                if (setting == TargetSetting.ROLL_COUNT) {
+                if (setting == TargetSetting.ROLL_COUNT || setting == TargetSetting.ABANDON_GRACE_KILLS) {
                     new SpawnerWizardStep4CooldownGui(context).open();
                 } else {
                     new SpawnerWizardStep2WavesGui(context).open();

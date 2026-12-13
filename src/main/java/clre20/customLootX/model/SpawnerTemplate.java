@@ -37,6 +37,8 @@ public class SpawnerTemplate {
     private VaultCooldownMode cooldownMode;
     private int cooldownSeconds;
     private int rollCount;
+    // 中途放棄撤銷的免冷卻擊殺上限：-1 = 一律進冷卻；N >= 0 = 本場擊殺數 <= N 時撤銷不進冷卻
+    private int abandonGraceKills = -1;
     private String broadcastMessage;
     private List<LootItem> rewards;
 
@@ -434,6 +436,24 @@ public class SpawnerTemplate {
         this.cooldownSeconds = Math.max(1, cooldownMinutes * 60);
     }
 
+    public static final int ABANDON_GRACE_MAX = 999;
+
+    public int getAbandonGraceKills() {
+        return abandonGraceKills < 0 ? -1 : Math.min(ABANDON_GRACE_MAX, abandonGraceKills);
+    }
+
+    public void setAbandonGraceKills(int abandonGraceKills) {
+        this.abandonGraceKills = abandonGraceKills < 0 ? -1 : Math.min(ABANDON_GRACE_MAX, abandonGraceKills);
+    }
+
+    /**
+     * 本場中途放棄撤銷時是否需要進入冷卻
+     */
+    public boolean shouldCooldownOnAbandon(int killedCount) {
+        int grace = getAbandonGraceKills();
+        return grace < 0 || killedCount > grace;
+    }
+
     public int getRollCount() {
         return Math.max(1, Math.min(16, rollCount));
     }
@@ -798,6 +818,7 @@ public class SpawnerTemplate {
                 this.broadcastMessage
         );
         copy.folder = this.folder;
+        copy.abandonGraceKills = this.abandonGraceKills;
         return copy;
     }
 }

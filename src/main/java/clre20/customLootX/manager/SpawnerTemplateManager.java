@@ -291,11 +291,14 @@ public class SpawnerTemplateManager {
         boolean waitWaveCleared = yaml.getBoolean("wave.wait-wave-cleared", true);
         String broadcastMessage = yaml.getString("broadcast-message", null);
 
-        return new SpawnerTemplate(name, ominous, displayName, spawnedType, displayCycle, displayMobId,
+        SpawnerTemplate loaded = new SpawnerTemplate(name, ominous, displayName, spawnedType, displayCycle, displayMobId,
                 mobPool, spawnMode, waves,
                 spawnDelaySeconds, playerRange, waitWaveCleared,
                 showActionBar, victorySoundEnabled, victorySound, victorySoundVolume, victorySoundPitch,
                 mode, cooldownSeconds, rollCount, items, broadcastMessage);
+        // 未設定時預設 -1：中途放棄撤銷一律進入冷卻
+        loaded.setAbandonGraceKills(yaml.getInt("abandon.grace-kills", -1));
+        return loaded;
     }
 
     public boolean saveTemplate(SpawnerTemplate template) {
@@ -362,6 +365,7 @@ public class SpawnerTemplateManager {
         yaml.set("cooldown.seconds", template.getCooldownSeconds());
         yaml.set("cooldown.minutes", Math.max(1, template.getCooldownSeconds() / 60));
         yaml.set("roll-count", template.getRollCount());
+        yaml.set("abandon.grace-kills", template.getAbandonGraceKills());
         if (template.getBroadcastMessage() != null && !template.getBroadcastMessage().trim().isEmpty()) {
             yaml.set("broadcast-message", template.getBroadcastMessage());
         }
@@ -472,7 +476,8 @@ public class SpawnerTemplateManager {
                 if (set != null && set.contains(playerUuid)) {
                     return -1; // 終生已完成過
                 }
-                return 0;
+                // 中途放棄撤銷時寫入的個人冷卻 (終生一次模式仍需遵守)
+                return getPlayerCooldownRemain(key, playerUuid, now);
             }
             case GLOBAL_COOLDOWN -> {
                 Long expire = globalCooldowns.get(key);
@@ -496,6 +501,23 @@ public class SpawnerTemplateManager {
                     }
                 }
                 return 0;
+            }
+        }
+        return 0;
+    }
+
+    private long getPlayerCooldownRemain(String key, UUID playerUuid, long now) {
+        if (plugin.getPlayerDataManager() != null) {
+            long pExpire = plugin.getPlayerDataManager().getPlayerData(playerUuid).getSpawnerCooldown(key);
+            if (pExpire > now) {
+                return Math.max(1, (pExpire - now) / 1000);
+            }
+        }
+        Map<UUID, Long> map = playerCooldowns.get(key);
+        if (map != null) {
+            Long expire = map.get(playerUuid);
+            if (expire != null && expire > now) {
+                return Math.max(1, (expire - now) / 1000);
             }
         }
         return 0;
@@ -595,6 +617,34 @@ public class SpawnerTemplateManager {
             }
         }
         // 僅標記髒資料，由心跳計時器定期批次寫檔
+        dirty = true;
+    }
+
+    /**
+     * 試煉中途放棄撤銷時寫入冷卻 (不發放獎勵)
+     * 全域冷卻：整座生怪磚冷卻；個人冷卻 / 終生一次：參與玩家各自寫入個人冷卻 (終生一次不標記為已完成)
+     */
+    public void recordAbandonCooldown(Location loc, Collection<UUID> playerUuids, SpawnerTemplate template) {
+        if (loc == null || template == null) return;
+        String key = toLocationKey(loc);
+        long expireTime = System.currentTimeMillis() + (long) template.getCooldownSeconds() * 1000L;
+
+        if (template.getCooldownMode() == VaultCooldownMode.GLOBAL_COOLDOWN) {
+            globalCooldowns.put(key, expireTime);
+        } else {
+            if (playerUuids == null || playerUuids.isEmpty()) return;
+            Map<UUID, Long> map = playerCooldowns.computeIfAbsent(key, k -> new ConcurrentHashMap<>());
+            for (UUID uuid : playerUuids) {
+                map.put(uuid, expireTime);
+            }
+            if (plugin.getPlayerDataManager() != null) {
+                for (UUID uuid : playerUuids) {
+                    plugin.getPlayerDataManager().getPlayerData(uuid).setSpawnerCooldown(key, expireTime);
+                    plugin.getPlayerDataManager().markDirty(uuid);
+                }
+            }
+        }
+        trackExpiry(expireTime);
         dirty = true;
     }
 
@@ -837,15 +887,27 @@ public class SpawnerTemplateManager {
     public void cancelBattleSession(String locKey) {
         SpawnerBattleSession session = activeBattles.remove(locKey);
         if (session != null) {
-            session.cancel(Lang.t("text.spawner-template-manager.cancel-battle-session.m1"));
+            // 管理員拆除 / 解除綁定生怪磚：僅中止，不套用撤銷冷卻
+            session.cancel(Lang.t("text.spawner-template-manager.cancel-battle-session.m1"), false);
         }
     }
 
     public void cancelAllBattles() {
         for (SpawnerBattleSession session : activeBattles.values()) {
-            session.cancel(Lang.t("text.spawner-template-manager.cancel-all-battles.m1"));
+            // 關服 / 插件卸載：依模板撤銷規則決定是否進入冷卻
+            session.cancel(Lang.t("text.spawner-template-manager.cancel-all-battles.m1"), true);
         }
         activeBattles.clear();
+    }
+
+    /**
+     * 檢查實體是否為已結束場次遺留的試煉怪物 (場次不存在或場次編號不符)
+     */
+    public boolean isOrphanSpawnerMob(String locKey, String sessionId) {
+        if (locKey == null) return true;
+        SpawnerBattleSession session = activeBattles.get(locKey);
+        if (session == null) return true;
+        return sessionId == null || !sessionId.equals(session.getSessionId());
     }
 
     public void handleMobKilled(String locKey, UUID mobUuid) {
