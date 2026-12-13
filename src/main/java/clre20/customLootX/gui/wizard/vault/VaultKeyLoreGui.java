@@ -3,6 +3,8 @@ package clre20.customLootX.gui.wizard.vault;
 import clre20.customLootX.config.Lang;
 
 import clre20.customLootX.gui.CustomGuiHolder;
+import clre20.customLootX.gui.wizard.KeyLoreHost;
+import clre20.customLootX.gui.wizard.KeyWizardContext;
 import clre20.customLootX.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -21,17 +23,17 @@ import java.util.List;
  */
 public class VaultKeyLoreGui extends CustomGuiHolder {
 
-    private final VaultKeySetupGui setupGui;
+    private final KeyLoreHost setupGui;
     private final List<String> loreList;
 
-    public VaultKeyLoreGui(VaultKeySetupGui setupGui) {
+    public VaultKeyLoreGui(KeyLoreHost setupGui) {
         this.setupGui = setupGui;
         this.loreList = setupGui.getCustomKeyLore();
         this.inventory = Bukkit.createInventory(this, 36, setupGui.getContext().getPlugin().getConfigManager().getComponent("gui.vault.key-lore.title", null));
         render();
     }
 
-    public VaultKeySetupGui getSetupGui() {
+    public KeyLoreHost getSetupGui() {
         return setupGui;
     }
 
@@ -129,7 +131,7 @@ public class VaultKeyLoreGui extends CustomGuiHolder {
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
 
-        VaultWizardContext context = setupGui.getContext();
+        KeyWizardContext context = setupGui.getContext();
         if (slot >= 9 && slot <= 26) {
             int index = slot - 9;
             if (index < loreList.size()) {
@@ -175,7 +177,7 @@ public class VaultKeyLoreGui extends CustomGuiHolder {
 
     @Override
     public void handleClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
-        VaultWizardContext context = setupGui.getContext();
+        KeyWizardContext context = setupGui.getContext();
         if (!context.isTransitioning() && !context.isSavedSuccessfully() && !context.isDraftAbandoned()) {
             context.saveAsDraft();
         }

@@ -19,7 +19,7 @@ public class ChestTemplate {
 
     /** 精靈裡可選的容器 (依顯示順序) */
     public static final List<Material> CONTAINERS = List.of(
-            Material.CHEST, Material.TRAPPED_CHEST, Material.BARREL,
+            Material.CHEST, Material.TRAPPED_CHEST, Material.BARREL, Material.CHEST_MINECART,
             Material.COPPER_CHEST, Material.EXPOSED_COPPER_CHEST, Material.WEATHERED_COPPER_CHEST, Material.OXIDIZED_COPPER_CHEST,
             Material.WAXED_COPPER_CHEST, Material.WAXED_EXPOSED_COPPER_CHEST, Material.WAXED_WEATHERED_COPPER_CHEST, Material.WAXED_OXIDIZED_COPPER_CHEST,
             Material.SHULKER_BOX, Material.WHITE_SHULKER_BOX, Material.ORANGE_SHULKER_BOX, Material.MAGENTA_SHULKER_BOX,

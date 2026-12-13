@@ -1,6 +1,6 @@
 # CustomLootX
 
-![Release](https://img.shields.io/badge/Release-v3.10.1-orange.svg)
+![Release](https://img.shields.io/badge/Release-v3.10.2-orange.svg)
 ![Version](https://img.shields.io/badge/Minecraft-26.3%2B-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/Platform-Paper%20%7C%20Purpur-blue.svg)
 
@@ -69,12 +69,15 @@
 * 同名檔案出現在不同資料夾時，保留較淺層的那一個並在後台警告。
 
 ### 9. 自訂箱子（3.10.0 新增）
-* **容器**：箱子、陷阱箱、木桶、銅箱（四種氧化階段與上蠟版本）、界伏盒（17 色）。箱子、陷阱箱與銅箱可選大箱子（54 格），放下時自動在旁邊補上另一半。
+* **容器**：箱子、陷阱箱、木桶、儲物礦車（3.10.2 新增）、銅箱（四種氧化階段與上蠟版本）、界伏盒（17 色）。箱子、陷阱箱與銅箱可選大箱子（54 格），放下時自動在旁邊補上另一半。
+* **儲物礦車**：手持對鐵軌右鍵放下，礦車固定不動（推不走、動力鐵軌也拉不動），規則和方塊箱子相同。
 * **分配方式**：**每人一份**（每位玩家打開看到自己的內容，互不搶）或 **全服共用**（只有一份，先拿先得）。
 * **戰利品擺放**：**隨機抽獎**（依機率抽 N～M 件放在隨機格子）或 **固定擺放**（照你擺的格子放，每格各自設出現機率）。
 * **補貨方式**：個人冷卻、全服冷卻、定時重置、不自動重置；任何模式都可用 `/clx chestreset` 強制補貨，也能只重置某位玩家的那一份。
 * **可選保護**（每個配置各自開關）：禁止玩家破壞（爆炸、凋零也打不掉）、禁止漏斗／礦車／投擲器／銅傀儡搬運、需要鑰匙（只在產生新一輪戰利品時扣 1 個）、關閉時清空未拿走的物品、是否允許玩家放入物品。
-* 允許破壞時只掉普通方塊；出貨上限、全服通告、資料夾分類、草稿保護與改名後舊物品仍可用，和其他類型一致。
+* **鑰匙製作**（3.10.2 起和試煉寶庫相同）：任意物品當基底、自訂名稱與多行說明，製作出的鑰匙帶有該箱子的防偽戳印，同名物品、寶庫鑰匙或其他箱子的鑰匙都打不開。
+* **管理員拆除**：不管開過沒，裡面的戰利品都不會噴出來，大箱子兩格一起拆，掉回一個原配置的自訂箱子，可以直接拿去放。
+* 一般玩家在允許破壞時只掉普通方塊；出貨上限、全服通告、資料夾分類、草稿保護與改名後舊物品仍可用，和其他類型一致。
 
 ### 10. 運行資料儲存（3.10.0 新增）
 * 冷卻、出貨紀錄、玩家資料、每人一份的箱子內容可存成 **YAML**、**SQLite**（預設）或 **MySQL**（`config.yml` 的 `storage`）。
@@ -138,7 +141,7 @@
 
 # CustomLootX
 
-![Release](https://img.shields.io/badge/Release-v3.10.1-orange.svg)
+![Release](https://img.shields.io/badge/Release-v3.10.2-orange.svg)
 ![Version](https://img.shields.io/badge/Minecraft-26.3%2B-brightgreen.svg)
 ![Platform](https://img.shields.io/badge/Platform-Paper%20%7C%20Purpur-blue.svg)
 
@@ -207,12 +210,15 @@ It brings together **Custom Suspicious Blocks** (suspicious sand / gravel), **Cu
 * If the same name exists in two folders, the shallower one is kept and a warning is logged.
 
 ### 9. Custom Loot Chests (new in 3.10.0)
-* **Containers**: chest, trapped chest, barrel, copper chests (all oxidation stages and waxed) and shulker boxes (17 colors). Chests, trapped chests and copper chests can be large (54 slots); the second half is placed automatically.
+* **Containers**: chest, trapped chest, barrel, chest minecart (new in 3.10.2), copper chests (all oxidation stages and waxed) and shulker boxes (17 colors). Chests, trapped chests and copper chests can be large (54 slots); the second half is placed automatically.
+* **Chest minecarts**: right-click a rail to place; the cart is locked in place (cannot be pushed or pulled by powered rails) and follows the same rules as chest blocks.
 * **Distribution**: **per player** (everyone sees their own loot) or **shared** (one copy, first come first served).
 * **Loot layout**: **random** (roll N–M items by chance into random slots) or **fixed** (items in the slots you choose, each slot with its own chance).
 * **Refill**: per-player cooldown, server-wide cooldown, timed reset or no automatic refill; `/clx chestreset` forces a refill for everyone or for one player.
 * **Optional protections** (per template): unbreakable by players (and explosions / withers), block hoppers / minecarts / droppers / copper golems, require a key (consumed only when a new round of loot is rolled), clear leftovers on close, allow or deny putting items in.
-* Breakable chests drop only a plain block. Loot limits, broadcasts, folders, drafts and rename handling work like the other types.
+* **Key crafting** (same flow as trial vaults since 3.10.2): any item as the base, custom name and multi-line lore; crafted keys carry an anti-forgery tag for that chest, so look-alike items, vault keys or other chests' keys will not work.
+* **Admin removal**: opened or not, the loot inside never spills out; large chests are removed as a whole and drop one copy of the template item, ready to place again.
+* For regular players, breakable chests drop only a plain block. Loot limits, broadcasts, folders, drafts and rename handling work like the other types.
 
 ### 10. Runtime Data Storage (new in 3.10.0)
 * Cooldowns, loot records, player data and per-player chest contents can be stored in **YAML**, **SQLite** (default) or **MySQL** (`storage` in `config.yml`).

@@ -3168,6 +3168,10 @@ chest:
         name: "&7大小: 27 格"
         lore:
           - "&7木桶與界伏盒只有 27 格"
+      size-locked-v2:
+        name: "&7大小: 27 格"
+        lore:
+          - "&7木桶、界伏盒與儲物礦車只有 27 格"
       distribution:
         name: "&e戰利品分配"
         lore:
@@ -3206,6 +3210,24 @@ chest:
           - "&c不自動重置&7: 只能用 /clx chestreset 補貨"
           - ""
           - "&a左鍵切換"
+      # 補貨方式按鈕：說明只列出目前分配方式能選的模式
+      refill-mode:
+        name: "&e補貨方式"
+        header:
+          - "&7目前: {mode}"
+          - ""
+        option: "&8▪ {mode}&7: {desc}"
+        option-current: "&f▶ {mode}&7: {desc}"
+        footer:
+          - ""
+          - "&a左鍵切換"
+        desc:
+          player-cooldown-player: "自己那份產生後經過設定時間再補"
+          global-cooldown-shared: "補貨後第一次被打開開始計時"
+          timed-player: "每隔固定時間全部重新產生"
+          timed-shared: "每隔固定時間全部重新產生"
+          manual-player: "每人只能領一次，只能用 /clx chestreset 補貨"
+          manual-shared: "只產生一次，只能用 /clx chestreset 補貨"
       time:
         name: "&e補貨時間: &f{time}"
         lore:
@@ -3304,6 +3326,53 @@ chest:
       give:
         name: "&e給我一把鑰匙"
       given: "&a已給你一把鑰匙。"
+
+    # 鑰匙製作 (和試煉寶庫相同的流程)
+    key-setup:
+      title: "&8自訂箱子 鑰匙製作與設定"
+      help:
+        name: "&e【防偽鑰匙製作流程】"
+        lore:
+          - "&71. 拿著任意物品點中間格當作鑰匙基底"
+          - "&8   (複製一份，不會拿走你的物品)"
+          - "&72. 點擊【設定名稱】或【設定說明】自訂外觀 (可選)"
+          - "&73. 點擊【🔨 製作防偽鑰匙】領取 1 把正式鑰匙"
+          - "&7"
+          - "&a✔ 系統自動植入此箱子的專屬防偽戳印"
+          - "&a✔ 同名物品、寶庫鑰匙、其他箱子的鑰匙都打不開"
+          - "&a✔ 也可用 /clx key chest <名稱> 隨時發放"
+      slot-lore:
+        - ""
+        - "&a拿著物品點擊這格換成新的基底"
+      name:
+        name: "&e設定鑰匙名稱"
+        lore:
+          - "&7目前設定: &f{name}"
+          - "&7"
+          - "&e點擊此處 &f在聊天室自訂名稱"
+          - "&8(支援彩色代碼如 &6古代鑰匙)"
+      name-default: "&7(使用基底物品名稱)"
+      name-prompt: "&e請在聊天室輸入鑰匙自訂名稱 (支援彩色代碼 &)，輸入 &ccancel &e取消："
+      lore:
+        name: "&e設定鑰匙說明"
+        lore:
+          - "&7目前額外行數: &a{lines} &7行"
+          - "&7"
+          - "&e點擊此處 &f開啟說明編輯畫面"
+          - "&8(支援彩色代碼)"
+      reset:
+        name: "&e還原為試煉鑰匙"
+        lore:
+          - "&7清除名稱與說明，基底換回試煉鑰匙"
+      craft:
+        name: "&a🔨 製作防偽鑰匙並領取"
+        lore:
+          - "&7依目前設定製作 1 把正式鑰匙"
+          - "&7放進你的背包"
+      back:
+        name: "&e⬅ 返回補貨與保護"
+        lore:
+          - "&7鑰匙設定會自動保存"
 
     pool:
       title: "&8自訂箱子 [3/4] 隨機獎池"

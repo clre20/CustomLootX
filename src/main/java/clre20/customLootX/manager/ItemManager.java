@@ -36,6 +36,7 @@ public class ItemManager {
 
     public final NamespacedKey KEY_CUSTOM_KEY;
     public final NamespacedKey KEY_KEY_TEMPLATE_NAME;
+    public final NamespacedKey KEY_CHEST_KEY_TEMPLATE_NAME;
 
     public final NamespacedKey KEY_CUSTOM_SPAWNER;
     public final NamespacedKey KEY_SPAWNER_TEMPLATE_NAME;
@@ -68,6 +69,7 @@ public class ItemManager {
 
         this.KEY_CUSTOM_KEY = new NamespacedKey(plugin, "is_custom_key");
         this.KEY_KEY_TEMPLATE_NAME = new NamespacedKey(plugin, "key_template_name");
+        this.KEY_CHEST_KEY_TEMPLATE_NAME = new NamespacedKey(plugin, "chest_key_template_name");
 
         this.KEY_CUSTOM_SPAWNER = new NamespacedKey(plugin, "is_custom_spawner");
         this.KEY_SPAWNER_TEMPLATE_NAME = new NamespacedKey(plugin, "spawner_template_name");
@@ -477,6 +479,42 @@ public class ItemManager {
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.set(KEY_CUSTOM_KEY, PersistentDataType.BYTE, (byte) 1);
             pdc.set(KEY_KEY_TEMPLATE_NAME, PersistentDataType.STRING, template.getName().toLowerCase());
+
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    /**
+     * 製作防偽箱子鑰匙：和寶庫鑰匙同樣的名稱、說明與防偽戳印，但戳印用箱子專屬的標籤，
+     * 所以同名的寶庫鑰匙打不開箱子，A 箱子的鑰匙也打不開 B 箱子
+     */
+    public ItemStack craftChestKey(clre20.customLootX.model.ChestTemplate template, ItemStack baseItem, String customName, List<String> customLore) {
+        ItemStack item;
+        if (baseItem != null && !baseItem.getType().isAir()) {
+            item = baseItem.clone();
+            item.setAmount(1);
+        } else {
+            item = new ItemStack(Material.TRIAL_KEY);
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            if (customName != null && !customName.trim().isEmpty()) {
+                meta.displayName(TextUtil.parse(customName));
+            }
+
+            List<Component> lore = new ArrayList<>();
+            if (customLore != null) {
+                for (String line : customLore) {
+                    lore.add(TextUtil.parseLore(line));
+                }
+            }
+            meta.lore(lore.isEmpty() ? null : lore);
+
+            PersistentDataContainer pdc = meta.getPersistentDataContainer();
+            pdc.set(KEY_CUSTOM_KEY, PersistentDataType.BYTE, (byte) 1);
+            pdc.set(KEY_CHEST_KEY_TEMPLATE_NAME, PersistentDataType.STRING, template.getName().toLowerCase());
 
             item.setItemMeta(meta);
         }

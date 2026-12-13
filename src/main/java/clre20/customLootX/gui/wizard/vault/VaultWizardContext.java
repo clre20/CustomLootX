@@ -10,7 +10,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * 試煉寶庫步驟精靈上下文 (支援草稿自動暫存與生命週期)
  */
-public class VaultWizardContext {
+public class VaultWizardContext implements clre20.customLootX.gui.wizard.KeyWizardContext {
 
     private final CustomLootX plugin;
     private final Player player;

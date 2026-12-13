@@ -3,6 +3,8 @@ package clre20.customLootX.gui.wizard.vault;
 import clre20.customLootX.config.Lang;
 
 import clre20.customLootX.gui.CustomGuiHolder;
+import clre20.customLootX.gui.wizard.KeyLoreHost;
+import clre20.customLootX.gui.wizard.KeyWizardContext;
 import clre20.customLootX.util.TextUtil;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -110,7 +112,7 @@ public class VaultKeyLoreLineActionGui extends CustomGuiHolder {
         Player player = (Player) event.getWhoClicked();
         int slot = event.getRawSlot();
 
-        VaultWizardContext context = parentGui.getSetupGui().getContext();
+        KeyWizardContext context = parentGui.getSetupGui().getContext();
         List<String> loreList = parentGui.getSetupGui().getCustomKeyLore();
 
         if (slot == 11) {
@@ -156,7 +158,7 @@ public class VaultKeyLoreLineActionGui extends CustomGuiHolder {
 
     @Override
     public void handleClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
-        VaultWizardContext context = parentGui.getSetupGui().getContext();
+        KeyWizardContext context = parentGui.getSetupGui().getContext();
         if (!context.isTransitioning() && !context.isSavedSuccessfully() && !context.isDraftAbandoned()) {
             context.saveAsDraft();
         }

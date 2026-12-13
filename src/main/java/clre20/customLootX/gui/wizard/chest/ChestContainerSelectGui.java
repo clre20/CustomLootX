@@ -9,7 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
 /**
- * 選擇容器方塊 (箱子、陷阱箱、木桶、銅箱、界伏盒)
+ * 選擇容器 (箱子、陷阱箱、木桶、儲物礦車、銅箱、界伏盒)
  */
 public class ChestContainerSelectGui extends ChestGuiBase {
 

@@ -419,6 +419,66 @@ public class ChestTemplateManager {
         return other;
     }
 
+    // ---------- 儲物礦車 ----------
+
+    private static final String CART_PREFIX = "cart:";
+
+    /** 儲物礦車的登記 key (用實體 UUID，礦車固定不動所以不會變) */
+    public static String keyOf(org.bukkit.entity.Entity e) {
+        return CART_PREFIX + e.getUniqueId();
+    }
+
+    public static boolean isCartKey(String key) {
+        return key != null && key.startsWith(CART_PREFIX);
+    }
+
+    /** 礦車上記錄的箱子配置名稱 (不是自訂箱子礦車回傳 null) */
+    public String cartTemplateName(org.bukkit.entity.Entity e) {
+        if (!(e instanceof org.bukkit.entity.minecart.StorageMinecart)) return null;
+        return e.getPersistentDataContainer().get(plugin.getItemManager().KEY_CHEST_TEMPLATE_NAME,
+                org.bukkit.persistence.PersistentDataType.STRING);
+    }
+
+    /** 自訂箱子礦車的登記；運行資料遺失時依礦車上的標籤自動補登記 */
+    public Placed getPlaced(org.bukkit.entity.Entity e) {
+        String name = cartTemplateName(e);
+        if (name == null) return null;
+        String key = keyOf(e);
+        Placed p = placed.get(key);
+        if (p == null) {
+            p = new Placed(name.toLowerCase(), key, null);
+            placed.put(key, p);
+            dirty = true;
+        }
+        return p;
+    }
+
+    /** 把剛放下的儲物礦車變成自訂箱子：寫入標籤、固定不動、登記 */
+    public void setupCart(org.bukkit.entity.minecart.StorageMinecart cart, ChestTemplate t) {
+        var pdc = cart.getPersistentDataContainer();
+        pdc.set(plugin.getItemManager().KEY_CUSTOM_CHEST, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+        pdc.set(plugin.getItemManager().KEY_CHEST_TEMPLATE_NAME, org.bukkit.persistence.PersistentDataType.STRING, t.getName().toLowerCase());
+        cart.setMaxSpeed(0.0);
+        cart.setVelocity(new org.bukkit.util.Vector());
+        cart.setPersistent(true);
+        cart.getInventory().clear();
+        cart.customName(t.getDistribution() == ChestDistribution.SHARED
+                ? TextUtil.parse(Lang.t("chest.inventory-title", "name", t.getDisplayName()))
+                : null);
+        String key = keyOf(cart);
+        placed.put(key, new Placed(t.getName().toLowerCase(), key, null));
+        dirty = true;
+    }
+
+    /** 拿掉礦車的自訂箱子標籤與登記 (礦車本身不動) */
+    public void releaseCart(org.bukkit.entity.Entity cart) {
+        var pdc = cart.getPersistentDataContainer();
+        pdc.remove(plugin.getItemManager().KEY_CUSTOM_CHEST);
+        pdc.remove(plugin.getItemManager().KEY_CHEST_TEMPLATE_NAME);
+        cart.customName(null);
+        unregister(keyOf(cart));
+    }
+
     public List<String> getPrimariesOf(String templateName) {
         List<String> out = new ArrayList<>();
         if (templateName == null) return out;
@@ -603,6 +663,7 @@ public class ChestTemplateManager {
         if (plugin.getConfigManager().isLogEnabled("chest-loot")) {
             int[] xyz = new int[3];
             String world = parseKey(primary, xyz);
+            if (world == null) world = primary;
             plugin.getConfigManager().log("chest-loot",
                     "%player%", player == null ? "-" : player.getName(),
                     "%name%", t.getName(),
@@ -658,7 +719,22 @@ public class ChestTemplateManager {
             openPerPlayer(player, t, primary);
             return OpenResult.HANDLED;
         }
-        return openShared(player, t, primary, block) ? OpenResult.VANILLA : OpenResult.DENIED;
+        return openShared(player, t, primary, containerInventory(block)) ? OpenResult.VANILLA : OpenResult.DENIED;
+    }
+
+    /** 玩家右鍵自訂箱子礦車，規則和方塊相同 */
+    public OpenResult open(Player player, org.bukkit.entity.minecart.StorageMinecart cart, Placed placedInfo) {
+        ChestTemplate t = getTemplate(placedInfo.template());
+        if (t == null) {
+            plugin.getConfigManager().send(player, "template-not-found", "%name%", placedInfo.template());
+            return OpenResult.DENIED;
+        }
+        String primary = placedInfo.primary();
+        if (t.getDistribution() == ChestDistribution.PER_PLAYER) {
+            openPerPlayer(player, t, primary);
+            return OpenResult.HANDLED;
+        }
+        return openShared(player, t, primary, cart.getInventory()) ? OpenResult.VANILLA : OpenResult.DENIED;
     }
 
     private boolean consumeKey(Player player, ChestTemplate t) {
@@ -709,12 +785,11 @@ public class ChestTemplateManager {
         }
     }
 
-    private boolean openShared(Player player, ChestTemplate t, String primary, Block block) {
+    private boolean openShared(Player player, ChestTemplate t, String primary, Inventory inv) {
         ChestInstance state = sharedStates.get(primary);
         if (needsRefill(t, primary, state)) {
-            if (!consumeKey(player, t)) return false;
-            Inventory inv = containerInventory(block);
             if (inv == null) return false;
+            if (!consumeKey(player, t)) return false;
             ItemStack[] contents = generate(t, player, primary, Math.min(inv.getSize(), t.getSize()));
             inv.clear();
             for (int i = 0; i < contents.length; i++) {
@@ -916,11 +991,16 @@ public class ChestTemplateManager {
             String loc = m.get("loc") == null ? null : String.valueOf(m.get("loc"));
             String tpl = m.get("template") == null ? null : String.valueOf(m.get("template"));
             if (loc == null || tpl == null) continue;
-            String world = parseKey(loc, xyz);
-            if (world == null) continue;
-            String partner = m.get("partner") == null ? null : String.valueOf(m.get("partner"));
-            placed.put(loc, new Placed(tpl.toLowerCase(), loc, partner));
-            fastIndex.computeIfAbsent(world, k -> ConcurrentHashMap.newKeySet()).add(Block.getBlockKey(xyz[0], xyz[1], xyz[2]));
+            String partner = null;
+            if (isCartKey(loc)) {
+                placed.put(loc, new Placed(tpl.toLowerCase(), loc, null));
+            } else {
+                String world = parseKey(loc, xyz);
+                if (world == null) continue;
+                partner = m.get("partner") == null ? null : String.valueOf(m.get("partner"));
+                placed.put(loc, new Placed(tpl.toLowerCase(), loc, partner));
+                fastIndex.computeIfAbsent(world, k -> ConcurrentHashMap.newKeySet()).add(Block.getBlockKey(xyz[0], xyz[1], xyz[2]));
+            }
             if (partner != null) {
                 String pw = parseKey(partner, xyz);
                 if (pw != null) {

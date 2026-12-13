@@ -23,7 +23,7 @@ import java.util.List;
  * 支援玩家直接在 Slot 13 放置任意物品作為鑰匙外觀與基底，
  * 同時提供自訂名稱、多行說明獨立編輯、製作防偽鑰匙領取與一鍵重置
  */
-public class VaultKeySetupGui extends CustomGuiHolder {
+public class VaultKeySetupGui extends CustomGuiHolder implements clre20.customLootX.gui.wizard.KeyLoreHost {
 
     private final VaultWizardContext context;
     private String customKeyName = null;

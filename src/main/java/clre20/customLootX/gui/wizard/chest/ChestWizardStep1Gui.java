@@ -29,10 +29,12 @@ public class ChestWizardStep1Gui extends ChestGuiBase {
         inventory.setItem(12, button(t.getMaterial(), "chest.gui.step1.container",
                 "container", TextUtil.getItemName(new org.bukkit.inventory.ItemStack(t.getMaterial()))));
         if (ChestTemplate.supportsLarge(t.getMaterial())) {
-            inventory.setItem(14, button(t.isLarge() ? Material.CHEST_MINECART : Material.CHEST, "chest.gui.step1.size",
-                    "size", Lang.t(t.isLarge() ? "chest.gui.step1.size-large" : "chest.gui.step1.size-small")));
+            org.bukkit.inventory.ItemStack size = button(t.getMaterial(), "chest.gui.step1.size",
+                    "size", Lang.t(t.isLarge() ? "chest.gui.step1.size-large" : "chest.gui.step1.size-small"));
+            size.setAmount(t.isLarge() ? 2 : 1);
+            inventory.setItem(14, size);
         } else {
-            inventory.setItem(14, button(Material.GRAY_DYE, "chest.gui.step1.size-locked"));
+            inventory.setItem(14, button(Material.GRAY_DYE, "chest.gui.step1.size-locked-v2"));
         }
         inventory.setItem(16, button(t.getDistribution() == ChestDistribution.SHARED ? Material.ENDER_CHEST : Material.PLAYER_HEAD,
                 "chest.gui.step1.distribution", "mode", t.getDistribution().getDisplay()));

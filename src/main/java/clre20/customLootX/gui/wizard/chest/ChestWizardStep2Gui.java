@@ -1,11 +1,17 @@
 package clre20.customLootX.gui.wizard.chest;
 
+import clre20.customLootX.config.Lang;
 import clre20.customLootX.model.ChestDistribution;
 import clre20.customLootX.model.ChestFillMode;
+import clre20.customLootX.model.ChestRefillMode;
 import clre20.customLootX.model.ChestTemplate;
 import clre20.customLootX.util.TextUtil;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 箱子精靈 [2/4]：補貨方式、擺放方式與可選保護
@@ -21,7 +27,7 @@ public class ChestWizardStep2Gui extends ChestGuiBase {
         fill();
         ChestTemplate t = ctx.getTemplate();
         boolean shared = t.getDistribution() == ChestDistribution.SHARED;
-        inventory.setItem(10, button(Material.COMPASS, "chest.gui.step2.refill", "mode", t.getRefillMode().getDisplay(t.getDistribution())));
+        inventory.setItem(10, refillButton(t));
         if (t.getRefillMode().usesTime()) {
             inventory.setItem(11, button(Material.CLOCK, "chest.gui.step2.time", "time", TextUtil.formatTimeSeconds(t.getRefillSeconds())));
         } else {
@@ -82,6 +88,22 @@ public class ChestWizardStep2Gui extends ChestGuiBase {
             default -> {
             }
         }
+    }
+
+    /** 補貨方式按鈕：說明只列出目前分配方式能選的模式，並標出目前選的 */
+    private ItemStack refillButton(ChestTemplate t) {
+        ChestDistribution d = t.getDistribution();
+        String suffix = d == ChestDistribution.SHARED ? "shared" : "player";
+        List<String> lore = new ArrayList<>(Lang.lines("chest.gui.step2.refill-mode.header", "mode", t.getRefillMode().getDisplay(d)));
+        for (ChestRefillMode m : ChestRefillMode.values()) {
+            if (!m.supports(d)) continue;
+            String id = m.name().toLowerCase().replace('_', '-');
+            String desc = Lang.t("chest.gui.step2.refill-mode.desc." + id + "-" + suffix);
+            lore.add(Lang.t(m == t.getRefillMode() ? "chest.gui.step2.refill-mode.option-current" : "chest.gui.step2.refill-mode.option",
+                    "mode", m.getDisplay(d), "desc", desc));
+        }
+        lore.addAll(Lang.lines("chest.gui.step2.refill-mode.footer"));
+        return item(Material.COMPASS, Lang.t("chest.gui.step2.refill-mode.name"), lore);
     }
 
     private void toggle(Runnable r) {

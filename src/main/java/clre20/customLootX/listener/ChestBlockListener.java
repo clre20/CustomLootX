@@ -16,6 +16,7 @@ import clre20.customLootX.util.TextUtil;
 import io.papermc.paper.event.entity.ItemTransportingEntityValidateTargetEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Nameable;
 import org.bukkit.block.Block;
@@ -23,7 +24,17 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Container;
 import org.bukkit.block.DoubleChest;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.minecart.StorageMinecart;
+import org.bukkit.event.entity.EntityPlaceEvent;
+import org.bukkit.event.entity.EntityRemoveEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.vehicle.VehicleDamageEvent;
+import org.bukkit.event.vehicle.VehicleDestroyEvent;
+import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -205,7 +216,41 @@ public class ChestBlockListener implements Listener {
             plugin.getConfigManager().playSound(player, "error");
             return;
         }
-        // 掉落普通方塊：先拿掉自訂名稱
+        if (admin && t != null) {
+            breakByAdmin(event, b, t);
+        } else {
+            breakNormally(b);
+        }
+        plugin.getConfigManager().log("chest-broken",
+                "%player%", player.getName(), "%name%", p.template(),
+                "%world%", b.getWorld().getName(),
+                "%x%", String.valueOf(b.getX()), "%y%", String.valueOf(b.getY()), "%z%", String.valueOf(b.getZ()));
+    }
+
+    /**
+     * 管理員拆除：不管開過沒，裡面的戰利品都不噴出來，大箱子兩格一起拆，
+     * 掉回一個原配置的自訂箱子物品 (可以直接拿去放)
+     */
+    private void breakByAdmin(BlockBreakEvent event, Block b, ChestTemplate t) {
+        event.setDropItems(false);
+        Inventory inv = ChestTemplateManager.containerInventory(b);
+        if (inv != null) inv.clear();
+        clearName(b);
+        String other = mgr().unregister(ChestTemplateManager.keyOf(b));
+        if (other != null) {
+            Block ob = ChestTemplateManager.blockOf(other);
+            if (ob != null && ChestTemplate.isContainer(ob.getType())) {
+                Inventory oi = ChestTemplateManager.containerInventory(ob);
+                if (oi != null) oi.clear();
+                clearName(ob);
+                ob.setType(Material.AIR);
+            }
+        }
+        b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), plugin.getItemManager().createTemplateChestItem(t, 1));
+    }
+
+    /** 一般玩家拆除 (允許破壞時)：掉落普通方塊 */
+    private void breakNormally(Block b) {
         clearName(b);
         String other = mgr().unregister(ChestTemplateManager.keyOf(b));
         if (other != null) {
@@ -217,10 +262,6 @@ public class ChestBlockListener implements Listener {
                 });
             }
         }
-        plugin.getConfigManager().log("chest-broken",
-                "%player%", player.getName(), "%name%", p.template(),
-                "%world%", b.getWorld().getName(),
-                "%x%", String.valueOf(b.getX()), "%y%", String.valueOf(b.getY()), "%z%", String.valueOf(b.getZ()));
     }
 
     private static void clearName(Block b) {
@@ -383,8 +424,14 @@ public class ChestBlockListener implements Listener {
         }
     }
 
-    /** 方塊容器 (含大箱子) 對應的自訂箱子登記；不是自訂箱子回傳 null */
+    /** 可能是自訂箱子的容器：方塊容器、大箱子、儲物礦車 */
+    private static boolean isCandidate(InventoryHolder holder) {
+        return holder instanceof Container || holder instanceof DoubleChest || holder instanceof StorageMinecart;
+    }
+
+    /** 方塊容器 (含大箱子) 或儲物礦車對應的自訂箱子登記；不是自訂箱子回傳 null */
     private Placed placedOf(InventoryHolder holder) {
+        if (holder instanceof StorageMinecart cart) return mgr().getPlaced(cart);
         Block b = null;
         if (holder instanceof Container c) {
             b = c.getBlock();
@@ -397,7 +444,7 @@ public class ChestBlockListener implements Listener {
     private boolean depositBlocked(Inventory top) {
         InventoryHolder holder = top.getHolder(false);
         if (holder instanceof ChestLootHolder h) return !h.isAllowDeposit();
-        if (!mgr().hasAny() || !(holder instanceof Container || holder instanceof DoubleChest)) return false;
+        if (!mgr().hasAny() || !isCandidate(holder)) return false;
         Placed p = placedOf(holder);
         if (p == null) return false;
         ChestTemplate t = mgr().getTemplate(p.template());
@@ -408,7 +455,7 @@ public class ChestBlockListener implements Listener {
     public void onClick(InventoryClickEvent event) {
         Inventory top = event.getView().getTopInventory();
         InventoryHolder holder = top.getHolder(false);
-        if (!(holder instanceof ChestLootHolder) && (!mgr().hasAny() || !(holder instanceof Container || holder instanceof DoubleChest))) return;
+        if (!(holder instanceof ChestLootHolder) && (!mgr().hasAny() || !isCandidate(holder))) return;
         if (!depositBlocked(top)) return;
         int raw = event.getRawSlot();
         boolean inTop = raw >= 0 && raw < top.getSize();
@@ -438,7 +485,7 @@ public class ChestBlockListener implements Listener {
     public void onDrag(InventoryDragEvent event) {
         Inventory top = event.getView().getTopInventory();
         InventoryHolder holder = top.getHolder(false);
-        if (!(holder instanceof ChestLootHolder) && (!mgr().hasAny() || !(holder instanceof Container || holder instanceof DoubleChest))) return;
+        if (!(holder instanceof ChestLootHolder) && (!mgr().hasAny() || !isCandidate(holder))) return;
         if (!depositBlocked(top)) return;
         int size = top.getSize();
         for (int raw : event.getRawSlots()) {
@@ -463,7 +510,7 @@ public class ChestBlockListener implements Listener {
 
     private boolean blocksAutomation(Inventory inv, boolean inserting) {
         InventoryHolder holder = inv.getHolder(false);
-        if (!(holder instanceof Container || holder instanceof DoubleChest)) return false;
+        if (!isCandidate(holder)) return false;
         Placed p = placedOf(holder);
         if (p == null) return false;
         ChestTemplate t = mgr().getTemplate(p.template());
@@ -483,5 +530,147 @@ public class ChestBlockListener implements Listener {
         if (t == null || t.getDistribution() == ChestDistribution.PER_PLAYER || t.isPreventAutomation() || !t.isAllowDeposit()) {
             event.setAllowed(false);
         }
+    }
+
+    // ==========================================
+    // 儲物礦車
+    // ==========================================
+
+    /** 手持自訂箱子 (儲物礦車) 對鐵軌右鍵放下：寫入標籤並固定不動 */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCartPlace(EntityPlaceEvent event) {
+        if (!(event.getEntity() instanceof StorageMinecart cart)) return;
+        Player player = event.getPlayer();
+        if (player == null) return;
+        ItemStack item = event.getHand() == null ? player.getInventory().getItemInMainHand() : player.getInventory().getItem(event.getHand());
+        if (!plugin.getItemManager().isCustomChestItem(item)) return;
+        if (plugin.getItemManager().isDraftItem(item)) {
+            event.setCancelled(true);
+            plugin.getConfigManager().send(player, "cannot-place-draft");
+            plugin.getConfigManager().playSound(player, "error");
+            return;
+        }
+        String name = plugin.getItemManager().getChestTemplateName(item);
+        if (plugin.getItemManager().isBlankChestItem(item) || name == null || name.isEmpty()) {
+            event.setCancelled(true);
+            plugin.getConfigManager().send(player, "empty-block-warning");
+            plugin.getConfigManager().playSound(player, "error");
+            return;
+        }
+        ChestTemplate t = mgr().getTemplate(name);
+        if (t == null) {
+            event.setCancelled(true);
+            plugin.getConfigManager().send(player, "template-not-found", "%name%", name);
+            return;
+        }
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            if (!cart.isValid()) return;
+            mgr().setupCart(cart, t);
+            Block b = cart.getLocation().getBlock();
+            plugin.getConfigManager().log("chest-placed",
+                    "%player%", player.getName(), "%name%", t.getName(),
+                    "%world%", b.getWorld().getName(),
+                    "%x%", String.valueOf(b.getX()), "%y%", String.valueOf(b.getY()), "%z%", String.valueOf(b.getZ()));
+        });
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onCartInteract(PlayerInteractEntityEvent event) {
+        if (!(event.getRightClicked() instanceof StorageMinecart cart)) return;
+        Placed p = mgr().getPlaced(cart);
+        if (p == null) return;
+        Player player = event.getPlayer();
+        if (event.getHand() != EquipmentSlot.HAND || player.getGameMode() == GameMode.SPECTATOR) {
+            event.setCancelled(true);
+            return;
+        }
+        ChestTemplateManager.OpenResult r = mgr().open(player, cart, p);
+        if (r != ChestTemplateManager.OpenResult.VANILLA) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** 固定不動：不被玩家或生物推走 */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onCartCollide(VehicleEntityCollisionEvent event) {
+        if (event.getVehicle() instanceof StorageMinecart cart && mgr().cartTemplateName(cart) != null) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** 拆除者：直接攻擊的玩家，或射出投射物的玩家 */
+    private static Player breaker(Entity attacker) {
+        if (attacker instanceof Player p) return p;
+        if (attacker instanceof Projectile pr && pr.getShooter() instanceof Player p) return p;
+        return null;
+    }
+
+    private boolean cartProtected(ChestTemplate t, Player breaker) {
+        return (t == null || t.isPreventBreak()) && (breaker == null || !PermissionUtil.hasAdminPermission(breaker));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCartDamage(VehicleDamageEvent event) {
+        if (!(event.getVehicle() instanceof StorageMinecart cart)) return;
+        Placed p = mgr().getPlaced(cart);
+        if (p == null) return;
+        Player player = breaker(event.getAttacker());
+        if (cartProtected(mgr().getTemplate(p.template()), player)) {
+            event.setCancelled(true);
+            if (event.getAttacker() instanceof Player direct) {
+                plugin.getConfigManager().sendRaw(direct, Lang.t("chest.msg.protected"));
+                plugin.getConfigManager().playSound(direct, "error");
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onCartDestroy(VehicleDestroyEvent event) {
+        if (!(event.getVehicle() instanceof StorageMinecart cart)) return;
+        Placed p = mgr().getPlaced(cart);
+        if (p == null) return;
+        ChestTemplate t = mgr().getTemplate(p.template());
+        Player player = breaker(event.getAttacker());
+        if (cartProtected(t, player)) {
+            event.setCancelled(true);
+            return;
+        }
+        Location loc = cart.getLocation();
+        if (player != null && t != null && PermissionUtil.hasAdminPermission(player)) {
+            // 管理員拆除：戰利品不噴出來，掉回原配置的自訂箱子礦車
+            event.setCancelled(true);
+            cart.getInventory().clear();
+            mgr().releaseCart(cart);
+            cart.remove();
+            loc.getWorld().dropItemNaturally(loc, plugin.getItemManager().createTemplateChestItem(t, 1));
+        } else {
+            // 允許破壞：和方塊一樣掉落普通礦車
+            mgr().releaseCart(cart);
+        }
+        plugin.getConfigManager().log("chest-broken",
+                "%player%", player == null ? "-" : player.getName(), "%name%", p.template(),
+                "%world%", loc.getWorld().getName(),
+                "%x%", String.valueOf(loc.getBlockX()), "%y%", String.valueOf(loc.getBlockY()), "%z%", String.valueOf(loc.getBlockZ()));
+    }
+
+    /** 最高速度不會存進存檔：區塊載入時重新把自訂箱子礦車固定住 */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntitiesLoad(EntitiesLoadEvent event) {
+        for (Entity e : event.getEntities()) {
+            if (e instanceof StorageMinecart cart && mgr().cartTemplateName(cart) != null) {
+                cart.setMaxSpeed(0.0);
+                cart.setVelocity(new org.bukkit.util.Vector());
+            }
+        }
+    }
+
+    /** 被指令清除、掉出世界等其他方式消失時清除登記 (區塊卸載不算) */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onCartRemoved(EntityRemoveEvent event) {
+        if (!(event.getEntity() instanceof StorageMinecart cart)) return;
+        EntityRemoveEvent.Cause c = event.getCause();
+        if (c == EntityRemoveEvent.Cause.UNLOAD || c == EntityRemoveEvent.Cause.PLAYER_QUIT) return;
+        if (mgr().cartTemplateName(cart) == null) return;
+        mgr().unregister(ChestTemplateManager.keyOf(cart));
     }
 }

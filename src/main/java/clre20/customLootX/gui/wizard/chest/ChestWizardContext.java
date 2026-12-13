@@ -10,7 +10,7 @@ import org.bukkit.inventory.ItemStack;
 /**
  * 自訂箱子設定精靈的上下文 (支援草稿自動暫存)
  */
-public class ChestWizardContext {
+public class ChestWizardContext implements clre20.customLootX.gui.wizard.KeyWizardContext {
 
     private final CustomLootX plugin;
     private final Player player;

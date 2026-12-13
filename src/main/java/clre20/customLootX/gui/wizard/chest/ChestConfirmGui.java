@@ -108,6 +108,17 @@ public class ChestConfirmGui extends ChestGuiBase {
             return;
         }
         boolean renamed = orig != null && !orig.equalsIgnoreCase(t.getName()) && mgr.getIndex().contains(orig);
+        // 鑰匙做好後才改名：防偽戳印跟著換成新名稱
+        if (t.hasCustomKey()) {
+            ItemStack key = t.getKeyItem();
+            org.bukkit.inventory.meta.ItemMeta km = key.getItemMeta();
+            org.bukkit.NamespacedKey tag = plugin.getItemManager().KEY_CHEST_KEY_TEMPLATE_NAME;
+            if (km != null && km.getPersistentDataContainer().has(tag)) {
+                km.getPersistentDataContainer().set(tag, org.bukkit.persistence.PersistentDataType.STRING, t.getName().toLowerCase());
+                key.setItemMeta(km);
+                t.setKeyItem(key);
+            }
+        }
         if (!mgr.saveTemplate(t)) {
             plugin.getConfigManager().send(player, "save-failed");
             error();
